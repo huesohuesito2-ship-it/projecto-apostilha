@@ -1,0 +1,95 @@
+# PRD — ConcursoAprova
+
+## Original Problem Statement
+Site de venda de apostilas em PDF para concursos públicos (PM-GO, PF, INSS, PRF, etc.) com pagamento via PIX/Cartão (Mercado Pago), liberação automática, painel "Meus Pedidos", painel admin completo e configuração dinâmica de credenciais.
+
+## User Choices
+- Pagamento: PIX e cartão com Mercado Pago
+- Login: Email + senha (JWT)
+- Liberação: Automática após pagamento
+- Visual: Sério/profissional tipo Gran Cursos
+- Painel admin: Completo (CRUD apostilas, dashboard, MP config, cupons, avaliações)
+- Preço: R$ 49,99 por apostila (decisão final do usuário na iteração 2)
+
+## Architecture
+- **Backend**: FastAPI + MongoDB + Mercado Pago + Resend (email) + pypdf/reportlab (watermark)
+- **Frontend**: React 19 + react-router-dom + Tailwind + Cabinet Grotesk + IBM Plex Sans
+- **Auth**: bcrypt + PyJWT (Bearer header preferred sobre cookie httpOnly)
+- **Email**: Resend com fallback gracioso (log no console se RESEND_API_KEY vazio)
+- **Anti-pirataria PDF**: Watermark gravado em cada página com email + nome + ID pedido
+
+## Implemented
+
+### Iteração 1 (Apr 25, 2026 — primeira sessão)
+- ✅ Auth JWT (register/login/me/logout) + admin seed idempotente
+- ✅ CRUD apostilas (admin) + 6 apostilas seed (PM-GO, PF, INSS, PRF, PC-GO, CBM-GO)
+- ✅ Upload PDF + capa via multipart
+- ✅ Orders: criar, listar, refresh status MP automático
+- ✅ Mercado Pago dinâmico (credenciais em DB, gerenciáveis pelo admin)
+- ✅ PIX QR code + copia/cola; Cartão via Checkout Pro
+- ✅ Webhook resiliente (background tasks)
+- ✅ Admin: aprovar/rejeitar pedido, dashboard com KPIs, top apostilas, faturamento 7 dias
+- ✅ PDF gating (apenas comprador aprovado)
+- ✅ Landing page premium + catálogo + detalhes + login/cadastro + checkout PIX + Meus Pedidos + Admin (5 tabs)
+
+### Iteração 2 (Apr 25, 2026 — segunda sessão) 🆕
+- ✅ Preço unificado em R$ 49,99 em todas as apostilas
+- ✅ **Sistema de cupons** (CRUD admin) — percentual ou valor fixo, validade, limite de usos
+  - Seed: PRIMEIRO10 (10% off) e ESTUDA15 (15% off, 100 usos)
+- ✅ **Recuperação de senha** (forgot/reset com tokens de 1h)
+- ✅ **Email transacional** via Resend (mock log se sem API key) — confirmação de aprovação
+- ✅ **Watermark anti-pirataria gravado no PDF** (todas as páginas: email + nome + ID pedido em diagonal + bordas)
+- ✅ **Visualizador PDF embutido** em /ler/{apostilaId} (iframe + botão de download)
+- ✅ **Avaliações de alunos** (1-5 estrelas + comentário) — só compradores aprovados podem avaliar
+- ✅ **Página FAQ** com 10 perguntas (acordeão acessível)
+- ✅ **Admin: aba Cupons** (CRUD completo)
+- ✅ **Admin: aba Avaliações** (moderar/deletar)
+- ✅ **Acessibilidade**: aria-labels, focus rings, role=radio, aria-checked, aria-hidden em ícones decorativos
+- ✅ **CORS resiliente** com `allow_origin_regex` para qualquer subdomínio do preview
+- ✅ Header com link FAQ; Footer com link FAQ
+- ✅ Fix watermark: RFC 5987 filename* encoding para suportar caracteres unicode (em-dash) no título
+- ✅ Fix auth helper: precedência Authorization header > cookie (evita stale-cookie cross-contamination)
+
+## Test Status
+- **Iteração 2**: 21/21 backend tests passed (incluindo watermark com bytes "Licenciado para..." validados no PDF)
+- **Iteração 1**: 25/25 backend tests passed (regression válida)
+
+## Test Credentials
+- Admin: `admin@concursoaprova.com.br` / `Admin@2026!` (seed idempotente)
+- Test users: criar via `/cadastro`
+
+### Iteração 3 (Apr 25, 2026 — terceira sessão) 🆕
+- ✅ **Tela admin de configuração da Resend API** (`/donaspainel → Email`)
+  - Salva api_key/sender_email/sender_name em DB (collection `email_config`, singleton `id=default`)
+  - DB sobrepõe .env quando preenchido; fallback para .env quando DB vazio; fallback para mock se nenhum dos dois
+  - Botão "Remover API key" para voltar ao .env/mock
+  - Endpoint POST `/api/admin/email-config/test` para envio de e-mail de teste com feedback (ok/mock/erro)
+  - API key mascarada na resposta (primeiros 4 + últimos 4 visíveis)
+- ✅ **Histórico de uso de cupons no painel admin** (`/donaspainel → Cupons`)
+  - Resumo agregado no topo: cupons usados, pedidos, aprovados, desconto total concedido
+  - Tabela com KPIs por código de cupom (PRIMEIRO10: 3 pedidos, R$ 15 desconto, R$ 134.97 receita)
+  - Botão de gráfico em cada linha que expande painel inline com lista detalhada de pedidos (data, cliente, apostila, valor, desconto, status)
+  - Endpoints: `GET /admin/coupons-summary`, `GET /admin/coupons/{id}/usage`
+
+## Test Status
+- **Iteração 3**: 22/22 backend tests passed (após fix do contrato POST /admin/email-config/test em mock mode)
+- **Iteração 2**: 21/21 backend tests passed
+- **Iteração 1**: 25/25 backend tests passed
+
+## Backlog / Next Tasks
+- [ ] **P0 (setup)**: Configurar credenciais reais do Mercado Pago via `/donaspainel → Mercado Pago`
+- [ ] **P0 (setup)**: Configurar webhook URL no painel MP: `<backend>/api/webhooks/mercadopago`
+- [ ] **P0 (setup)**: Criar API key na Resend e configurar via `/donaspainel → Email` (não precisa mais do .env)
+- [ ] **P0 (setup)**: Upload dos PDFs reais e capas para as 44 apostilas via painel admin
+- [ ] **P2**: Cupons direcionados (válidos só para certas apostilas/organizações)
+- [ ] **P2**: Página "Sobre", termos de uso, política de privacidade
+- [ ] **P2**: Recomendação cruzada (quem comprou X também comprou Y)
+- [ ] **P3**: StreamingResponse para PDFs >50MB
+- [ ] **P3**: Cache de PDFs com watermark por (apostila, user)
+- [ ] **P3**: Webhook signature verification HMAC-SHA256
+- [ ] **P3**: Refatorar server.py em routers/ + services/
+
+## Notes
+- Banco: MongoDB local (test_database). Collections: users, apostilas, orders, mp_config, coupons, reviews, password_reset_tokens
+- Variáveis: MONGO_URL, DB_NAME, JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD, FRONTEND_URL, RESEND_API_KEY, SENDER_EMAIL, SENDER_NAME
+- API key Resend: vazio = mock (log para console). Para produção: criar conta em resend.com → API Keys → adicionar ao .env e reiniciar backend

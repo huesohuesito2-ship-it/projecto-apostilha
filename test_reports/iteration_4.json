@@ -1,0 +1,39 @@
+{
+  "summary": "Iteration 4 — apostila enrichment (11 new optional fields) backend + frontend smoke. ALL 19 backend pytest tests passed (100%). Validated: list and detail endpoints return all 11 new fields with correct types; all 44 seeded apostilas are enriched (last_update populated); admin POST persists new fields; admin PUT updates them; CRITICAL regression — admin PUT WITHOUT new fields no longer wipes/crashes (returns Optional defaults for absent fields, matches Pydantic ApostilaIn defaults); admin endpoints (dashboard, apostilas, orders, coupons, email-config, mp-config) intact; user can create order (no coupon and with PRIMEIRO10 coupon_code); coupon validate works; review POST works. Frontend smoke at /apostilas/{id}: page renders without JS errors, all redesigned sections visible (hero with banca/edital_status pills, 4-card stats bar with salário/vagas/escolaridade/prova, 'Sobre o concurso' grid, differentials section, conteúdo programático with module count, bônus inclusos, 3-step 'Como funciona', FAQ, CTA secundário, reviews). Buy and coupon-apply buttons clickable.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/apostilas/{id} hero", "issues": ["Console emits two 401s on page load (likely /api/auth/me for anonymous visitor) — non-blocking, but consider gating the auth/me call when no token cookie/header is present to keep DevTools clean."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration4.py",
+    "/app/test_reports/pytest/iteration4_results.xml"
+  ],
+  "action_items": [
+    "[OPTIONAL/LOW] Suppress unauthenticated /api/auth/me call (or set its 401 to silent) so the apostila detail page console is clean on first visit.",
+    "[OPTIONAL/LOW] Page renders 'workload_hours' as 'ESTUDO 400h' and 'last_update' as 'ATUALIZADO · JANEIRO/2026' (uppercase via CSS). Both are intentional but worth confirming with product that the label rename ('Carga horária' → 'Estudo', 'Última atualização' → 'Atualizado') is desired."
+  ],
+  "critical_code_review_comments": [
+    "ApostilaIn now has 11 Optional fields with defaults — good. PUT regression test confirms missing keys correctly fall back to defaults, no 422.",
+    "enrich_apostilas.py is idempotent (only fills missing/empty/zero) — safe to re-run. All 44 apostilas correctly enriched.",
+    "AdminPage.jsx ApostilaForm.save() now sends all 11 fields — fixes the silent-wipe bug from prior iterations (any PUT before this iteration would have overwritten enrichment with empty defaults). Confirmed via test_update_new_fields + test_update_without_new_fields_regression.",
+    "server.py is now ~1316 lines (router split still pending — was already flagged in iter 3).",
+    "Frontend ApostilaDetailPage.jsx redesign is dense (hero, stats, sobre, differentials, conteúdo, bônus, como funciona, FAQ, CTA, reviews) — would benefit from data-testid attributes on the new sections for future test stability (currently only buy/coupon controls are easily targetable)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration4.py (new)"
+  ],
+  "success_rate": {"backend": "100% (19/19)", "frontend": "smoke OK — page loads, no JS errors, all sections render, buy + coupon controls clickable"},
+  "test_credentials": "Admin: donas / Ads102030@ (matches /app/memory/test_credentials.md). Test user created on the fly via /api/auth/register (test_it4_<hex>@example.com / Pass1234!).",
+  "seed_data_creation": "Created and DELETED one TEST_IT4 apostila (TEST_IT4_ORG / 'TEST_IT4 Concurso XYZ'). Created one ephemeral test user. Possibly created 1-2 pix orders against the first apostila (mp_error path since no MP creds in this env). One review may have been created against the first apostila (text starts with 'TEST_IT4 review').",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Iteration 4 covered the 11-field apostila enrichment. Test file: /app/backend/tests/test_iteration4.py — 19 tests, all green. The frontend ApostilaDetailPage was fully redesigned and renders correctly (see screenshot in the run). Two minor 401s in browser console come from /api/auth/me being called anonymously — not a regression, just noise. PRIMEIRO10 coupon is still seeded and usable. Admin credentials remain donas/Ads102030@. Watermark UnicodeEncodeError from iter 2 still not retested — out of scope for iter 4 too.",
+  "rca of the issue": "N/A — no failures."
+}

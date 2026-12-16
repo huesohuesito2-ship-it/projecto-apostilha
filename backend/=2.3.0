@@ -1,0 +1,11 @@
+Looking in indexes: https://pypi.org/simple, https://d33sy5i8bnduwe.cloudfront.net/simple/
+Collecting mercadopago
+  Downloading mercadopago-2.4.0-py3-none-any.whl.metadata (5.6 kB)
+Requirement already satisfied: requests in /root/.venv/lib/python3.11/site-packages (from mercadopago) (2.33.1)
+Requirement already satisfied: charset_normalizer<4,>=2 in /root/.venv/lib/python3.11/site-packages (from requests->mercadopago) (3.4.7)
+Requirement already satisfied: idna<4,>=2.5 in /root/.venv/lib/python3.11/site-packages (from requests->mercadopago) (3.11)
+Requirement already satisfied: urllib3<3,>=1.26 in /root/.venv/lib/python3.11/site-packages (from requests->mercadopago) (2.6.3)
+Requirement already satisfied: certifi>=2023.5.7 in /root/.venv/lib/python3.11/site-packages (from requests->mercadopago) (2026.2.25)
+Downloading mercadopago-2.4.0-py3-none-any.whl (36 kB)
+Installing collected packages: mercadopago
+Successfully installed mercadopago-2.4.0

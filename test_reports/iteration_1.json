@@ -1,0 +1,42 @@
+{
+  "summary": "Full backend + frontend validation of ConcursoAprova. 25/25 backend pytest tests passed (health, public catalog, auth register/login/me, orders CRUD with cross-user 403 enforcement, PDF gating, admin dashboard, apostila CRUD with PDF/cover upload, order approve/reject, MP config persistence, user-vs-admin RBAC, webhook resilience). Frontend smoke: landing page renders hero/marquee/trust badges/top apostilas/CTAs, /apostilas catalog shows all 6 seeded items with filter chips and search, /login with admin credentials redirects to /admin, admin panel renders Dashboard/Apostilas/Pedidos/Usuários/Mercado Pago tabs with live KPI data fetched from /api/admin/dashboard. MP returns mp_error as expected (no real credentials).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "CORS middleware", "issue": "allow_origins is set to FRONTEND_URL from backend/.env which points to a different preview host (249cd991-...) than the actual REACT_APP_BACKEND_URL host (goodnight-chat-1...). Same-origin via ingress avoids the issue today, but if frontend ever calls backend cross-origin it will fail. Consider reading from CORS_ORIGINS or adding both hosts."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/apostilas catalog cards", "issues": ["Apostila cards don't expose data-testid attributes (e.g. apostila-card-{id}). Cards use generic divs, hindering future automated tests. Buy buttons (Ver/Ver detalhes) also lack data-testid. Login/register forms DO have proper data-testid (login-page, login-form, login-email, login-password, login-submit) — apply same pattern to catalog/detail/admin tables."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_concurso_aprova.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "(Optional) Add data-testid to apostila cards on /apostilas (e.g. apostila-card-{id}, apostila-card-buy-btn) for stronger UI testability",
+    "(Optional) Align FRONTEND_URL in backend/.env with the actual REACT_APP_BACKEND_URL host, OR use CORS_ORIGINS env var for the CORS allow_origins list"
+  ],
+  "critical_code_review_comments": [
+    "server.py is a single ~900-line file mixing auth/orders/admin/webhook/seed. Consider splitting into routers/auth.py, routers/apostilas.py, routers/orders.py, routers/admin.py, services/mp.py for maintainability (but not blocking).",
+    "The webhook _process_payment_update for type='merchant_order' calls sdk.merchant_order().get(payment_id) where payment_id is actually the merchant_order_id from query params — naming is slightly misleading but functionally correct.",
+    "GET /api/admin/mp-config returns full access_token in plaintext to the admin UI. While only admins can read it, consider returning a masked value (last 6 chars) to reduce risk of accidental exposure on the frontend.",
+    "Order creation does NOT prevent duplicate pending orders for the same user+apostila — only blocks duplicate approved orders. Users can spam pending PIX requests for the same item. Consider optional dedupe of pending orders younger than X minutes.",
+    "Cookies set with samesite='none' and secure=True is correct for cross-site preview, but ensure production also serves over HTTPS otherwise cookie won't be set.",
+    "Admin password is synced from .env on every restart — if .env is changed accidentally to a weak value, admin gets reset. Acceptable for this MVP."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_concurso_aprova.py (created)"
+  ],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "admin@concursoaprova.com.br / Admin@2026!  (matches /app/memory/test_credentials.md)",
+  "seed_data_creation": "During testing: 2 test users (test_u1_*, test_u2_*) and ~3 orders (1 approved, 1 rejected, 1 pending) were created against the live DB. mp_config was set to dummy values (TEST-DUMMY-TOKEN/TEST-PUB) — main agent should reset mp_config to empty or real credentials before production. The TEST_Apostila created during admin-CRUD test was deleted in the same test (cleanup works).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend test suite at /app/backend/tests/test_concurso_aprova.py is comprehensive — re-run it after any backend change. mp_config is currently set to dummy strings from test (configured=true). Remove via direct DB or admin UI before testing real MP flow. data-testid is present on auth pages but missing on catalog cards — main agent should add for stronger UI testing in next iteration.",
+  "rca of the issue": "No blocking issues found. All requested test cases passed. Mocked MP behavior (mp_error returned, order still created with status=pending) is working as designed."
+}

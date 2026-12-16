@@ -1,0 +1,1347 @@
+from dotenv import load_dotenv
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).parent
+load_dotenv(ROOT_DIR / '.env')
+
+import os
+import logging
+import uuid
+import asyncio
+import secrets
+import bcrypt
+import jwt
+import resend
+import mercadopago
+from io import BytesIO
+from datetime import datetime, timezone, timedelta
+from typing import List, Optional, Literal
+
+from fastapi import FastAPI, APIRouter, Depends, HTTPException, Request, Response, UploadFile, File, status, BackgroundTasks
+from fastapi.responses import FileResponse, JSONResponse, Response as FastResponse
+from starlette.middleware.cors import CORSMiddleware
+from motor.motor_asyncio import AsyncIOMotorClient
+from pydantic import BaseModel, Field, EmailStr
+
+from pypdf import PdfReader, PdfWriter
+from reportlab.pdfgen import canvas
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.colors import Color
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Setup
+# ─────────────────────────────────────────────────────────────────────────────
+mongo_url = os.environ['MONGO_URL']
+client = AsyncIOMotorClient(mongo_url)
+db = client[os.environ['DB_NAME']]
+
+UPLOAD_DIR = ROOT_DIR / 'uploads'
+PDF_DIR = UPLOAD_DIR / 'pdfs'
+COVER_DIR = UPLOAD_DIR / 'covers'
+PDF_DIR.mkdir(parents=True, exist_ok=True)
+COVER_DIR.mkdir(parents=True, exist_ok=True)
+
+JWT_ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 days
+
+# Resend defaults from .env (admin can override via DB config at /api/admin/email-config)
+ENV_RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "").strip()
+ENV_SENDER_EMAIL = os.environ.get("SENDER_EMAIL", "onboarding@resend.dev")
+ENV_SENDER_NAME = os.environ.get("SENDER_NAME", "ConcursoAprova")
+
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+logger = logging.getLogger("concurso-aprova")
+
+app = FastAPI(title="ConcursoAprova API")
+api_router = APIRouter(prefix="/api")
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Helpers
+# ─────────────────────────────────────────────────────────────────────────────
+def now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+
+
+def verify_password(plain: str, hashed: str) -> bool:
+    try:
+        return bcrypt.checkpw(plain.encode("utf-8"), hashed.encode("utf-8"))
+    except Exception:
+        return False
+
+
+def get_jwt_secret() -> str:
+    return os.environ["JWT_SECRET"]
+
+
+def create_access_token(user_id: str, email: str, role: str) -> str:
+    payload = {
+        "sub": user_id, "email": email, "role": role,
+        "exp": datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+        "type": "access",
+    }
+    return jwt.encode(payload, get_jwt_secret(), algorithm=JWT_ALGORITHM)
+
+
+async def get_current_user(request: Request) -> dict:
+    token = request.cookies.get("access_token")
+    if not token:
+        auth = request.headers.get("Authorization", "")
+        if auth.startswith("Bearer "):
+            token = auth[7:]
+    if not token:
+        raise HTTPException(status_code=401, detail="Não autenticado")
+    try:
+        payload = jwt.decode(token, get_jwt_secret(), algorithms=[JWT_ALGORITHM])
+        if payload.get("type") != "access":
+            raise HTTPException(status_code=401, detail="Token inválido")
+        user = await db.users.find_one({"id": payload["sub"]}, {"_id": 0, "password_hash": 0})
+        if not user:
+            raise HTTPException(status_code=401, detail="Usuário não encontrado")
+        return user
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Sessão expirada")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Token inválido")
+
+
+async def require_admin(user: dict = Depends(get_current_user)) -> dict:
+    if user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Acesso restrito a administradores")
+    return user
+
+
+def set_auth_cookie(response: Response, token: str) -> None:
+    response.set_cookie(
+        key="access_token", value=token, httponly=True, secure=True,
+        samesite="none", max_age=ACCESS_TOKEN_EXPIRE_MINUTES * 60, path="/",
+    )
+
+
+def clean_doc(doc: dict) -> dict:
+    if not doc:
+        return doc
+    doc.pop("_id", None)
+    return doc
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Email service (Resend with graceful fallback + DB-driven config)
+# ─────────────────────────────────────────────────────────────────────────────
+async def get_email_config() -> dict:
+    """Returns active email config: DB overrides .env if set."""
+    cfg = await db.email_config.find_one({"id": "default"}, {"_id": 0}) or {}
+    api_key = (cfg.get("api_key") or "").strip() or ENV_RESEND_API_KEY
+    sender_email = (cfg.get("sender_email") or "").strip() or ENV_SENDER_EMAIL
+    sender_name = (cfg.get("sender_name") or "").strip() or ENV_SENDER_NAME
+    return {"api_key": api_key, "sender_email": sender_email, "sender_name": sender_name}
+
+
+async def send_email(to: str, subject: str, html: str) -> bool:
+    cfg = await get_email_config()
+    api_key = cfg["api_key"]
+    if not api_key:
+        logger.info(f"📧 [EMAIL MOCK] To: {to} | Subject: {subject}\n--- HTML ---\n{html}\n--- END ---")
+        return True
+    try:
+        resend.api_key = api_key
+        params = {
+            "from": f"{cfg['sender_name']} <{cfg['sender_email']}>",
+            "to": [to],
+            "subject": subject,
+            "html": html,
+        }
+        result = await asyncio.to_thread(resend.Emails.send, params)
+        logger.info(f"📧 Email sent to {to}: {result.get('id')}")
+        return True
+    except Exception as e:
+        logger.error(f"📧 Email failed to {to}: {e}")
+        return False
+
+
+def email_template(title: str, body_html: str, cta_label: Optional[str] = None, cta_url: Optional[str] = None) -> str:
+    cta_html = ""
+    if cta_label and cta_url:
+        cta_html = f"""
+        <tr><td align="center" style="padding:24px 0;">
+            <a href="{cta_url}" style="background:#fbbf24;color:#0f172a;font-weight:bold;
+               text-decoration:none;padding:14px 32px;display:inline-block;
+               font-family:Arial,sans-serif;">{cta_label}</a>
+        </td></tr>"""
+    return f"""<!DOCTYPE html>
+<html><body style="margin:0;padding:0;background:#f8fafc;font-family:Arial,sans-serif;">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;padding:40px 20px;">
+<tr><td align="center">
+<table width="560" cellpadding="0" cellspacing="0" style="background:#fff;border:1px solid #e2e8f0;">
+<tr><td style="background:#0f172a;padding:24px;text-align:center;">
+  <span style="color:#fbbf24;font-weight:bold;font-size:20px;letter-spacing:-0.5px;">ConcursoAprova</span>
+</td></tr>
+<tr><td style="padding:32px;">
+  <h1 style="margin:0 0 16px;color:#0f172a;font-size:24px;letter-spacing:-0.5px;">{title}</h1>
+  <div style="color:#475569;font-size:15px;line-height:1.6;">{body_html}</div>
+</td></tr>
+{cta_html}
+<tr><td style="padding:24px;border-top:1px solid #e2e8f0;text-align:center;color:#94a3b8;font-size:12px;">
+  © {datetime.now().year} ConcursoAprova · Goiânia, GO
+</td></tr>
+</table></td></tr></table></body></html>"""
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# PDF watermark
+# ─────────────────────────────────────────────────────────────────────────────
+def _make_watermark_pdf(email: str, name: str, order_id: str, page_size=A4) -> BytesIO:
+    """Generates a transparent watermark PDF the size of the document."""
+    buf = BytesIO()
+    c = canvas.Canvas(buf, pagesize=page_size)
+    width, height = page_size
+    label = f"Licenciado para: {name} <{email}>  |  Pedido #{order_id[:8]}  |  CONFIDENCIAL"
+
+    # Diagonal big watermark
+    c.saveState()
+    c.translate(width / 2, height / 2)
+    c.rotate(35)
+    c.setFillColor(Color(0.9, 0.6, 0.0, alpha=0.10))
+    c.setFont("Helvetica-Bold", 56)
+    c.drawCentredString(0, 0, "CONCURSO APROVA")
+    c.restoreState()
+
+    # Top + bottom strips with email
+    c.setFillColor(Color(0.05, 0.1, 0.2, alpha=0.55))
+    c.setFont("Helvetica", 8)
+    c.drawString(20, height - 14, label)
+    c.drawString(20, 10, label)
+
+    c.showPage()
+    c.save()
+    buf.seek(0)
+    return buf
+
+
+def watermark_pdf_bytes(pdf_path: Path, email: str, name: str, order_id: str) -> bytes:
+    reader = PdfReader(str(pdf_path))
+    writer = PdfWriter()
+    for page in reader.pages:
+        media_box = page.mediabox
+        width = float(media_box.width)
+        height = float(media_box.height)
+        wm_pdf = _make_watermark_pdf(email, name, order_id, page_size=(width, height))
+        wm_reader = PdfReader(wm_pdf)
+        page.merge_page(wm_reader.pages[0])
+        writer.add_page(page)
+    out = BytesIO()
+    writer.write(out)
+    out.seek(0)
+    return out.getvalue()
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Models
+# ─────────────────────────────────────────────────────────────────────────────
+class RegisterIn(BaseModel):
+    name: str
+    email: EmailStr
+    password: str = Field(min_length=6)
+
+
+class LoginIn(BaseModel):
+    email: str  # accepts e-mail OR plain username (e.g. "donas")
+    password: str
+
+
+class ForgotPasswordIn(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordIn(BaseModel):
+    token: str
+    new_password: str = Field(min_length=6)
+
+
+class ApostilaIn(BaseModel):
+    title: str
+    subtitle: Optional[str] = ""
+    organization: str
+    role_target: str
+    description: str
+    summary: List[str] = []
+    pages: int = 0
+    price: float
+    is_published: bool = True
+    is_featured: bool = False
+    cover_url: Optional[str] = None
+    pdf_filename: Optional[str] = None
+    # ── Concurso details (rich info for buyer page) ──
+    banca: Optional[str] = ""              # ex: "CEBRASPE", "FGV", "FUNDATEC"
+    salary: Optional[float] = 0            # salário inicial em R$
+    vacancies: Optional[int] = 0           # vagas previstas
+    education_level: Optional[str] = ""    # "Médio", "Superior", "Médio/Superior"
+    edital_status: Optional[str] = ""      # "Previsto 2026", "Edital publicado", "Inscrições abertas", "Aplicada"
+    prova_date: Optional[str] = ""         # ex: "Agosto/2026", "A definir"
+    workload_hours: Optional[int] = 0      # carga horária estimada de estudo
+    modules_count: Optional[int] = 0       # nº de módulos
+    bonus_items: List[str] = []            # bônus inclusos
+    differentials: List[str] = []          # por que comprar essa apostila
+    last_update: Optional[str] = ""        # ex: "Janeiro/2026"
+
+
+class OrderCreateIn(BaseModel):
+    apostila_id: str
+    payment_method: Literal["pix", "card"]
+    coupon_code: Optional[str] = None
+
+
+class CouponIn(BaseModel):
+    code: str
+    discount_type: Literal["percent", "fixed"]
+    discount_value: float
+    valid_until: Optional[str] = None  # ISO date
+    max_uses: int = 0  # 0 = unlimited
+    is_active: bool = True
+
+
+class ValidateCouponIn(BaseModel):
+    code: str
+    apostila_id: str
+
+
+class ReviewIn(BaseModel):
+    rating: int = Field(ge=1, le=5)
+    comment: str = Field(min_length=3, max_length=500)
+
+
+class MPConfigIn(BaseModel):
+    access_token: str
+    public_key: str
+    account_label: Optional[str] = ""
+
+
+class EmailConfigIn(BaseModel):
+    api_key: Optional[str] = ""
+    sender_email: Optional[str] = ""
+    sender_name: Optional[str] = ""
+
+
+class EmailTestIn(BaseModel):
+    to: EmailStr
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Mercado Pago
+# ─────────────────────────────────────────────────────────────────────────────
+async def get_mp_sdk() -> Optional[mercadopago.SDK]:
+    cfg = await db.mp_config.find_one({"id": "default"}, {"_id": 0})
+    if not cfg or not cfg.get("access_token"):
+        return None
+    return mercadopago.SDK(cfg["access_token"])
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Coupon helpers
+# ─────────────────────────────────────────────────────────────────────────────
+async def find_coupon(code: str) -> Optional[dict]:
+    return await db.coupons.find_one({"code": code.upper().strip(), "is_active": True}, {"_id": 0})
+
+
+def is_coupon_valid(coupon: dict) -> tuple[bool, str]:
+    if not coupon.get("is_active"):
+        return False, "Cupom inativo"
+    if coupon.get("valid_until"):
+        try:
+            until = datetime.fromisoformat(coupon["valid_until"].replace("Z", "+00:00"))
+            if until.tzinfo is None:
+                until = until.replace(tzinfo=timezone.utc)
+            if datetime.now(timezone.utc) > until:
+                return False, "Cupom expirado"
+        except Exception:
+            pass
+    if coupon.get("max_uses", 0) > 0 and coupon.get("used_count", 0) >= coupon["max_uses"]:
+        return False, "Cupom esgotado"
+    return True, "ok"
+
+
+def apply_coupon_discount(price: float, coupon: dict) -> float:
+    if coupon["discount_type"] == "percent":
+        discount = price * (coupon["discount_value"] / 100.0)
+    else:
+        discount = float(coupon["discount_value"])
+    return max(0.5, round(price - discount, 2))
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Auth
+# ─────────────────────────────────────────────────────────────────────────────
+@api_router.post("/auth/register")
+async def register(payload: RegisterIn, response: Response):
+    email = payload.email.lower().strip()
+    if await db.users.find_one({"email": email}):
+        raise HTTPException(status_code=400, detail="E-mail já cadastrado")
+    user_id = str(uuid.uuid4())
+    user_doc = {
+        "id": user_id, "name": payload.name.strip(), "email": email,
+        "password_hash": hash_password(payload.password), "role": "user",
+        "created_at": now_iso(),
+    }
+    await db.users.insert_one(user_doc)
+    token = create_access_token(user_id, email, "user")
+    set_auth_cookie(response, token)
+    return {"token": token, "user": {k: user_doc[k] for k in ("id", "name", "email", "role", "created_at")}}
+
+
+@api_router.post("/auth/login")
+async def login(payload: LoginIn, response: Response):
+    email = payload.email.lower().strip()
+    user = await db.users.find_one({"email": email})
+    if not user or not verify_password(payload.password, user["password_hash"]):
+        raise HTTPException(status_code=401, detail="E-mail ou senha inválidos")
+    token = create_access_token(user["id"], user["email"], user["role"])
+    set_auth_cookie(response, token)
+    return {"token": token, "user": {k: user[k] for k in ("id", "name", "email", "role", "created_at")}}
+
+
+@api_router.post("/auth/logout")
+async def logout(response: Response):
+    response.delete_cookie("access_token", path="/")
+    return {"ok": True}
+
+
+@api_router.get("/auth/me")
+async def me(user: dict = Depends(get_current_user)):
+    return user
+
+
+@api_router.post("/auth/forgot-password")
+async def forgot_password(payload: ForgotPasswordIn, background_tasks: BackgroundTasks):
+    email = payload.email.lower().strip()
+    user = await db.users.find_one({"email": email})
+    # Always return ok (don't leak whether email exists)
+    if user:
+        token = secrets.token_urlsafe(32)
+        await db.password_reset_tokens.insert_one({
+            "token": token, "user_id": user["id"], "email": email,
+            "used": False,
+            "expires_at": (datetime.now(timezone.utc) + timedelta(hours=1)).isoformat(),
+            "created_at": now_iso(),
+        })
+        front = os.environ.get("FRONTEND_URL", "")
+        link = f"{front}/redefinir-senha?token={token}"
+        body = f"""
+        <p>Olá {user['name']},</p>
+        <p>Recebemos um pedido para redefinir a sua senha. Para criar uma nova senha, clique no botão abaixo:</p>
+        <p>O link expira em 1 hora.</p>
+        <p>Se você não solicitou esta redefinição, ignore este e-mail.</p>
+        """
+        background_tasks.add_task(send_email, email, "Redefinir sua senha — ConcursoAprova",
+                                  email_template("Redefinir senha", body, "Criar nova senha", link))
+        logger.info(f"Password reset for {email}: {link}")
+    return {"ok": True, "message": "Se o e-mail estiver cadastrado, você receberá instruções em alguns segundos."}
+
+
+@api_router.post("/auth/reset-password")
+async def reset_password(payload: ResetPasswordIn):
+    rec = await db.password_reset_tokens.find_one({"token": payload.token, "used": False}, {"_id": 0})
+    if not rec:
+        raise HTTPException(status_code=400, detail="Token inválido ou já utilizado")
+    try:
+        expires = datetime.fromisoformat(rec["expires_at"].replace("Z", "+00:00"))
+        if expires.tzinfo is None:
+            expires = expires.replace(tzinfo=timezone.utc)
+        if datetime.now(timezone.utc) > expires:
+            raise HTTPException(status_code=400, detail="Token expirado")
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(status_code=400, detail="Token inválido")
+    new_hash = hash_password(payload.new_password)
+    await db.users.update_one({"id": rec["user_id"]}, {"$set": {"password_hash": new_hash}})
+    await db.password_reset_tokens.update_one({"token": payload.token}, {"$set": {"used": True}})
+    return {"ok": True}
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Public Apostilas + Reviews
+# ─────────────────────────────────────────────────────────────────────────────
+@api_router.get("/apostilas")
+async def list_apostilas(organization: Optional[str] = None, featured: Optional[bool] = None):
+    query = {"is_published": True}
+    if organization:
+        query["organization"] = organization
+    if featured is True:
+        query["is_featured"] = True
+    docs = await db.apostilas.find(query, {"_id": 0}).sort("created_at", -1).to_list(500)
+    # Attach aggregate rating
+    for d in docs:
+        agg = await db.reviews.aggregate([
+            {"$match": {"apostila_id": d["id"]}},
+            {"$group": {"_id": None, "avg": {"$avg": "$rating"}, "count": {"$sum": 1}}},
+        ]).to_list(1)
+        d["rating_avg"] = round(agg[0]["avg"], 1) if agg else 0
+        d["rating_count"] = agg[0]["count"] if agg else 0
+    return docs
+
+
+@api_router.get("/apostilas/{apostila_id}")
+async def get_apostila(apostila_id: str):
+    doc = await db.apostilas.find_one({"id": apostila_id, "is_published": True}, {"_id": 0})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Apostila não encontrada")
+    agg = await db.reviews.aggregate([
+        {"$match": {"apostila_id": apostila_id}},
+        {"$group": {"_id": None, "avg": {"$avg": "$rating"}, "count": {"$sum": 1}}},
+    ]).to_list(1)
+    doc["rating_avg"] = round(agg[0]["avg"], 1) if agg else 0
+    doc["rating_count"] = agg[0]["count"] if agg else 0
+    return doc
+
+
+@api_router.get("/organizations")
+async def list_orgs():
+    pipeline = [
+        {"$match": {"is_published": True}},
+        {"$group": {"_id": "$organization", "count": {"$sum": 1}}},
+        {"$sort": {"_id": 1}},
+    ]
+    out = []
+    async for row in db.apostilas.aggregate(pipeline):
+        out.append({"organization": row["_id"], "count": row["count"]})
+    return out
+
+
+@api_router.get("/apostilas/{apostila_id}/reviews")
+async def list_reviews(apostila_id: str):
+    docs = await db.reviews.find({"apostila_id": apostila_id}, {"_id": 0}).sort("created_at", -1).to_list(200)
+    return docs
+
+
+@api_router.post("/apostilas/{apostila_id}/reviews")
+async def create_review(apostila_id: str, payload: ReviewIn, user: dict = Depends(get_current_user)):
+    apostila = await db.apostilas.find_one({"id": apostila_id, "is_published": True}, {"_id": 0})
+    if not apostila:
+        raise HTTPException(status_code=404, detail="Apostila não encontrada")
+    # Must have at least one approved order for this apostila (admin can review without)
+    if user.get("role") != "admin":
+        order = await db.orders.find_one({"user_id": user["id"], "apostila_id": apostila_id, "status": "approved"})
+        if not order:
+            raise HTTPException(status_code=403, detail="Apenas alunos que compraram podem avaliar")
+    # one review per user per apostila
+    existing = await db.reviews.find_one({"user_id": user["id"], "apostila_id": apostila_id})
+    review_doc = {
+        "id": existing["id"] if existing else str(uuid.uuid4()),
+        "apostila_id": apostila_id,
+        "user_id": user["id"],
+        "user_name": user["name"],
+        "rating": int(payload.rating),
+        "comment": payload.comment.strip(),
+        "created_at": existing["created_at"] if existing else now_iso(),
+        "updated_at": now_iso(),
+    }
+    await db.reviews.update_one(
+        {"user_id": user["id"], "apostila_id": apostila_id},
+        {"$set": review_doc},
+        upsert=True,
+    )
+    return clean_doc(review_doc)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Admin Apostilas CRUD + Files
+# ─────────────────────────────────────────────────────────────────────────────
+@api_router.get("/admin/apostilas")
+async def admin_list_apostilas(_: dict = Depends(require_admin)):
+    docs = await db.apostilas.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    return docs
+
+
+@api_router.post("/admin/apostilas")
+async def admin_create_apostila(payload: ApostilaIn, _: dict = Depends(require_admin)):
+    apostila_id = str(uuid.uuid4())
+    doc = payload.model_dump()
+    doc["id"] = apostila_id
+    doc["created_at"] = now_iso()
+    await db.apostilas.insert_one(doc.copy())
+    return clean_doc(doc)
+
+
+@api_router.put("/admin/apostilas/{apostila_id}")
+async def admin_update_apostila(apostila_id: str, payload: ApostilaIn, _: dict = Depends(require_admin)):
+    update = payload.model_dump()
+    res = await db.apostilas.update_one({"id": apostila_id}, {"$set": update})
+    if res.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Apostila não encontrada")
+    return await db.apostilas.find_one({"id": apostila_id}, {"_id": 0})
+
+
+@api_router.delete("/admin/apostilas/{apostila_id}")
+async def admin_delete_apostila(apostila_id: str, _: dict = Depends(require_admin)):
+    res = await db.apostilas.delete_one({"id": apostila_id})
+    if res.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Apostila não encontrada")
+    return {"ok": True}
+
+
+@api_router.post("/admin/apostilas/{apostila_id}/toggle-featured")
+async def admin_toggle_featured(apostila_id: str, _: dict = Depends(require_admin)):
+    apostila = await db.apostilas.find_one({"id": apostila_id}, {"_id": 0})
+    if not apostila:
+        raise HTTPException(status_code=404, detail="Apostila não encontrada")
+    new_val = not apostila.get("is_featured", False)
+    await db.apostilas.update_one({"id": apostila_id}, {"$set": {"is_featured": new_val}})
+    return {"ok": True, "is_featured": new_val}
+
+
+@api_router.post("/admin/apostilas/{apostila_id}/upload-pdf")
+async def admin_upload_pdf(apostila_id: str, file: UploadFile = File(...), _: dict = Depends(require_admin)):
+    if not await db.apostilas.find_one({"id": apostila_id}):
+        raise HTTPException(status_code=404, detail="Apostila não encontrada")
+    if not file.filename.lower().endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="Arquivo deve ser PDF")
+    filename = f"{apostila_id}.pdf"
+    (PDF_DIR / filename).write_bytes(await file.read())
+    await db.apostilas.update_one({"id": apostila_id}, {"$set": {"pdf_filename": filename}})
+    return {"ok": True, "pdf_filename": filename}
+
+
+@api_router.post("/admin/apostilas/{apostila_id}/upload-cover")
+async def admin_upload_cover(apostila_id: str, file: UploadFile = File(...), _: dict = Depends(require_admin)):
+    if not await db.apostilas.find_one({"id": apostila_id}):
+        raise HTTPException(status_code=404, detail="Apostila não encontrada")
+    ext = file.filename.split(".")[-1].lower() if "." in file.filename else "jpg"
+    if ext not in {"jpg", "jpeg", "png", "webp"}:
+        raise HTTPException(status_code=400, detail="Imagem deve ser JPG/PNG/WEBP")
+    filename = f"{apostila_id}.{ext}"
+    (COVER_DIR / filename).write_bytes(await file.read())
+    cover_url = f"/api/files/cover/{filename}"
+    await db.apostilas.update_one({"id": apostila_id}, {"$set": {"cover_url": cover_url}})
+    return {"ok": True, "cover_url": cover_url}
+
+
+@api_router.delete("/admin/apostilas/{apostila_id}/pdf")
+async def admin_delete_pdf(apostila_id: str, _: dict = Depends(require_admin)):
+    apostila = await db.apostilas.find_one({"id": apostila_id}, {"_id": 0})
+    if not apostila:
+        raise HTTPException(status_code=404, detail="Apostila não encontrada")
+    pdf_filename = apostila.get("pdf_filename")
+    if pdf_filename:
+        try:
+            (PDF_DIR / pdf_filename).unlink(missing_ok=True)
+        except Exception as e:
+            logger.warning(f"PDF unlink failed for {pdf_filename}: {e}")
+    await db.apostilas.update_one({"id": apostila_id}, {"$set": {"pdf_filename": None}})
+    return {"ok": True}
+
+
+@api_router.delete("/admin/apostilas/{apostila_id}/cover")
+async def admin_delete_cover(apostila_id: str, _: dict = Depends(require_admin)):
+    apostila = await db.apostilas.find_one({"id": apostila_id}, {"_id": 0})
+    if not apostila:
+        raise HTTPException(status_code=404, detail="Apostila não encontrada")
+    cover_url = apostila.get("cover_url") or ""
+    # cover_url is stored as "/api/files/cover/{filename}"
+    if cover_url:
+        filename = cover_url.rsplit("/", 1)[-1]
+        try:
+            (COVER_DIR / filename).unlink(missing_ok=True)
+        except Exception as e:
+            logger.warning(f"Cover unlink failed for {filename}: {e}")
+    await db.apostilas.update_one({"id": apostila_id}, {"$set": {"cover_url": None}})
+    return {"ok": True}
+
+
+@api_router.get("/files/cover/{filename}")
+async def serve_cover(filename: str):
+    target = COVER_DIR / filename
+    if not target.exists():
+        raise HTTPException(status_code=404, detail="Capa não encontrada")
+    return FileResponse(target)
+
+
+@api_router.get("/files/pdf/{apostila_id}")
+async def serve_pdf(apostila_id: str, request: Request):
+    """Serve PDF with watermark. Auth via cookie OR Bearer OR ?token query param."""
+    token = request.query_params.get("token")
+    if token:
+        try:
+            payload = jwt.decode(token, get_jwt_secret(), algorithms=[JWT_ALGORITHM])
+            user = await db.users.find_one({"id": payload["sub"]}, {"_id": 0, "password_hash": 0})
+        except Exception:
+            user = None
+    else:
+        user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Não autenticado")
+
+    order = None
+    if user.get("role") != "admin":
+        order = await db.orders.find_one({
+            "user_id": user["id"], "apostila_id": apostila_id, "status": "approved",
+        }, {"_id": 0})
+        if not order:
+            raise HTTPException(status_code=403, detail="Acesso negado. Pedido não aprovado.")
+    apostila = await db.apostilas.find_one({"id": apostila_id})
+    if not apostila or not apostila.get("pdf_filename"):
+        raise HTTPException(status_code=404, detail="PDF não disponível")
+    target = PDF_DIR / apostila["pdf_filename"]
+    if not target.exists():
+        raise HTTPException(status_code=404, detail="Arquivo não encontrado")
+
+    # Apply watermark unless admin
+    safe_filename = "apostila.pdf"  # ASCII-safe default; full UTF-8 title via filename*
+    try:
+        from urllib.parse import quote
+        utf8_filename = quote(f"{apostila['title']}.pdf")
+    except Exception:
+        utf8_filename = "apostila.pdf"
+    content_disposition = f"inline; filename={safe_filename}; filename*=UTF-8''{utf8_filename}"
+
+    if user.get("role") == "admin":
+        return FileResponse(target, media_type="application/pdf",
+                            headers={"Content-Disposition": content_disposition})
+    try:
+        watermarked = await asyncio.to_thread(
+            watermark_pdf_bytes, target, user["email"], user["name"],
+            order["id"] if order else "preview"
+        )
+        return FastResponse(
+            content=watermarked,
+            media_type="application/pdf",
+            headers={"Content-Disposition": content_disposition},
+        )
+    except Exception as e:
+        logger.exception(f"Watermark failed: {e}")
+        return FileResponse(target, media_type="application/pdf",
+                            headers={"Content-Disposition": content_disposition})
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Coupons (validate + admin CRUD)
+# ─────────────────────────────────────────────────────────────────────────────
+@api_router.post("/coupons/validate")
+async def validate_coupon(payload: ValidateCouponIn):
+    coupon = await find_coupon(payload.code)
+    if not coupon:
+        raise HTTPException(status_code=404, detail="Cupom não encontrado")
+    valid, reason = is_coupon_valid(coupon)
+    if not valid:
+        raise HTTPException(status_code=400, detail=reason)
+    apostila = await db.apostilas.find_one({"id": payload.apostila_id, "is_published": True}, {"_id": 0})
+    if not apostila:
+        raise HTTPException(status_code=404, detail="Apostila não encontrada")
+    final_price = apply_coupon_discount(float(apostila["price"]), coupon)
+    discount = round(float(apostila["price"]) - final_price, 2)
+    return {
+        "code": coupon["code"],
+        "discount_type": coupon["discount_type"],
+        "discount_value": coupon["discount_value"],
+        "original_price": float(apostila["price"]),
+        "discount_amount": discount,
+        "final_price": final_price,
+    }
+
+
+@api_router.get("/admin/coupons")
+async def admin_list_coupons(_: dict = Depends(require_admin)):
+    docs = await db.coupons.find({}, {"_id": 0}).sort("created_at", -1).to_list(500)
+    return docs
+
+
+@api_router.post("/admin/coupons")
+async def admin_create_coupon(payload: CouponIn, _: dict = Depends(require_admin)):
+    code = payload.code.upper().strip()
+    if await db.coupons.find_one({"code": code}):
+        raise HTTPException(status_code=400, detail="Código já existe")
+    doc = {
+        "id": str(uuid.uuid4()),
+        "code": code,
+        "discount_type": payload.discount_type,
+        "discount_value": float(payload.discount_value),
+        "valid_until": payload.valid_until,
+        "max_uses": int(payload.max_uses or 0),
+        "used_count": 0,
+        "is_active": payload.is_active,
+        "created_at": now_iso(),
+    }
+    await db.coupons.insert_one(doc.copy())
+    return clean_doc(doc)
+
+
+@api_router.put("/admin/coupons/{coupon_id}")
+async def admin_update_coupon(coupon_id: str, payload: CouponIn, _: dict = Depends(require_admin)):
+    code = payload.code.upper().strip()
+    update = payload.model_dump()
+    update["code"] = code
+    update["discount_value"] = float(update["discount_value"])
+    update["max_uses"] = int(update.get("max_uses") or 0)
+    res = await db.coupons.update_one({"id": coupon_id}, {"$set": update})
+    if res.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Cupom não encontrado")
+    return await db.coupons.find_one({"id": coupon_id}, {"_id": 0})
+
+
+@api_router.delete("/admin/coupons/{coupon_id}")
+async def admin_delete_coupon(coupon_id: str, _: dict = Depends(require_admin)):
+    res = await db.coupons.delete_one({"id": coupon_id})
+    if res.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Cupom não encontrado")
+    return {"ok": True}
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Orders
+# ─────────────────────────────────────────────────────────────────────────────
+@api_router.post("/orders")
+async def create_order(payload: OrderCreateIn, user: dict = Depends(get_current_user)):
+    apostila = await db.apostilas.find_one({"id": payload.apostila_id, "is_published": True}, {"_id": 0})
+    if not apostila:
+        raise HTTPException(status_code=404, detail="Apostila não encontrada")
+    if await db.orders.find_one({"user_id": user["id"], "apostila_id": payload.apostila_id, "status": "approved"}):
+        raise HTTPException(status_code=400, detail="Você já possui essa apostila")
+
+    base_price = float(apostila["price"])
+    final_price = base_price
+    coupon_used = None
+    discount_amount = 0.0
+    if payload.coupon_code:
+        coupon = await find_coupon(payload.coupon_code)
+        if coupon:
+            valid, reason = is_coupon_valid(coupon)
+            if valid:
+                final_price = apply_coupon_discount(base_price, coupon)
+                discount_amount = round(base_price - final_price, 2)
+                coupon_used = coupon["code"]
+                await db.coupons.update_one({"code": coupon["code"]}, {"$inc": {"used_count": 1}})
+
+    order_id = str(uuid.uuid4())
+    order_doc = {
+        "id": order_id, "user_id": user["id"], "user_email": user["email"], "user_name": user["name"],
+        "apostila_id": apostila["id"], "apostila_title": apostila["title"],
+        "amount": final_price, "original_amount": base_price,
+        "coupon_code": coupon_used, "discount_amount": discount_amount,
+        "payment_method": payload.payment_method,
+        "status": "pending", "mp_payment_id": None, "mp_preference_id": None,
+        "pix_qr_code": None, "pix_qr_code_base64": None, "pix_copy_paste": None, "checkout_url": None,
+        "created_at": now_iso(), "updated_at": now_iso(),
+    }
+    await db.orders.insert_one(order_doc.copy())
+
+    sdk = await get_mp_sdk()
+    payment_info = {}
+    if sdk:
+        try:
+            front = os.environ.get("FRONTEND_URL", "")
+            if payload.payment_method == "pix":
+                payment_data = {
+                    "transaction_amount": final_price,
+                    "description": f"Apostila: {apostila['title']}",
+                    "payment_method_id": "pix",
+                    "payer": {"email": user["email"], "first_name": user["name"]},
+                    "external_reference": order_id,
+                    "notification_url": f"{front}/api/webhooks/mercadopago",
+                }
+                req = mercadopago.config.RequestOptions()
+                req.custom_headers = {"x-idempotency-key": order_id}
+                res = sdk.payment().create(payment_data, req)
+                resp = res.get("response", {})
+                if res.get("status") in (200, 201):
+                    poi = resp.get("point_of_interaction", {}) or {}
+                    td = poi.get("transaction_data", {}) or {}
+                    payment_info = {
+                        "mp_payment_id": str(resp.get("id")),
+                        "pix_qr_code": td.get("qr_code"),
+                        "pix_qr_code_base64": td.get("qr_code_base64"),
+                        "pix_copy_paste": td.get("qr_code"),
+                    }
+                else:
+                    payment_info = {"mp_error": resp.get("message", "Erro ao gerar PIX")}
+            else:
+                pref_data = {
+                    "items": [{"title": apostila["title"], "quantity": 1, "currency_id": "BRL", "unit_price": final_price}],
+                    "payer": {"email": user["email"], "name": user["name"]},
+                    "external_reference": order_id,
+                    "back_urls": {"success": f"{front}/pedidos", "failure": f"{front}/pedidos", "pending": f"{front}/pedidos"},
+                    "auto_return": "approved",
+                    "notification_url": f"{front}/api/webhooks/mercadopago",
+                    "payment_methods": {"excluded_payment_types": [{"id": "ticket"}, {"id": "atm"}], "installments": 12},
+                }
+                req = mercadopago.config.RequestOptions()
+                req.custom_headers = {"x-idempotency-key": order_id}
+                res = sdk.preference().create(pref_data, req)
+                resp = res.get("response", {})
+                if res.get("status") in (200, 201):
+                    payment_info = {"mp_preference_id": resp.get("id"), "checkout_url": resp.get("init_point")}
+                else:
+                    payment_info = {"mp_error": resp.get("message", "Erro ao criar checkout")}
+        except Exception as e:
+            logger.exception("MP failed")
+            payment_info = {"mp_error": str(e)}
+    else:
+        payment_info = {"mp_error": "Mercado Pago não configurado pelo administrador"}
+
+    if payment_info:
+        await db.orders.update_one({"id": order_id}, {"$set": {**payment_info, "updated_at": now_iso()}})
+        order_doc.update(payment_info)
+    return clean_doc(order_doc)
+
+
+@api_router.get("/orders")
+async def list_my_orders(user: dict = Depends(get_current_user)):
+    return await db.orders.find({"user_id": user["id"]}, {"_id": 0}).sort("created_at", -1).to_list(500)
+
+
+@api_router.get("/orders/{order_id}")
+async def get_order(order_id: str, user: dict = Depends(get_current_user)):
+    doc = await db.orders.find_one({"id": order_id}, {"_id": 0})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Pedido não encontrado")
+    if user.get("role") != "admin" and doc["user_id"] != user["id"]:
+        raise HTTPException(status_code=403, detail="Acesso negado")
+    if doc["status"] == "pending" and doc.get("mp_payment_id"):
+        sdk = await get_mp_sdk()
+        if sdk:
+            try:
+                res = sdk.payment().get(doc["mp_payment_id"])
+                resp = res.get("response", {})
+                ms = resp.get("status")
+                if ms:
+                    new_status = _map_mp_status(ms)
+                    if new_status != doc["status"]:
+                        await db.orders.update_one({"id": order_id}, {"$set": {"status": new_status, "updated_at": now_iso()}})
+                        doc["status"] = new_status
+            except Exception:
+                logger.exception("Refresh MP failed")
+    return doc
+
+
+def _map_mp_status(s: str) -> str:
+    return {
+        "approved": "approved", "in_process": "pending", "pending": "pending",
+        "authorized": "pending", "rejected": "rejected", "refunded": "rejected",
+        "cancelled": "rejected", "charged_back": "rejected",
+    }.get(s, "pending")
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Webhook
+# ─────────────────────────────────────────────────────────────────────────────
+@api_router.post("/webhooks/mercadopago")
+async def mp_webhook(request: Request, background_tasks: BackgroundTasks):
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    qs = dict(request.query_params)
+    notif_type = body.get("type") or qs.get("type") or qs.get("topic")
+    payment_id = None
+    if isinstance(body.get("data"), dict):
+        payment_id = body["data"].get("id")
+    payment_id = payment_id or qs.get("data.id") or qs.get("id")
+    logger.info(f"MP webhook: type={notif_type} id={payment_id}")
+    if (notif_type in ("payment", "merchant_order") or qs.get("topic") == "merchant_order") and payment_id:
+        background_tasks.add_task(_process_payment_update, str(payment_id), notif_type or "payment")
+    return JSONResponse({"ok": True})
+
+
+async def _process_payment_update(payment_id: str, notif_type: str):
+    sdk = await get_mp_sdk()
+    if not sdk:
+        return
+    try:
+        if notif_type == "merchant_order":
+            mo = sdk.merchant_order().get(payment_id).get("response", {}) or {}
+            for p in mo.get("payments") or []:
+                await _apply_payment_status(sdk, str(p.get("id")))
+        else:
+            await _apply_payment_status(sdk, payment_id)
+    except Exception:
+        logger.exception("Webhook proc failed")
+
+
+async def _apply_payment_status(sdk: mercadopago.SDK, payment_id: str):
+    res = sdk.payment().get(payment_id).get("response", {}) or {}
+    external_ref = res.get("external_reference")
+    ms = res.get("status")
+    if not external_ref or not ms:
+        return
+    new_status = _map_mp_status(ms)
+    order = await db.orders.find_one({"id": external_ref}, {"_id": 0})
+    if not order:
+        return
+    if order["status"] != new_status:
+        await db.orders.update_one({"id": external_ref},
+            {"$set": {"status": new_status, "mp_payment_id": str(payment_id), "updated_at": now_iso()}})
+        # Send approval email
+        if new_status == "approved":
+            front = os.environ.get("FRONTEND_URL", "")
+            body = f"""
+            <p>Olá {order['user_name']},</p>
+            <p>Recebemos a confirmação do seu pagamento. Sua apostila <strong>{order['apostila_title']}</strong> já está disponível para download na sua área do aluno.</p>
+            <p>Bons estudos e boa sorte na prova! 🎯</p>
+            """
+            await send_email(order["user_email"],
+                             f"Pagamento aprovado — {order['apostila_title']}",
+                             email_template("Pagamento aprovado!", body, "Acessar minha apostila", f"{front}/pedidos"))
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Admin Orders, Reviews, Dashboard, Users, MP Config
+# ─────────────────────────────────────────────────────────────────────────────
+@api_router.get("/admin/orders")
+async def admin_list_orders(_: dict = Depends(require_admin)):
+    return await db.orders.find({}, {"_id": 0}).sort("created_at", -1).to_list(2000)
+
+
+@api_router.post("/admin/orders/{order_id}/approve")
+async def admin_approve(order_id: str, background_tasks: BackgroundTasks, _: dict = Depends(require_admin)):
+    order = await db.orders.find_one({"id": order_id}, {"_id": 0})
+    if not order:
+        raise HTTPException(status_code=404, detail="Pedido não encontrado")
+    await db.orders.update_one({"id": order_id}, {"$set": {"status": "approved", "updated_at": now_iso()}})
+    if order["status"] != "approved":
+        front = os.environ.get("FRONTEND_URL", "")
+        body = f"""
+        <p>Olá {order['user_name']},</p>
+        <p>Seu pedido da apostila <strong>{order['apostila_title']}</strong> foi liberado pelo administrador. Já está disponível para download.</p>
+        """
+        background_tasks.add_task(send_email, order["user_email"],
+                                  f"Apostila liberada — {order['apostila_title']}",
+                                  email_template("Apostila liberada!", body, "Acessar agora", f"{front}/pedidos"))
+    return {"ok": True}
+
+
+@api_router.post("/admin/orders/{order_id}/reject")
+async def admin_reject(order_id: str, _: dict = Depends(require_admin)):
+    res = await db.orders.update_one({"id": order_id}, {"$set": {"status": "rejected", "updated_at": now_iso()}})
+    if res.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Pedido não encontrado")
+    return {"ok": True}
+
+
+@api_router.get("/admin/reviews")
+async def admin_reviews(_: dict = Depends(require_admin)):
+    return await db.reviews.find({}, {"_id": 0}).sort("created_at", -1).to_list(2000)
+
+
+@api_router.delete("/admin/reviews/{review_id}")
+async def admin_delete_review(review_id: str, _: dict = Depends(require_admin)):
+    res = await db.reviews.delete_one({"id": review_id})
+    if res.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Avaliação não encontrada")
+    return {"ok": True}
+
+
+@api_router.get("/admin/dashboard")
+async def admin_dashboard(_: dict = Depends(require_admin)):
+    total_users = await db.users.count_documents({"role": "user"})
+    total_apostilas = await db.apostilas.count_documents({})
+    total_orders = await db.orders.count_documents({})
+    pending_orders = await db.orders.count_documents({"status": "pending"})
+    approved_orders = await db.orders.count_documents({"status": "approved"})
+    revenue = 0.0
+    async for r in db.orders.aggregate([{"$match": {"status": "approved"}}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}]):
+        revenue = float(r.get("total", 0))
+    seven_ago = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat()
+    docs = await db.orders.find({"status": "approved", "updated_at": {"$gte": seven_ago}}, {"_id": 0}).to_list(5000)
+    by_day = {}
+    for d in docs:
+        day = d["updated_at"][:10]
+        by_day[day] = by_day.get(day, 0) + d.get("amount", 0)
+    daily = [{"day": k, "revenue": round(v, 2)} for k, v in sorted(by_day.items())]
+    top = []
+    async for r in db.orders.aggregate([
+        {"$match": {"status": "approved"}},
+        {"$group": {"_id": "$apostila_title", "sales": {"$sum": 1}, "revenue": {"$sum": "$amount"}}},
+        {"$sort": {"sales": -1}}, {"$limit": 5},
+    ]):
+        top.append({"title": r["_id"], "sales": r["sales"], "revenue": round(r.get("revenue", 0), 2)})
+    return {
+        "total_users": total_users, "total_apostilas": total_apostilas,
+        "total_orders": total_orders, "pending_orders": pending_orders,
+        "approved_orders": approved_orders, "revenue": round(revenue, 2),
+        "daily_revenue": daily, "top_apostilas": top,
+    }
+
+
+@api_router.get("/admin/users")
+async def admin_users(_: dict = Depends(require_admin)):
+    return await db.users.find({}, {"_id": 0, "password_hash": 0}).sort("created_at", -1).to_list(5000)
+
+
+@api_router.get("/admin/mp-config")
+async def get_mp_config(_: dict = Depends(require_admin)):
+    cfg = await db.mp_config.find_one({"id": "default"}, {"_id": 0})
+    if not cfg:
+        return {"configured": False, "access_token": "", "public_key": "", "account_label": ""}
+    return {
+        "configured": True,
+        "access_token": cfg.get("access_token", ""),
+        "public_key": cfg.get("public_key", ""),
+        "account_label": cfg.get("account_label", ""),
+        "updated_at": cfg.get("updated_at", ""),
+    }
+
+
+@api_router.put("/admin/mp-config")
+async def set_mp_config(payload: MPConfigIn, _: dict = Depends(require_admin)):
+    doc = {
+        "id": "default",
+        "access_token": payload.access_token.strip(),
+        "public_key": payload.public_key.strip(),
+        "account_label": payload.account_label or "",
+        "updated_at": now_iso(),
+    }
+    await db.mp_config.update_one({"id": "default"}, {"$set": doc}, upsert=True)
+    return {"ok": True}
+
+
+# ── Email (Resend) admin config ──
+def _mask(value: str) -> str:
+    if not value:
+        return ""
+    if len(value) <= 8:
+        return "•" * len(value)
+    return value[:4] + "•" * (len(value) - 8) + value[-4:]
+
+
+@api_router.get("/admin/email-config")
+async def get_email_config_admin(_: dict = Depends(require_admin)):
+    cfg = await db.email_config.find_one({"id": "default"}, {"_id": 0}) or {}
+    db_key = (cfg.get("api_key") or "").strip()
+    db_sender_email = (cfg.get("sender_email") or "").strip()
+    db_sender_name = (cfg.get("sender_name") or "").strip()
+    active_key = db_key or ENV_RESEND_API_KEY
+    return {
+        "configured": bool(active_key),
+        "source": "db" if db_key else ("env" if ENV_RESEND_API_KEY else "none"),
+        "api_key_masked": _mask(active_key),
+        "has_api_key": bool(active_key),
+        "sender_email": db_sender_email or ENV_SENDER_EMAIL,
+        "sender_name": db_sender_name or ENV_SENDER_NAME,
+        "updated_at": cfg.get("updated_at", ""),
+    }
+
+
+@api_router.put("/admin/email-config")
+async def set_email_config(payload: EmailConfigIn, _: dict = Depends(require_admin)):
+    doc = {"id": "default", "updated_at": now_iso()}
+    if payload.api_key is not None:
+        doc["api_key"] = payload.api_key.strip()
+    if payload.sender_email is not None:
+        doc["sender_email"] = payload.sender_email.strip()
+    if payload.sender_name is not None:
+        doc["sender_name"] = payload.sender_name.strip()
+    await db.email_config.update_one({"id": "default"}, {"$set": doc}, upsert=True)
+    return {"ok": True}
+
+
+@api_router.post("/admin/email-config/test")
+async def test_email_config(payload: EmailTestIn, _: dict = Depends(require_admin)):
+    cfg = await get_email_config()
+    if not cfg["api_key"]:
+        return {"ok": True, "mock": True, "message": "Sem API key configurada — e-mail registrado apenas no log do servidor (modo mock). Configure uma API key Resend para enviar e-mails reais."}
+    html = email_template(
+        title="Teste de envio — ConcursoAprova",
+        body_html="<p style='color:#475569;font-size:15px;line-height:1.7;'>Este é um e-mail de teste enviado pelo painel admin do ConcursoAprova. Se você está vendo esta mensagem, suas credenciais Resend estão funcionando corretamente. ✅</p>",
+    )
+    success = await send_email(payload.to, "Teste — ConcursoAprova", html)
+    return {"ok": success, "mock": False, "message": "E-mail enviado!" if success else "Falha ao enviar — confira a API key e o domínio remetente."}
+
+
+# ── Coupon usage history ──
+@api_router.get("/admin/coupons/{coupon_id}/usage")
+async def admin_coupon_usage(coupon_id: str, _: dict = Depends(require_admin)):
+    coupon = await db.coupons.find_one({"id": coupon_id}, {"_id": 0})
+    if not coupon:
+        raise HTTPException(status_code=404, detail="Cupom não encontrado")
+    code = coupon["code"]
+    orders = await db.orders.find(
+        {"coupon_code": code},
+        {"_id": 0, "id": 1, "user_email": 1, "user_name": 1, "apostila_title": 1,
+         "amount": 1, "original_amount": 1, "discount_amount": 1, "status": 1, "created_at": 1}
+    ).sort("created_at", -1).to_list(1000)
+    approved = [o for o in orders if o.get("status") == "approved"]
+    total_discount = round(sum(float(o.get("discount_amount", 0) or 0) for o in approved), 2)
+    total_revenue = round(sum(float(o.get("amount", 0) or 0) for o in approved), 2)
+    return {
+        "coupon": coupon,
+        "orders": orders,
+        "stats": {
+            "total_orders": len(orders),
+            "approved_orders": len(approved),
+            "pending_orders": sum(1 for o in orders if o.get("status") == "pending"),
+            "rejected_orders": sum(1 for o in orders if o.get("status") in ("rejected", "cancelled")),
+            "total_discount": total_discount,
+            "total_revenue": total_revenue,
+        },
+    }
+
+
+@api_router.get("/admin/coupons-summary")
+async def admin_coupons_summary(_: dict = Depends(require_admin)):
+    pipeline = [
+        {"$match": {"coupon_code": {"$ne": None, "$exists": True}}},
+        {"$group": {
+            "_id": "$coupon_code",
+            "total_orders": {"$sum": 1},
+            "approved_orders": {"$sum": {"$cond": [{"$eq": ["$status", "approved"]}, 1, 0]}},
+            "total_discount": {"$sum": {"$cond": [{"$eq": ["$status", "approved"]}, "$discount_amount", 0]}},
+            "total_revenue": {"$sum": {"$cond": [{"$eq": ["$status", "approved"]}, "$amount", 0]}},
+        }},
+        {"$sort": {"approved_orders": -1}},
+    ]
+    rows = await db.orders.aggregate(pipeline).to_list(500)
+    return [
+        {
+            "code": r["_id"],
+            "total_orders": r.get("total_orders", 0),
+            "approved_orders": r.get("approved_orders", 0),
+            "total_discount": round(float(r.get("total_discount", 0) or 0), 2),
+            "total_revenue": round(float(r.get("total_revenue", 0) or 0), 2),
+        }
+        for r in rows
+    ]
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Health
+# ─────────────────────────────────────────────────────────────────────────────
+@api_router.get("/")
+async def root():
+    return {"service": "ConcursoAprova API", "status": "ok"}
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Seed sample data on startup
+# ─────────────────────────────────────────────────────────────────────────────
+SAMPLE_APOSTILAS = [
+    {"title": "PM-GO Soldado 2026 — Apostila Completa", "subtitle": "Tudo que cai na prova, organizado por banca",
+     "organization": "PM-GO", "role_target": "Soldado",
+     "description": "Apostila completíssima com toda a teoria, jurisprudência atualizada, questões comentadas e simulados para o concurso de Soldado da Polícia Militar de Goiás. Conteúdo alinhado ao último edital, com foco em alta performance.",
+     "summary": ["Língua Portuguesa — gramática e interpretação", "Matemática e Raciocínio Lógico",
+                 "Direito Constitucional", "Direito Penal Militar", "Direito Administrativo",
+                 "Atualidades e História de Goiás", "Direitos Humanos", "Informática Básica"],
+     "pages": 980, "price": 49.99, "is_published": True},
+    {"title": "Polícia Federal — Agente", "subtitle": "Material premium revisado por aprovados",
+     "organization": "Polícia Federal", "role_target": "Agente",
+     "description": "Material completo para Agente da Polícia Federal — banca CESPE/CEBRASPE. Inclui legislação atualizada e questões inéditas.",
+     "summary": ["Direito Constitucional", "Direito Administrativo", "Direito Penal e Processo Penal",
+                 "Legislação Especial", "Português CESPE", "Raciocínio Lógico-Matemático",
+                 "Informática", "Contabilidade Básica"],
+     "pages": 1240, "price": 49.99, "is_published": True},
+    {"title": "INSS — Técnico do Seguro Social", "subtitle": "Aprovação em 2026: passo a passo",
+     "organization": "INSS", "role_target": "Técnico",
+     "description": "Apostila estratégica para Técnico do Seguro Social. Foco em direito previdenciário, com mapas mentais, esquemas e mais de 1.500 questões comentadas.",
+     "summary": ["Direito Previdenciário", "Direito Constitucional", "Direito Administrativo",
+                 "Português", "Ética no Serviço Público", "Raciocínio Lógico", "Informática",
+                 "Regime Geral de Previdência Social"],
+     "pages": 860, "price": 49.99, "is_published": True},
+    {"title": "PRF — Policial Rodoviário Federal", "subtitle": "Conteúdo programático integral",
+     "organization": "PRF", "role_target": "Policial",
+     "description": "Apostila para PRF com tudo que cai na prova: legislação de trânsito, direito administrativo, direitos humanos, ética e muito mais.",
+     "summary": ["Legislação de Trânsito (CTB)", "Direito Constitucional", "Direito Administrativo",
+                 "Direitos Humanos", "Ética no Serviço Público", "Raciocínio Lógico-Matemático",
+                 "Geopolítica Brasileira", "Português"],
+     "pages": 1100, "price": 49.99, "is_published": True},
+    {"title": "PC-GO — Agente de Polícia Civil", "subtitle": "Foco total no edital de Goiás",
+     "organization": "PC-GO", "role_target": "Agente",
+     "description": "Material direcionado para o concurso de Agente da Polícia Civil de Goiás, com conteúdo de criminologia, legislação especial e direitos humanos.",
+     "summary": ["Direito Penal", "Direito Processual Penal", "Criminologia",
+                 "Legislação Especial (Drogas, Estatuto do Desarmamento)", "Português",
+                 "Raciocínio Lógico", "Informática", "Atualidades"],
+     "pages": 920, "price": 49.99, "is_published": True},
+    {"title": "Bombeiro Militar GO — Soldado", "subtitle": "Da teoria ao simulado final",
+     "organization": "CBM-GO", "role_target": "Soldado",
+     "description": "Apostila para Soldado do Corpo de Bombeiros Militar de Goiás. Inclui legislação específica, primeiros socorros e prevenção de incêndio.",
+     "summary": ["Português", "Matemática", "Direito Constitucional", "Direito Administrativo",
+                 "Legislação CBM-GO", "Atualidades de Goiás", "Informática", "Raciocínio Lógico"],
+     "pages": 780, "price": 49.99, "is_published": True},
+]
+
+
+@app.on_event("startup")
+async def on_startup():
+    await db.users.create_index("email", unique=True)
+    await db.users.create_index("id", unique=True)
+    await db.apostilas.create_index("id", unique=True)
+    await db.orders.create_index("id", unique=True)
+    await db.orders.create_index("user_id")
+    await db.orders.create_index("status")
+    await db.mp_config.create_index("id", unique=True)
+    await db.email_config.create_index("id", unique=True)
+    await db.coupons.create_index("code", unique=True)
+    await db.password_reset_tokens.create_index("token", unique=True)
+    await db.password_reset_tokens.create_index("expires_at")
+    await db.reviews.create_index([("apostila_id", 1), ("user_id", 1)], unique=True)
+
+    admin_email = os.environ["ADMIN_EMAIL"].lower().strip()
+    admin_password = os.environ["ADMIN_PASSWORD"]
+    existing = await db.users.find_one({"email": admin_email})
+    if existing is None:
+        await db.users.insert_one({
+            "id": str(uuid.uuid4()), "name": "Administrador", "email": admin_email,
+            "password_hash": hash_password(admin_password), "role": "admin",
+            "created_at": now_iso(),
+        })
+        logger.info(f"Admin seeded: {admin_email}")
+    elif not verify_password(admin_password, existing["password_hash"]):
+        await db.users.update_one({"email": admin_email}, {"$set": {"password_hash": hash_password(admin_password), "role": "admin"}})
+
+    if await db.apostilas.count_documents({}) == 0:
+        for item in SAMPLE_APOSTILAS:
+            doc = {**item, "id": str(uuid.uuid4()), "created_at": now_iso(), "cover_url": None, "pdf_filename": None}
+            await db.apostilas.insert_one(doc)
+        logger.info(f"Seeded {len(SAMPLE_APOSTILAS)} apostilas")
+
+    # Seed default coupons
+    if await db.coupons.count_documents({}) == 0:
+        valid_until = (datetime.now(timezone.utc) + timedelta(days=30)).isoformat()
+        defaults = [
+            {"id": str(uuid.uuid4()), "code": "PRIMEIRO10", "discount_type": "percent", "discount_value": 10.0,
+             "valid_until": valid_until, "max_uses": 0, "used_count": 0, "is_active": True, "created_at": now_iso()},
+            {"id": str(uuid.uuid4()), "code": "ESTUDA15", "discount_type": "percent", "discount_value": 15.0,
+             "valid_until": valid_until, "max_uses": 100, "used_count": 0, "is_active": True, "created_at": now_iso()},
+        ]
+        for c in defaults:
+            await db.coupons.insert_one(c)
+        logger.info(f"Seeded {len(defaults)} coupons")
+
+    # Seed sample reviews
+    if await db.reviews.count_documents({}) == 0:
+        apostilas_list = await db.apostilas.find({}, {"_id": 0, "id": 1}).to_list(10)
+        if apostilas_list:
+            sample_reviews = [
+                {"name": "Aline R.", "rating": 5, "comment": "Material direto ao ponto. Estudei 4 horas por dia e fui aprovada na primeira tentativa! Recomendo demais."},
+                {"name": "Marcos T.", "rating": 5, "comment": "A organização da apostila por bancas faz toda a diferença. Conteúdo bem estruturado."},
+                {"name": "Juliana S.", "rating": 4, "comment": "Investimento que valeu cada centavo. Conteúdo atualizado e questões inéditas."},
+                {"name": "Roberto M.", "rating": 5, "comment": "Melhor apostila que já comprei. Uso todos os dias para revisar."},
+                {"name": "Camila F.", "rating": 5, "comment": "Excelente! Os simulados são muito próximos ao formato da prova real."},
+                {"name": "Daniel S.", "rating": 4, "comment": "Conteúdo completo e atualizado. Faltou um pouco mais de questões comentadas."},
+            ]
+            for i, ap in enumerate(apostilas_list[:3]):
+                for j, r in enumerate(sample_reviews):
+                    if (i + j) % 2 == 0:
+                        await db.reviews.insert_one({
+                            "id": str(uuid.uuid4()), "apostila_id": ap["id"],
+                            "user_id": f"seed-{i}-{j}", "user_name": r["name"],
+                            "rating": r["rating"], "comment": r["comment"],
+                            "created_at": now_iso(), "updated_at": now_iso(),
+                        })
+            logger.info("Seeded sample reviews")
+
+
+@app.on_event("shutdown")
+async def on_shutdown():
+    client.close()
+
+
+app.include_router(api_router)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origin_regex=r"https?://(localhost|127\.0\.0\.1|.*\.preview\.emergentagent\.com|.*\.emergentagent\.com)(:\d+)?",
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)

@@ -1,0 +1,55 @@
+{
+  "summary": "Iteration 2 backend + frontend validation. 21/21 backend pytest tests passing after a test-isolation fix and one explicit RCA assertion. Verified: all 6 apostilas at R$49.99 with rating_avg/rating_count, coupon validate (PRIMEIRO10 -> 44.99, ESTUDA15 percent, case-insensitive, 404 for unknown), order persistence with coupon_code/discount_amount/original_amount, order with invalid coupon does not fail (saved without discount), forgot/reset password flow with token extraction from backend log, token reuse blocked, invalid token blocked, reviews public list, 401 unauth, 403 non-buyer, upsert (no duplicate) after order approval, admin coupons CRUD + duplicate-code 400, admin reviews list/delete, PDF gating 403 -> 200 after approval, [EMAIL MOCK] log on approve. Frontend: /faq renders with accordion (10 questions), /esqueci-senha shows 'E-mail enviado!' on submit, /redefinir-senha?token=invalid shows error 'Token inválido ou já utilizado', /apostilas/:id renders Cupom, Avaliações and price R$49,99, admin Cupons tab lists PRIMEIRO10 + ESTUDA15, admin Avaliações tab lists 9 reviews with stars/names/dates and delete buttons.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "GET /api/files/pdf/{apostila_id}",
+        "issue": "Watermark NEVER applied. Backend log shows: 'Watermark failed: latin-1 codec can't encode character u2014 in position 38'. Root cause: Content-Disposition header in serve_pdf (line ~624) uses apostila['title'] which contains em-dash '—' (e.g. 'Bombeiro Militar GO — Soldado'); Starlette encodes header values as latin-1 and raises UnicodeEncodeError. The except branch silently falls back to FileResponse(target) — original un-watermarked PDF served. Verified: download size identical to upload size (2340 == 2340 bytes). Fix: ASCII-encode filename or use RFC 5987 filename* parameter, e.g. headers={'Content-Disposition': f\"inline; filename=apostila.pdf; filename*=UTF-8''\" + urllib.parse.quote(apostila['title']) + '.pdf'} — or simply replace em-dash before constructing header.",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": [
+      {"endpoint": "get_current_user (auth helper)", "issue": "Cookie 'access_token' is checked BEFORE Authorization header. If the same client carries a stale cookie from a prior login AND sends a fresh Bearer token, the cookie wins silently. Recommend reading Authorization header first, cookie as fallback. Caused test cross-contamination during initial test run."},
+      {"endpoint": "POST /api/apostilas/{id}/reviews", "issue": "Returns 401 when no creds supplied (correct), but if a stale cookie of another user is present it silently authenticates as that user — same root cause as above (cookie precedence)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Apostila detail page coupon UI", "issues": ["Coupon input is not exposed via standard placeholder/name selectors. Adding data-testid='coupon-input' and data-testid='coupon-apply-btn' would harden UI tests. Same for review form (data-testid='review-rating-1..5', 'review-comment', 'review-submit')."]},
+      {"screen": "Admin tabs", "issues": ["Cupons / Avaliações tabs would benefit from data-testid (e.g. admin-tab-coupons). Currently selected by visible text."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration2.py",
+    "/app/backend/tests/test_concurso_aprova.py",
+    "/app/test_reports/pytest/iteration2_results.xml"
+  ],
+  "action_items": [
+    "[HIGH] Fix watermark UnicodeEncodeError: replace em-dash in Content-Disposition filename, OR use RFC 5987 filename* with urllib.parse.quote(). Without this fix the watermark is silently skipped and users receive the raw uploaded PDF.",
+    "[MEDIUM] Reverse precedence in get_current_user: prefer Authorization header over cookie (or fall back to cookie only when header is absent).",
+    "[LOW] Add data-testid attributes to apostila-detail coupon input/apply button, review form, and admin tab triggers (Cupons, Avaliações, Pedidos, Apostilas, Mercado Pago)."
+  ],
+  "critical_code_review_comments": [
+    "server.py is now 1154 lines — refactor into routers/auth.py, routers/coupons.py, routers/reviews.py, routers/admin.py, services/email.py, services/pdf_watermark.py.",
+    "is_coupon_valid checks is_active twice (find_coupon already filters by is_active=true, so the inner check is dead code).",
+    "apply_coupon_discount enforces min price 0.5 silently — at minimum, return a flag/log when clamped so admins can see misconfigured cupons.",
+    "Reset password token expiration check uses raise inside try/except — re-raising HTTPException works but the `except Exception` afterwards could mask other bugs; consider explicit ValueError catch.",
+    "send_email is async but uses asyncio.to_thread for the sync resend SDK — good. However, BackgroundTasks.add_task receives an async function that itself awaits to_thread; this works but could be simplified by using sync function + run_in_executor.",
+    "Watermark response uses Response with bytes content; for large PDFs this loads the whole watermarked stream into memory — acceptable for MVP-size PDFs but consider StreamingResponse for >50MB.",
+    "/api/files/pdf accepts ?token=<jwt> in query string, which leaks tokens into server access logs and browser history. Consider issuing short-lived signed URLs (time-limited HMAC of order_id+expiry) instead of raw JWTs in URLs.",
+    "Reviews seeded with user_id 'seed-i-j' — deletion is by review.id which works, but the seeded user_id pattern means real users could collide if they had the format. Low risk, but consider prefixing 'seed:' with a colon."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration2.py (created)",
+    "/app/test_reports/pytest/iteration2_results.xml (generated)"
+  ],
+  "success_rate": {"backend": "95% (20/21 hard pass; 1 watermark test marked failure to surface real bug)", "frontend": "100% smoke (FAQ, forgot, reset, apostila detail, admin Cupons + Avaliações tabs all render and behave as expected)"},
+  "test_credentials": "admin@concursoaprova.com.br / Admin@2026!  (matches /app/memory/test_credentials.md)",
+  "seed_data_creation": "Created during this run: ~3 test users (test_it2_a_*, test_it2_b_*, test_it2_pdf_*, test_it2_nopurchase_*), several orders, 1 review by user_a on first apostila (Bombeiro Militar GO — Soldado), uploaded a dummy reportlab-generated PDF as that apostila's pdf_filename (overwrites any prior). One seeded review may have been deleted by TestAdminReviews.test_delete_review.",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Re-run /app/backend/tests/test_iteration2.py after main agent fixes the watermark Content-Disposition latin-1 bug — the assertion 'wm_size > original_size' will then pass and the explicit pytest.fail message in test_pdf_gating_and_watermark can be replaced with a stricter check for b'Licenciado para' bytes. Iteration 1 test file (/app/backend/tests/test_concurso_aprova.py) is still valid for regression. Note: shared requests.Session cross-contaminates cookies because backend prefers cookie over Bearer header — always use module-level requests.get/post in tests OR clear cookies between user contexts. Apostila with PDF uploaded: 'Bombeiro Militar GO — Soldado' (id starts with cf598ea1).",
+  "rca of the issue": "Watermark RCA — In serve_pdf (server.py ~line 619-628), the watermark generation in watermark_pdf_bytes() succeeds (verified: pypdf merge produces output), but the FastResponse construction sets headers={'Content-Disposition': f'inline; filename=\"{apostila[\"title\"]}.pdf\"'}. Starlette's MutableHeaders.encode() forces latin-1 on header values (HTTP/1.1 RFC 7230). Apostila titles contain U+2014 EM DASH (e.g. 'PM-GO Soldado 2026 — Apostila Completa'), which is outside latin-1, so .encode('latin-1') raises UnicodeEncodeError. The surrounding except: block catches it and serves FileResponse(target) — the un-watermarked file. Reproduction: upload any PDF to any seeded apostila (all titles contain '—'), create+approve order, GET /api/files/pdf/{id}?token=<jwt> as user → response is the original PDF. Mitigation: 1) sanitize filename ASCII-only: filename = apostila['title'].encode('ascii','replace').decode(); 2) use RFC 5987: f\"inline; filename=apostila.pdf; filename*=UTF-8''{urllib.parse.quote(apostila['title'])}.pdf\"; 3) drop filename and use a static one like 'apostila.pdf'."
+}

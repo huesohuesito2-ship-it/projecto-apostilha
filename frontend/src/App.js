@@ -1,0 +1,72 @@
+import { useEffect } from "react";
+import { BrowserRouter, Routes, Route, Outlet, useLocation } from "react-router-dom";
+import "@/App.css";
+
+import { AuthProvider } from "@/contexts/AuthContext";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
+import { ProtectedRoute } from "@/components/ProtectedRoute";
+
+import LandingPage from "@/pages/LandingPage";
+import CatalogPage from "@/pages/CatalogPage";
+import ApostilaDetailPage from "@/pages/ApostilaDetailPage";
+import LoginPage from "@/pages/LoginPage";
+import RegisterPage from "@/pages/RegisterPage";
+import PaymentPixPage from "@/pages/PaymentPixPage";
+import MyOrdersPage from "@/pages/MyOrdersPage";
+import AdminGate from "@/pages/AdminGate";
+import FAQPage from "@/pages/FAQPage";
+import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
+import ResetPasswordPage from "@/pages/ResetPasswordPage";
+import PdfReaderPage from "@/pages/PdfReaderPage";
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname]);
+  return null;
+}
+
+function PublicLayout() {
+  const loc = useLocation();
+  const hideChrome = ["/login", "/cadastro", "/donaspainel", "/esqueci-senha", "/redefinir-senha", "/ler"]
+    .some((p) => loc.pathname.startsWith(p));
+  return (
+    <>
+      {!hideChrome && <Header />}
+      <Outlet />
+      {!hideChrome && <Footer />}
+    </>
+  );
+}
+
+function App() {
+  return (
+    <div className="App">
+      <AuthProvider>
+        <BrowserRouter>
+          <ScrollToTop />
+          <Routes>
+            <Route element={<PublicLayout />}>
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/apostilas" element={<CatalogPage />} />
+              <Route path="/apostilas/:id" element={<ApostilaDetailPage />} />
+              <Route path="/faq" element={<FAQPage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/cadastro" element={<RegisterPage />} />
+              <Route path="/esqueci-senha" element={<ForgotPasswordPage />} />
+              <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
+              <Route path="/pagamento/:orderId" element={<ProtectedRoute><PaymentPixPage /></ProtectedRoute>} />
+              <Route path="/pedidos" element={<ProtectedRoute><MyOrdersPage /></ProtectedRoute>} />
+              <Route path="/ler/:apostilaId" element={<ProtectedRoute><PdfReaderPage /></ProtectedRoute>} />
+              <Route path="/donaspainel" element={<AdminGate />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
+    </div>
+  );
+}
+
+export default App;

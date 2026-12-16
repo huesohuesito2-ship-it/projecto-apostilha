@@ -1,0 +1,52 @@
+{
+  "summary": "Iteration 3 backend validation for new admin email-config + coupon-usage endpoints. 21/22 pytest tests passed. RBAC verified for all 5 new endpoints (anonymous → 401/403, regular user → 403). Email-config GET shape correct (configured/source/api_key_masked/has_api_key/sender_email/sender_name). PUT round-trip with fake key sets source=db, masks middle of key (first 4 + last 4 visible). Clearing api_key='' falls back correctly to env/none and configured=false (since RESEND_API_KEY is empty in .env). Test endpoint with fake key returns {ok:false, mock:false} as expected. Coupons-summary aggregation correct with seeded data. Coupons/{id}/usage 404 for unknown id and includes new orders with correct stats. End-to-end: created order with coupon PRIMEIRO10 → discount 5.00, original_amount 49.99, final 44.99; PRIMEIRO10.used_count incremented by exactly +1; usage endpoint contains the new order_id; after admin approve, stats.approved_orders/total_discount/total_revenue updated and the row appears in /admin/coupons-summary. Regression: /admin/coupons CRUD works (list seeded codes, create/update/delete TEST_IT3_*), forgot-password and order approve still complete (mock-mode email logged).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {
+        "endpoint": "POST /api/admin/email-config/test (mock mode)",
+        "issue": "Spec says with empty api_key it should return {ok:true, mock:true, message:...}. Server returns {ok:false, mock:true, message:...} (server.py line ~1100). Frontend that toggles a green/red icon based on `ok` will show 'failure' even though the email was successfully logged in mock mode. Either change to ok=true OR update spec/frontend. Test assertion enforces spec → currently failing."
+      },
+      {
+        "endpoint": "PUT /api/admin/email-config",
+        "issue": "Endpoint never validates api_key format (e.g. expecting 're_' prefix). A typo'd key is silently accepted; only the /test endpoint catches it. Low impact but admins lose immediate feedback."
+      },
+      {
+        "endpoint": "GET /api/admin/email-config",
+        "issue": "Returns sender_email/sender_name from DB *or* env, but does not signal which one (would help when admins clear DB sender_email and expect to see the env fallback explicitly). Consider adding sender_source field."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration3.py",
+    "/app/test_reports/pytest/iteration3_results.xml"
+  ],
+  "action_items": [
+    "[LOW] Decide canonical contract for POST /admin/email-config/test in mock mode: change server.py:1100 to `{ok: True, mock: True}` to match the documented spec (most natural — mock mode IS a success path), OR update the request spec/frontend to treat ok=false+mock=true as 'logged'.",
+    "[LOW] Optional: add sender_source field to GET /admin/email-config so the painel can show 'usando .env' vs 'usando DB' for sender_email/sender_name independently from api_key."
+  ],
+  "critical_code_review_comments": [
+    "server.py is now 1304 lines — refactor pending (router split: auth, coupons, reviews, admin/email, admin/coupons, services/email).",
+    "get_email_config() rebuilds dict on every send_email call (one DB find_one per email). Acceptable for current volume but consider in-memory cache invalidated on PUT /admin/email-config.",
+    "_mask() in server.py:1057 is fine but exposes first 4 and last 4 of api key — for a 28-char Resend key that's 8 plaintext chars. Consider exposing only last 4 (industry default) to reduce shoulder-surfing risk.",
+    "set_email_config() does not strip whitespace before persisting api_key — a trailing newline would silently break /test. The .strip() is applied in get_email_config() at read time, but persisted document still has the noise.",
+    "/admin/coupons-summary aggregation matches `coupon_code: {$ne: null, $exists: true}` — orders with empty string coupon_code (legacy) would be grouped under code='' and shown as a row. Filter additionally `$nin: ['', None]` for safety.",
+    "/admin/coupons/{id}/usage hard-caps at 1000 orders — if a campaign exceeds 1000 uses, older entries are silently dropped. Add pagination (skip/limit) or warning.",
+    "Watermark UnicodeEncodeError bug from iteration 2 (em-dash in Content-Disposition) is NOT in scope of this iteration but was not retested — keep tracked."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration3.py (new)"
+  ],
+  "success_rate": {"backend": "95% (21/22 — single failure surfaces a spec/server contract mismatch)", "frontend": "skipped per request"},
+  "test_credentials": "Admin: email='donas', password='Ads102030@' (matches /app/memory/test_credentials.md note: previous iteration used admin@concursoaprova.com.br/Admin@2026! but .env now has ADMIN_EMAIL=donas/ADMIN_PASSWORD=Ads102030@; seed_admin updates password on mismatch so only the current pair works).",
+  "seed_data_creation": "Created during this run: ~3 ephemeral users (test_it3_user_*, test_it3_buyer_*, test_it3_fp_*, test_it3_approve_*), 2 orders (one with PRIMEIRO10 coupon → approved, one without coupon → approved), 1 throwaway coupon TEST_IT3_xxxxxx (created+updated+deleted). PRIMEIRO10.used_count incremented by +1 during the run.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Admin credentials are now donas/Ads102030@ (was admin@concursoaprova.com.br/Admin@2026! in iter 1-2). Iteration 3 test file is /app/backend/tests/test_iteration3.py. The single failing assertion in TestEmailConfigTest.test_mock_when_no_api_key documents a spec vs server contract mismatch — main agent must decide whether to flip server return to ok=True or update the spec/test. After PUT /admin/email-config with api_key='', the DB document still has key='default' but api_key field empty; subsequent send_email calls will hit the [EMAIL MOCK] log path. PRIMEIRO10.used_count is now used_before+1 from the recently-created+approved order. Watermark bug from iter 2 still not retested in iter 3 — out of scope here.",
+  "rca of the issue": "POST /api/admin/email-config/test mock-mode RCA — At server.py line 1100, when api_key is empty the endpoint returns `{ok: False, mock: True, message: 'Sem API key configurada — email registrado apenas no log do servidor (modo mock).'}`. The request spec explicitly states `com api_key vazia deve retornar {ok:true, mock:true, ...}`. There is no exception or downstream failure — it is a deliberate but contradictory contract. Frontends rendering a success/failure icon based on `ok` will incorrectly flag mock-mode tests as failures even though the message confirms the email was logged. Reproduction: PUT /admin/email-config {api_key:''} → POST /admin/email-config/test {to:'x@example.com'} → response has ok:false. Mitigation (server-side, single-line fix): change line 1100 to `return {'ok': True, 'mock': True, 'message': '...modo mock...'}`. Mitigation (client-side): treat `mock=true` as a separate state and ignore `ok` flag in mock mode."
+}
