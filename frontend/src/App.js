@@ -20,6 +20,11 @@ import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
 import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import VerifyEmailPage from "@/pages/VerifyEmailPage";
 import PdfReaderPage from "@/pages/PdfReaderPage";
+import SimuladosPage from "@/pages/SimuladosPage";
+import SimuladoDetailPage from "@/pages/SimuladoDetailPage";
+import SimuladoExamPage from "@/pages/SimuladoExamPage";
+import SimuladoResultPage from "@/pages/SimuladoResultPage";
+import MySimuladosPage from "@/pages/MySimuladosPage";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -31,7 +36,7 @@ function ScrollToTop() {
 
 function PublicLayout() {
   const loc = useLocation();
-  const hideChrome = ["/login", "/cadastro", "/donaspainel", "/esqueci-senha", "/redefinir-senha", "/verificar-email", "/ler"]
+  const hideChrome = ["/login", "/cadastro", "/donaspainel", "/esqueci-senha", "/redefinir-senha", "/verificar-email", "/ler", "/prova"]
     .some((p) => loc.pathname.startsWith(p));
   return (
     <>
@@ -54,6 +59,11 @@ function App() {
               <Route path="/apostilas" element={<CatalogPage />} />
               <Route path="/apostilas/:id" element={<ApostilaDetailPage />} />
               <Route path="/faq" element={<FAQPage />} />
+              <Route path="/simulados" element={<SimuladosPage />} />
+              <Route path="/simulados/:id" element={<SimuladoDetailPage />} />
+              <Route path="/prova/:attemptId" element={<ProtectedRoute><SimuladoExamPage /></ProtectedRoute>} />
+              <Route path="/resultado/:attemptId" element={<ProtectedRoute><SimuladoResultPage /></ProtectedRoute>} />
+              <Route path="/meus-simulados" element={<ProtectedRoute><MySimuladosPage /></ProtectedRoute>} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/cadastro" element={<RegisterPage />} />
               <Route path="/esqueci-senha" element={<ForgotPasswordPage />} />

@@ -89,7 +89,12 @@ export default function MyOrdersPage() {
                           Pagar Cartão
                         </a>
                       )}
-                      {o.status === "approved" && (
+                      {o.status === "approved" && o.item_type === "simulado" && (
+                        <Link to={`/simulados/${o.simulado_id}`} className="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-4 py-2 text-sm transition-colors inline-flex items-center gap-2" data-testid={`open-simulado-${o.id}`}>
+                          Fazer simulado
+                        </Link>
+                      )}
+                      {o.status === "approved" && o.item_type !== "simulado" && (
                         <>
                           <Link to={`/ler/${o.apostila_id}`} className="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-4 py-2 text-sm transition-colors inline-flex items-center gap-2" data-testid={`read-pdf-${o.id}`}>
                             <Eye className="h-4 w-4" /> Ler online

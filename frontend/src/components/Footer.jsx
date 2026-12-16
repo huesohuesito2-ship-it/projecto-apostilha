@@ -34,6 +34,7 @@ export function Footer() {
             <ul className="space-y-3 text-sm">
               <li><Link to="/" className={linkCls}>Início</Link></li>
               <li><Link to="/apostilas" className={linkCls}>Catálogo de apostilas</Link></li>
+              <li><Link to="/simulados" className={linkCls}>Simulados</Link></li>
               <li><Link to="/pedidos" className={linkCls}>Meus pedidos</Link></li>
               <li><Link to="/login" className={linkCls}>Entrar</Link></li>
               <li><Link to="/cadastro" className={linkCls}>Criar conta</Link></li>

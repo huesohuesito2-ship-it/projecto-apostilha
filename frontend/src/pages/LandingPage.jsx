@@ -5,12 +5,15 @@ import { ShieldCheck, FileText, Lock, Award, ArrowRight, CheckCircle2, Sparkles,
 import { useAuth } from "@/contexts/AuthContext";
 import { ApostilaCard } from "@/components/ApostilaCard";
 import { CoverArt } from "@/components/CoverArt";
+import { SimuladoCard } from "@/components/SimuladoCard";
+import { ListChecks, Timer, BarChart3, Trophy } from "lucide-react";
 
 export default function LandingPage() {
   const { user } = useAuth();
   const [apostilas, setApostilas] = useState([]);
   const [others, setOthers] = useState([]);
   const [orgs, setOrgs] = useState([]);
+  const [sims, setSims] = useState([]);
 
   useEffect(() => {
     // Featured for the top section
@@ -22,6 +25,7 @@ export default function LandingPage() {
       .catch(() => {});
     // All apostilas — used to pick non-featured ones for "Outros concursos"
     api.get("/apostilas").then((r) => setOthers(r.data)).catch(() => {});
+    api.get("/simulados").then((r) => setSims(r.data.slice(0, 3))).catch(() => {});
     api.get("/organizations").then((r) => setOrgs(r.data)).catch(() => {});
   }, []);
 
@@ -187,6 +191,33 @@ export default function LandingPage() {
               <Link to="/apostilas" className="inline-flex items-center gap-2 bg-slate-900 hover:bg-black text-white font-bold px-8 py-4 transition-colors" data-testid="other-cta-catalog">
                 Ver todas as apostilas <ArrowRight className="h-4 w-4" />
               </Link>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* SIMULADOS */}
+      {sims.length > 0 && (
+        <section className="py-20 bg-slate-950 text-white relative overflow-hidden" data-testid="simulados-section">
+          <div className="absolute inset-0 bg-grid-dark opacity-40"></div>
+          <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid lg:grid-cols-12 gap-8 items-end mb-10">
+              <div className="lg:col-span-7">
+                <div className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-amber-400 mb-4 flex items-center gap-3"><span className="h-px w-8 bg-amber-400"></span> Hall de simulados</div>
+                <h2 className="font-display text-3xl lg:text-4xl font-black tracking-tight leading-[1.1]">Estude com a apostila. Teste com o simulado.</h2>
+                <p className="text-slate-300 mt-4 max-w-xl leading-relaxed">Questões de várias disciplinas com cronômetro, gabarito comentado, desempenho por matéria e ranking entre alunos.</p>
+              </div>
+              <div className="lg:col-span-5 grid grid-cols-2 gap-3 text-xs font-mono uppercase tracking-wider text-slate-300">
+                {[[ListChecks, "Gabarito comentado"], [Timer, "Cronômetro real"], [BarChart3, "Análise por matéria"], [Trophy, "Ranking"]].map(([I, t]) => (
+                  <div key={t} className="flex items-center gap-2 border border-white/10 px-3 py-2.5"><I className="h-4 w-4 text-amber-400" aria-hidden="true" /> {t}</div>
+                ))}
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {sims.map((x) => <SimuladoCard key={x.id} s={x} testid={`home-simulado-${x.id}`} />)}
+            </div>
+            <div className="mt-10 text-center">
+              <Link to="/simulados" className="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-8 py-4 transition-colors" data-testid="home-simulados-cta">Ver todos os simulados <ArrowRight className="h-5 w-5" /></Link>
             </div>
           </div>
         </section>

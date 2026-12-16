@@ -26,6 +26,8 @@ from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field, EmailStr
 
+from simulados import build_router as build_simulados_router
+from simulados_seed import SIMULADOS as SIM_SEED
 from emailer import send_managed_email, managed_email_available
 from pypdf import PdfReader, PdfWriter
 from reportlab.pdfgen import canvas
@@ -304,7 +306,8 @@ class ApostilaIn(BaseModel):
 
 
 class OrderCreateIn(BaseModel):
-    apostila_id: str
+    apostila_id: Optional[str] = None
+    simulado_id: Optional[str] = None
     payment_method: Literal["pix", "card"]
     coupon_code: Optional[str] = None
 
@@ -916,11 +919,24 @@ async def admin_delete_coupon(coupon_id: str, _: dict = Depends(require_admin)):
 # ─────────────────────────────────────────────────────────────────────────────
 @api_router.post("/orders")
 async def create_order(payload: OrderCreateIn, user: dict = Depends(get_current_user)):
-    apostila = await db.apostilas.find_one({"id": payload.apostila_id, "is_published": True}, {"_id": 0})
-    if not apostila:
-        raise HTTPException(status_code=404, detail="Apostila não encontrada")
-    if await db.orders.find_one({"user_id": user["id"], "apostila_id": payload.apostila_id, "status": "approved"}):
-        raise HTTPException(status_code=400, detail="Você já possui essa apostila")
+    if bool(payload.apostila_id) == bool(payload.simulado_id):
+        raise HTTPException(status_code=400, detail="Informe uma apostila ou um simulado")
+    if payload.simulado_id:
+        apostila = await db.simulados.find_one({"id": payload.simulado_id, "is_published": True}, {"_id": 0})
+        if not apostila:
+            raise HTTPException(status_code=404, detail="Simulado não encontrado")
+        if float(apostila["price"]) <= 0:
+            raise HTTPException(status_code=400, detail="Este simulado é gratuito: não precisa de compra")
+        if await db.orders.find_one({"user_id": user["id"], "simulado_id": payload.simulado_id, "status": "approved"}):
+            raise HTTPException(status_code=400, detail="Você já possui este simulado")
+        item_type, item_label = "simulado", "Simulado"
+    else:
+        apostila = await db.apostilas.find_one({"id": payload.apostila_id, "is_published": True}, {"_id": 0})
+        if not apostila:
+            raise HTTPException(status_code=404, detail="Apostila não encontrada")
+        if await db.orders.find_one({"user_id": user["id"], "apostila_id": payload.apostila_id, "status": "approved"}):
+            raise HTTPException(status_code=400, detail="Você já possui essa apostila")
+        item_type, item_label = "apostila", "Apostila"
 
     base_price = float(apostila["price"])
     final_price = base_price
@@ -939,7 +955,10 @@ async def create_order(payload: OrderCreateIn, user: dict = Depends(get_current_
     order_id = str(uuid.uuid4())
     order_doc = {
         "id": order_id, "user_id": user["id"], "user_email": user["email"], "user_name": user["name"],
-        "apostila_id": apostila["id"], "apostila_title": apostila["title"],
+        "item_type": item_type,
+        "apostila_id": apostila["id"] if item_type == "apostila" else None,
+        "simulado_id": apostila["id"] if item_type == "simulado" else None,
+        "apostila_title": apostila["title"],
         "amount": final_price, "original_amount": base_price,
         "coupon_code": coupon_used, "discount_amount": discount_amount,
         "payment_method": payload.payment_method,
@@ -957,7 +976,7 @@ async def create_order(payload: OrderCreateIn, user: dict = Depends(get_current_
             if payload.payment_method == "pix":
                 payment_data = {
                     "transaction_amount": final_price,
-                    "description": f"Apostila: {apostila['title']}",
+                    "description": f"{item_label}: {apostila['title']}",
                     "payment_method_id": "pix",
                     "payer": {"email": user["email"], "first_name": user["name"]},
                     "external_reference": order_id,
@@ -1099,7 +1118,7 @@ async def _apply_payment_status(sdk: mercadopago.SDK, payment_id: str):
             front = os.environ.get("FRONTEND_URL", "")
             body = f"""
             <p>Olá {order['user_name']},</p>
-            <p>Recebemos a confirmação do seu pagamento. Sua apostila <strong>{order['apostila_title']}</strong> já está disponível para download na sua área do aluno.</p>
+            <p>Recebemos a confirmação do seu pagamento. {"Seu simulado" if order.get("item_type") == "simulado" else "Sua apostila"} <strong>{order['apostila_title']}</strong> já está disponível na sua área do aluno.</p>
             <p>Bons estudos e boa sorte na prova! 🎯</p>
             """
             await send_email(order["user_email"],
@@ -1125,7 +1144,7 @@ async def admin_approve(order_id: str, background_tasks: BackgroundTasks, _: dic
         front = os.environ.get("FRONTEND_URL", "")
         body = f"""
         <p>Olá {order['user_name']},</p>
-        <p>Seu pedido da apostila <strong>{order['apostila_title']}</strong> foi liberado pelo administrador. Já está disponível para download.</p>
+        <p>Seu pedido <strong>{order['apostila_title']}</strong> foi liberado pelo administrador e já está disponível na sua área do aluno.</p>
         """
         background_tasks.add_task(send_email, order["user_email"],
                                   f"Apostila liberada — {order['apostila_title']}",
@@ -1398,6 +1417,21 @@ async def on_startup():
     await db.login_attempts.create_index("identifier", unique=True)
     await db.login_attempts.create_index("expire_at", expireAfterSeconds=0)
     await db.reviews.create_index([("apostila_id", 1), ("user_id", 1)], unique=True)
+    await db.simulados.create_index("id", unique=True)
+    await db.sim_questions.create_index([("simulado_id", 1), ("order", 1)])
+    await db.sim_attempts.create_index([("user_id", 1), ("simulado_id", 1)])
+    if await db.simulados.count_documents({}) == 0:
+        for item in SIM_SEED:
+            qs = item["questions"]
+            sim = {k: v for k, v in item.items() if k != "questions"}
+            sim.update({"id": str(uuid.uuid4()), "is_published": True, "is_demo": True, "created_at": now_iso()})
+            await db.simulados.insert_one(sim)
+            await db.sim_questions.insert_many([
+                {"id": str(uuid.uuid4()), "simulado_id": sim["id"], "order": i + 1, "discipline": d, "statement": st,
+                 "options": opts, "correct": c, "explanation": ex}
+                for i, (d, st, opts, c, ex) in enumerate(qs)
+            ])
+        logger.info("Seeded demo simulados")
 
     admin_email = os.environ["ADMIN_EMAIL"].lower().strip()
     admin_password = os.environ["ADMIN_PASSWORD"]
@@ -1460,6 +1494,7 @@ async def on_shutdown():
     client.close()
 
 
+api_router.include_router(build_simulados_router(db, get_current_user, require_admin, now_iso, get_jwt_secret))
 app.include_router(api_router)
 app.add_middleware(
     CORSMiddleware,

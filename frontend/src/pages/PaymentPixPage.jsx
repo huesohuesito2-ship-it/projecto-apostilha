@@ -48,9 +48,9 @@ export default function PaymentPixPage() {
           </div>
           <div className="text-xs font-mono uppercase tracking-[0.2em] text-emerald-700 mb-2">Pagamento confirmado</div>
           <h1 className="font-display text-4xl font-black tracking-tighter text-slate-900">Tudo certo!</h1>
-          <p className="text-slate-600 mt-3">Sua apostila <strong>{order.apostila_title}</strong> foi liberada e já está disponível para download.</p>
-          <Link to="/pedidos" className="inline-flex items-center gap-2 bg-slate-900 hover:bg-black text-white font-bold px-8 py-4 mt-8 transition-colors" data-testid="go-to-orders">
-            Acessar minha apostila <ArrowRight className="h-5 w-5" />
+          <p className="text-slate-600 mt-3">{order.item_type === "simulado" ? "Seu simulado" : "Sua apostila"} <strong>{order.apostila_title}</strong> foi liberado e já está disponível na sua conta.</p>
+          <Link to={order.item_type === "simulado" ? `/simulados/${order.simulado_id}` : "/pedidos"} className="inline-flex items-center gap-2 bg-slate-900 hover:bg-black text-white font-bold px-8 py-4 mt-8 transition-colors" data-testid="go-to-orders">
+            {order.item_type === "simulado" ? "Fazer o simulado" : "Acessar minha apostila"} <ArrowRight className="h-5 w-5" />
           </Link>
         </div>
       </div>

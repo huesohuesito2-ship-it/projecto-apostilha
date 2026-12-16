@@ -8,10 +8,13 @@ import {
 import { Link, useNavigate } from "react-router-dom";
 import { paletteFor } from "@/components/CoverArt";
 import { Logo } from "@/components/Logo";
+import { SimuladosTab } from "@/pages/AdminSimulados";
+import { ListChecks } from "lucide-react";
 
 const TABS = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { id: "apostilas", label: "Apostilas", icon: BookOpen },
+  { id: "simulados", label: "Simulados", icon: ListChecks },
   { id: "orders", label: "Pedidos", icon: ShoppingBag },
   { id: "coupons", label: "Cupons", icon: Tag },
   { id: "reviews", label: "Avaliações", icon: Star },
@@ -82,6 +85,7 @@ export default function AdminPage() {
         <div className="p-6">
           {tab === "dashboard" && <DashboardTab />}
           {tab === "apostilas" && <ApostilasTab />}
+          {tab === "simulados" && <SimuladosTab />}
           {tab === "orders" && <OrdersTab />}
           {tab === "coupons" && <CouponsTab />}
           {tab === "reviews" && <ReviewsTab />}
