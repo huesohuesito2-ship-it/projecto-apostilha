@@ -1,8 +1,11 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { User as UserIcon, LogOut, LayoutDashboard, Menu, X } from "lucide-react";
+import { User as UserIcon, LogOut, LayoutDashboard, Menu, X, ShieldCheck, Lock, BadgeCheck } from "lucide-react";
 import { useState } from "react";
 import { Logo } from "@/components/Logo";
+
+const navCls = ({ isActive }) =>
+  `relative text-sm font-semibold py-2 transition-colors ${isActive ? "text-slate-900 after:absolute after:left-0 after:right-0 after:-bottom-0.5 after:h-0.5 after:bg-amber-400" : "text-slate-600 hover:text-slate-900"}`;
 
 export function Header() {
   const { user, logout } = useAuth();
@@ -15,71 +18,82 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-white border-b border-slate-200" data-testid="site-header">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
-          <Link to="/" className="flex items-center" data-testid="brand-link">
-            <Logo variant="full" theme="light" />
-          </Link>
-
-          <nav className="hidden md:flex items-center gap-8">
-            <Link to="/" className="text-sm font-semibold text-slate-700 hover:text-slate-900" data-testid="nav-home">Início</Link>
-            <Link to="/apostilas" className="text-sm font-semibold text-slate-700 hover:text-slate-900" data-testid="nav-catalog">Apostilas</Link>
-            <Link to="/faq" className="text-sm font-semibold text-slate-700 hover:text-slate-900" data-testid="nav-faq">FAQ</Link>
-            {user && (
-              <Link to="/pedidos" className="text-sm font-semibold text-slate-700 hover:text-slate-900" data-testid="nav-orders">Meus Pedidos</Link>
-            )}
-            {user?.role === "admin" && (
-              <Link to="/donaspainel" className="text-sm font-semibold text-amber-600 hover:text-amber-700 flex items-center gap-1" data-testid="nav-admin">
-                <LayoutDashboard className="h-4 w-4" /> Admin
-              </Link>
-            )}
-          </nav>
-
-          <div className="hidden md:flex items-center gap-3">
-            {user ? (
-              <>
-                <span className="text-sm text-slate-600 flex items-center gap-2" data-testid="header-user-name">
-                  <UserIcon className="h-4 w-4" /> {user.name}
-                </span>
-                <button onClick={handleLogout} className="text-sm font-semibold text-slate-700 hover:text-red-600 flex items-center gap-1" data-testid="logout-button">
-                  <LogOut className="h-4 w-4" /> Sair
-                </button>
-              </>
-            ) : (
-              <>
-                <Link to="/login" className="text-sm font-semibold text-slate-700 hover:text-slate-900" data-testid="login-link">Entrar</Link>
-                <Link to="/cadastro" className="bg-slate-900 hover:bg-black text-white text-sm font-bold px-4 py-2 transition-colors" data-testid="register-link">
-                  Criar conta
-                </Link>
-              </>
-            )}
-          </div>
-
-          <button className="md:hidden" onClick={() => setOpen(!open)} data-testid="mobile-menu-toggle">
-            {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-          </button>
+    <>
+      <div className="bg-slate-950 text-slate-300 border-b border-white/5" data-testid="top-utility-bar">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between text-[11px] font-mono uppercase tracking-[0.14em]">
+          <span className="flex items-center gap-2"><BadgeCheck className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" /> Material atualizado · Editais 2026</span>
+          <span className="hidden sm:flex items-center gap-5">
+            <span className="flex items-center gap-1.5"><Lock className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" /> Pagamento seguro · PIX e cartão</span>
+            <span className="flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" /> Garantia de 7 dias</span>
+          </span>
         </div>
       </div>
+      <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.05)]" data-testid="site-header">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-20">
+            <Link to="/" className="flex items-center" data-testid="brand-link">
+              <Logo variant="full" theme="light" />
+            </Link>
 
-      {open && (
-        <div className="md:hidden border-t border-slate-200 bg-white" data-testid="mobile-menu">
-          <div className="px-4 py-4 flex flex-col gap-3">
-            <Link to="/" onClick={() => setOpen(false)} className="text-sm font-semibold">Início</Link>
-            <Link to="/apostilas" onClick={() => setOpen(false)} className="text-sm font-semibold">Apostilas</Link>
-            {user && <Link to="/pedidos" onClick={() => setOpen(false)} className="text-sm font-semibold">Meus Pedidos</Link>}
-            {user?.role === "admin" && <Link to="/donaspainel" onClick={() => setOpen(false)} className="text-sm font-semibold text-amber-600">Admin</Link>}
-            {user ? (
-              <button onClick={() => { handleLogout(); setOpen(false); }} className="text-left text-sm font-semibold text-red-600">Sair</button>
-            ) : (
-              <>
-                <Link to="/login" onClick={() => setOpen(false)} className="text-sm font-semibold">Entrar</Link>
-                <Link to="/cadastro" onClick={() => setOpen(false)} className="text-sm font-semibold text-amber-600">Criar conta</Link>
-              </>
-            )}
+            <nav className="hidden md:flex items-center gap-9">
+              <NavLink to="/" end className={navCls} data-testid="nav-home">Início</NavLink>
+              <NavLink to="/apostilas" className={navCls} data-testid="nav-catalog">Apostilas</NavLink>
+              <NavLink to="/faq" className={navCls} data-testid="nav-faq">FAQ</NavLink>
+              {user && <NavLink to="/pedidos" className={navCls} data-testid="nav-orders">Meus pedidos</NavLink>}
+              {user?.role === "admin" && (
+                <Link to="/donaspainel" className="text-sm font-semibold text-amber-700 hover:text-amber-800 flex items-center gap-1" data-testid="nav-admin">
+                  <LayoutDashboard className="h-4 w-4" /> Admin
+                </Link>
+              )}
+            </nav>
+
+            <div className="hidden md:flex items-center gap-4">
+              {user ? (
+                <>
+                  <span className="text-sm text-slate-700 flex items-center gap-2 max-w-[180px] truncate" data-testid="header-user-name">
+                    <span className="h-8 w-8 bg-slate-900 text-amber-400 grid place-items-center shrink-0"><UserIcon className="h-4 w-4" /></span>
+                    <span className="truncate">{user.name}</span>
+                  </span>
+                  <button onClick={handleLogout} className="text-sm font-semibold text-slate-600 hover:text-red-600 flex items-center gap-1 transition-colors" data-testid="logout-button">
+                    <LogOut className="h-4 w-4" /> Sair
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link to="/login" className="text-sm font-semibold text-slate-700 hover:text-slate-900 transition-colors" data-testid="login-link">Entrar</Link>
+                  <Link to="/cadastro" className="bg-slate-900 hover:bg-amber-400 text-white hover:text-slate-900 text-sm font-bold px-5 py-2.5 transition-colors focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-2" data-testid="register-link">
+                    Criar conta
+                  </Link>
+                </>
+              )}
+            </div>
+
+            <button className="md:hidden p-2" onClick={() => setOpen(!open)} aria-label="Abrir menu" data-testid="mobile-menu-toggle">
+              {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            </button>
           </div>
         </div>
-      )}
-    </header>
+
+        {open && (
+          <div className="md:hidden border-t border-slate-200 bg-white" data-testid="mobile-menu">
+            <div className="px-4 py-4 flex flex-col gap-4">
+              <Link to="/" onClick={() => setOpen(false)} className="text-sm font-semibold">Início</Link>
+              <Link to="/apostilas" onClick={() => setOpen(false)} className="text-sm font-semibold">Apostilas</Link>
+              <Link to="/faq" onClick={() => setOpen(false)} className="text-sm font-semibold">FAQ</Link>
+              {user && <Link to="/pedidos" onClick={() => setOpen(false)} className="text-sm font-semibold">Meus pedidos</Link>}
+              {user?.role === "admin" && <Link to="/donaspainel" onClick={() => setOpen(false)} className="text-sm font-semibold text-amber-700">Admin</Link>}
+              {user ? (
+                <button onClick={() => { handleLogout(); setOpen(false); }} className="text-left text-sm font-semibold text-red-600">Sair</button>
+              ) : (
+                <>
+                  <Link to="/login" onClick={() => setOpen(false)} className="text-sm font-semibold">Entrar</Link>
+                  <Link to="/cadastro" onClick={() => setOpen(false)} className="bg-slate-900 text-white text-sm font-bold px-4 py-3 text-center">Criar conta</Link>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+      </header>
+    </>
   );
 }

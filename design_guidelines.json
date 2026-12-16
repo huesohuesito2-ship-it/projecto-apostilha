@@ -1,115 +1,291 @@
 {
   "project_info": {
     "name": "ConcursoAprova",
-    "description": "E-commerce platform for selling PDF study guides (apostilas) for civil service exams. Features landing page, checkout via Pix/Card, student dashboard, and admin panel.",
+    "description": "Premium Brazilian civil-service exam preparation e-commerce platform selling high-yield PDF study guides (apostilas) for federal, state, and municipal exams (PM-GO, Polícia Federal, PRF, INSS, Tribunais, Receita/Fazenda).",
     "theme": "light",
-    "archetype": "Archetype 4 (Swiss & High-Contrast)",
-    "tone": "Authoritative, Reliable, Professional, Serious"
+    "archetype": "Archetype 4 (Swiss High-Contrast meets Institutional Brazilian Legal Authority)",
+    "tone": "Sério, Digno, Confiável, Institucional e Rigoroso. Transmite autoridade de órgão público e selo de excelência editorial jurídica.",
+    "brand_identity": {
+      "logo_path": "/brand/logo.png",
+      "emblem_description": "Navy dark checkmark-on-book emblem with crisp uppercase typography.",
+      "brand_name": "ConcursoAprova",
+      "brand_tagline": "apostilas premium",
+      "owner_mandate": "Visual mais profissional, digno e sério possível, mantendo a identidade da marca e eliminando qualquer traço amador ou genérico."
+    }
   },
   "typography": {
     "heading_font": "Cabinet Grotesk",
     "body_font": "IBM Plex Sans",
-    "rules": {
-      "h1": "text-4xl sm:text-5xl lg:text-6xl font-black tracking-tighter leading-none text-slate-900",
-      "h2": "text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-900",
-      "h3": "text-xl sm:text-2xl font-bold tracking-tight text-slate-800",
-      "body": "text-base leading-relaxed text-slate-600 font-normal",
-      "label": "text-xs font-bold uppercase tracking-[0.2em] text-slate-500",
-      "anti_patterns": [
-        "Do not use Inter or Roboto for headings",
-        "Do not use generic font weights; use Black for impact and Normal for body",
-        "Avoid centered text for dense paragraphs, left-align for readability"
-      ]
+    "mono_font": "IBM Plex Mono",
+    "imports": [
+      "@import url('https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@700,800,900,500,400&display=swap');",
+      "@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');"
+    ],
+    "scale": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.05] text-slate-900",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-900 leading-tight",
+      "h3": "text-xl sm:text-2xl font-bold tracking-tight text-slate-900",
+      "h4": "text-lg sm:text-xl font-bold tracking-tight text-slate-900",
+      "body": "text-base leading-relaxed text-slate-700 font-normal",
+      "body_sm": "text-sm leading-normal text-slate-600",
+      "caption": "text-xs text-slate-500 font-normal",
+      "label": "text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-slate-500",
+      "badge": "text-[10px] font-mono font-bold uppercase tracking-[0.15em]"
     },
-    "install_instructions": "Use next/font/google or standard Google Fonts import for IBM Plex Sans. For Cabinet Grotesk, use Fontshare CDN or local assets."
+    "rules": {
+      "hierarchy_gap": "Maximum 2 Tailwind scale steps between heading and subheading. For H1 (text-5xl/6xl), subtitle must be at least text-lg or text-xl.",
+      "letter_spacing": "All headers over 28px must use tracking-tight or tracking-tighter; all metadata tags/overline badges must use font-mono tracking-[0.2em] uppercase.",
+      "anti_patterns": [
+        "Prohibited: Inter, Roboto, or standard sans-serif for main and subheadings.",
+        "Prohibited: Banners with text-8xl or text-9xl headings that look like raw posters rather than an institutional publication.",
+        "Prohibited: Centered body paragraphs for dense explanatory text. Left-align text for legibility and legal seriousness."
+      ]
+    }
   },
   "colors": {
     "palette": {
-      "background_primary": "#FAFAFA",
-      "background_secondary": "#FFFFFF",
+      "background_primary": "#F8FAFC",
+      "background_card": "#FFFFFF",
+      "background_dark": "#0B1120",
+      "background_navy": "#0F172A",
+      "surface_muted": "#F1F5F9",
       "text_primary": "#0F172A",
-      "text_secondary": "#475569",
-      "accent_primary": "#F59E0B",
-      "accent_hover": "#D97706",
-      "success_pix": "#10B981",
-      "border": "#E2E8F0",
-      "surface_dark": "#0B1120"
+      "text_secondary": "#334155",
+      "text_muted": "#64748B",
+      "accent_gold": "#D97706",
+      "accent_gold_hover": "#B45309",
+      "accent_gold_light": "#FEF3C7",
+      "accent_amber_bright": "#F59E0B",
+      "success_emerald": "#059669",
+      "success_emerald_light": "#ECFDF5",
+      "border_default": "#E2E8F0",
+      "border_dark": "#1E293B",
+      "border_gold": "#FDE68A"
     },
     "rules": {
-      "contrast": "Ensure at least 4.5:1 for normal text and 3:1 for large text. All buttons must have high contrast text (e.g., black text on Amber background, white text on Slate-900 background).",
-      "hover_states": "Always explicitly define hover text colors, e.g., hover:bg-amber-600 hover:text-white.",
-      "forbidden": [
-        "No full-screen muddy gradients.",
-        "No Teal Green or Teal Blue for dashboard elements.",
-        "No #7351B7 (Purple) at all."
-      ]
+      "contrast_standard": "All body copy meets WCAG AA (minimum 4.5:1) and APCA standards. Buttons use dark slate (#0F172A) with white text or amber gold (#F59E0B / #D97706) with solid black text.",
+      "hover_states": "Always explicitly define hover text and background colors simultaneously (e.g., hover:bg-slate-900 hover:text-white).",
+      "forbidden_colors": [
+        "#7351B7 (Purple AI generic tone is strictly forbidden)",
+        "#1B93A4 (Teal dashboard green is forbidden)",
+        "Overly saturated neon gradients or rainbow borders that destroy academic dignity"
+      ],
+      "institution_cues": "Use deep obsidian navy (#0B1120) for authority anchors (Hero, Footer, Trust Ribbons, Badges) and crisp ivory/slate (#F8FAFC / #FFFFFF) for high-scannability reading surfaces."
     }
   },
+  "visual_enhancers": {
+    "editorial_borders": "1px crisp hairline borders (border-slate-200 on light, border-white/10 or border-slate-800 on dark). No blurry drop shadows or bloated neumorphic cards.",
+    "subtle_textures": [
+      "Subtle architectural grid lines (.bg-grid and .bg-grid-dark in index.css) with 0.04 opacity.",
+      "Linear watermark cues on covers and PDF previews reminding users of intellectual property security.",
+      "Official government exam style overlines ('EDITAL ATUALIZADO 2026', 'BANCA EXAMINADORA', 'LEGISLAÇÃO CONSOLIDADA')."
+    ],
+    "trust_seals": "Crisp rectangular badges with 1px border and font-mono uppercase labels. High-credibility icons: ShieldCheck, Award, LockKeyhole, FileCheck2, Scale.",
+    "cover_art_aesthetic": "Physical book aesthetic with high-contrast organization acronyms, subtle geometric grid, gold corner stamps, and crisp white metadata borders."
+  },
   "spacing_and_layout": {
-    "grid_modes": {
-      "marketing": {
-        "name": "Tetris Grid",
-        "classes": "grid grid-cols-1 md:grid-cols-8 lg:grid-cols-12 gap-8 lg:gap-12",
-        "usage": "Use for the landing page features, testimonials, and product showcases to create visual tension."
-      },
-      "dashboard": {
-        "name": "Control Room Grid",
-        "classes": "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6",
-        "usage": "Use for the admin panel and student dashboard for high data density."
-      }
-    },
-    "spacing_scale": "p-4, p-6, p-8, p-12, p-16, p-24, p-32. Use generous spacing (p-8 to p-16) for marketing sections to build trust and breathing room. Dashboards use tight spacing (p-4 to p-6).",
-    "surface_strategy": {
-      "cards": "Flat background (bg-white), 1px subtle border (border-slate-200), minimal shadow (shadow-sm). Sharp or slightly rounded corners (rounded-md).",
-      "header": "Solid white background (bg-white) with a hard bottom border (border-b border-slate-200) for high-contrast clarity. No glassmorphism to keep it serious.",
-      "dashboard_widgets": "Neumorphism avoided. Use Grid Borders (technical look): border-collapse style or solid 1px borders for a robust, institutional feel."
+    "spacing_scale": "p-2, p-4, p-6, p-8, p-12, p-16, p-20, p-24, p-32. Containers with borders MUST have at least p-5 or p-6 to avoid text clipping against borders.",
+    "grids": {
+      "hero_split": "grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center",
+      "catalog_featured": "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8",
+      "catalog_secondary": "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6",
+      "trust_strip": "grid grid-cols-2 md:grid-cols-4 gap-6 lg:gap-8",
+      "how_it_works": "grid grid-cols-1 md:grid-cols-3 gap-8",
+      "detail_layout": "grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14"
     }
   },
   "components": {
-    "marketing": {
-      "hero": "Swiss style split layout or full image with max bg-black/50 overlay. High contrast H1.",
-      "product_card": "Image on top, bold title, clear price in Accent Primary, and a large CTA button. Include trust badges (lock icon, PDF icon).",
-      "marquee": "Use for showcasing approved student numbers or covered exam boards (e.g., PM-GO, PF, INSS) in an 'Editorial Ribbon' style: uppercase, monospace, slow drift."
+    "header": {
+      "file_path": "/app/frontend/src/components/Header.jsx",
+      "design_updates": [
+        "Height: h-20 with sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.05)].",
+        "Include an institutional top utility bar or crisp banner: 'Acesso Vitalício · Material Atualizado para os Editais 2026 · Pagamento Seguro via PIX e Cartão'.",
+        "Navigation items: Início, Apostilas (Catálogo), FAQ, Meus Pedidos (authenticated), Admin (role=admin). Active state highlighted with a bottom border indicator or bold font.",
+        "CTA Button: 'Criar conta' / 'Entrar' styled in solid slate-900 with crisp square or slight rounded-sm corner, ensuring strong authority over playful pill-buttons.",
+        "Preserve existing data-testid attributes: site-header, brand-link, nav-home, nav-catalog, nav-faq, nav-orders, nav-admin, header-user-name, logout-button, login-link, register-link, mobile-menu-toggle, mobile-menu."
+      ]
     },
-    "app_dashboard": {
-      "tables": "Shadcn Table component. Dense, clear headers, left-aligned.",
-      "forms": "Shadcn Form, Input, Select. Do not use native HTML inputs.",
-      "status_badges": "Minimalist badges. e.g., Green text on light green bg for Approved, Amber for Pending.",
-      "pdf_viewer": "Integrate a robust viewer layout with clear watermark warnings to deter piracy."
+    "hero_section": {
+      "file_path": "/app/frontend/src/pages/LandingPage.jsx",
+      "design_updates": [
+        "Dignified dark navy container (bg-[#0B1120] text-white) with subtle institutional grid texture.",
+        "Overline pill: 'Edição 2026 atualizada · Concursos Federais e Estaduais' with amber-400 sparkle icon.",
+        "H1: 'Sua aprovação começa com o material certo.' — Maximum text-4xl sm:text-5xl lg:text-6xl with tight leading (leading-[1.02]), highlighting 'o material certo' in noble gold/amber.",
+        "Subheading: Clear value proposition referencing high-stakes public careers (PM, PF, PRF, INSS, Tribunais) with verified board-specific syllabi (Cebraspe, FGV, Vunesp, etc.).",
+        "Dual CTAs: Primary 'Ver apostilas' (bg-amber-400 text-slate-950 font-bold hover:bg-amber-500) + Secondary 'Criar conta grátis' (border border-slate-700 hover:border-slate-400 text-white).",
+        "Trust metrics bar: +12k Alunos ativos, +35 Mil Aprovações, 4.9★ Avaliação com Selo de Confiabilidade.",
+        "Hero visual: Side card showing realistic focused candidate in library with crisp testimonial plaque ('Carlos M. — PM-GO 2024: Estudei 6 meses só com a apostila. Aprovado em 1ª chamada').",
+        "Preserve data-testid attributes: hero-section, hero-cta-catalog, hero-cta-register, stat-students, stat-approvals, stat-rating, hero-badge."
+      ]
     },
-    "testing": "All interactive elements MUST have a data-testid attribute in kebab-case (e.g., data-testid='buy-now-button', data-testid='login-submit')."
+    "marquee_ticker": {
+      "file_path": "/app/frontend/src/pages/LandingPage.jsx",
+      "design_updates": [
+        "Slow-moving editorial ribbon (bg-slate-950 border-y border-slate-800 py-3.5).",
+        "Content: Concursos atendidos (PM-GO, PF, PRF, INSS, TJ-SP, PC-GO, CBM-GO, RECEITA FEDERAL) separated by gold diamond or bullet separators."
+      ]
+    },
+    "trust_badges_strip": {
+      "file_path": "/app/frontend/src/pages/LandingPage.jsx",
+      "design_updates": [
+        "4 Institutional pillars: 'Conteúdo Verificado' (revisado por aprovados), 'Pagamento Seguro' (PIX e Cartão via Mercado Pago), 'Acesso Vitalício' (PDF sem bloqueio ou expiração), 'Garantia de 7 Dias' (devolução incondicional).",
+        "Each card features a dark slate container with amber accent icon, bold Cabinet Grotesk title, and clean IBM Plex Sans description.",
+        "Preserve data-testid: trust-badge-0, trust-badge-1, trust-badge-2, trust-badge-3."
+      ]
+    },
+    "featured_apostilas_grid": {
+      "file_path": "/app/frontend/src/pages/LandingPage.jsx",
+      "design_updates": [
+        "Section title: 'As apostilas mais procuradas do momento' with overline '★ Destaques da semana'.",
+        "Cards: Elevated clean cards with 1px border-slate-200, subtle hover lift (.lift), cover image with realistic book ratio or generative CoverArt.",
+        "Metadata line: Organization name, cargo, target pages, edition year 2026.",
+        "Price block: Clear 'À vista R$ 49,99' with primary CTA 'Ver detalhes'.",
+        "Preserve data-testid: apostila-card-[id], featured-badge-[id], see-all-link."
+      ]
+    },
+    "other_concursos_section": {
+      "file_path": "/app/frontend/src/pages/LandingPage.jsx",
+      "design_updates": [
+        "Section header: 'Tem para todo perfil de aprovação' with overline 'Outros concursos'.",
+        "Dense 4-column scannable grid for diverse national and state careers.",
+        "Preserve data-testid: other-apostilas-section, other-apostila-card-[id], see-all-others-link, other-cta-catalog."
+      ]
+    },
+    "how_it_works_and_testimonials": {
+      "file_path": "/app/frontend/src/pages/LandingPage.jsx",
+      "design_updates": [
+        "How It Works: 3 crisp numbered editorial columns (01 Escolha sua apostila, 02 Pagamento via PIX ou cartão, 03 Receba e estude imediatamente no painel).",
+        "Testimonials: Real Brazilian candidate quotes (INSS, PM-GO, PRF) with 5 gold stars, candidate name, exam passed, and verification badge.",
+        "Guarantee block: 7 days risk-free guarantee badge styled like a notarized seal (fundo verde esmeralda suave com borda e ícone ShieldCheck).",
+        "Preserve data-testid: step-[i], testimonial-[i], final-cta."
+      ]
+    },
+    "footer": {
+      "file_path": "/app/frontend/src/components/Footer.jsx",
+      "design_updates": [
+        "Deep navy background (bg-slate-900 text-slate-300) with 1px top border (border-slate-800).",
+        "Brand block with Logo, institutional statement, security trust seals (PIX, Mercado Pago, SSL 256-bit, Acesso Vitalício).",
+        "Navigation columns: Concursos em Destaque, Suporte & Políticas (FAQ, Termos, Privacidade), Dados da Empresa (Goiânia · Goiás · Brasil).",
+        "Preserve data-testid: site-footer, footer-faq."
+      ]
+    },
+    "catalog_page": {
+      "file_path": "/app/frontend/src/pages/CatalogPage.jsx",
+      "design_updates": [
+        "Institutional hero header with search and real-time organization pills (Todos, PM-GO, PF, PRF, INSS, etc.).",
+        "Sticky filter bar with clean search input, filter tags with high-contrast active state (bg-slate-900 text-white vs bg-slate-100 text-slate-700).",
+        "Grid with realistic responsive card layout, count indicator (e.g. '14 apostilas encontradas'), and clean empty state with BookOpen icon.",
+        "Preserve data-testid: catalog-page, catalog-search, filter-all, filter-[org], results-count, catalog-card-[id], empty-catalog."
+      ]
+    },
+    "apostila_detail_page": {
+      "file_path": "/app/frontend/src/pages/ApostilaDetailPage.jsx",
+      "design_updates": [
+        "Dark authority hero: Organization badge, Edital status badge (Edital publicado, Inscrições abertas, Previsto 2026), Exam Board (Banca: Cebraspe, FGV, etc.), H1 title, star rating.",
+        "Concurso quick stats bar: Salário inicial (highlighted in gold), Vagas previstas, Escolaridade, Data prevista da prova.",
+        "Sticky left column: Book cover preview with year stamp, quick specs (Páginas, Carga horária estimada, Acesso Vitalício), and Buy Box.",
+        "Buy Box: Single payment vs up to 12x, discount coupon input with instant feedback, PIX vs Cartão radio selector, primary buy button (Comprar agora · R$ 49,99), and 7-day guarantee callout.",
+        "Right rich editorial sections: 'Sobre o concurso', 'Diferenciais da apostila', 'Conteúdo programático' (numbered syllabus modules), 'Bônus inclusos', 'Como funciona', 'Perguntas frequentes da apostila', 'Avaliações de alunos com formulário'.",
+        "Preserve data-testid: apostila-detail, back-link, edital-status, apostila-title, apostila-price, apostila-price-discounted, coupon-input, coupon-apply, coupon-applied, coupon-remove, coupon-error, payment-method-pix, payment-method-card, buy-button, purchase-error, about-concurso, differentials, content, bonuses, how-it-works, apostila-faq, secondary-cta, scroll-to-buy, reviews-section, review-form, review-comment, review-msg, review-submit, reviews-empty, review-[id], faq-item."
+      ]
+    },
+    "cover_art_component": {
+      "file_path": "/app/frontend/src/components/CoverArt.jsx",
+      "design_updates": [
+        "High-yield institutional book cover look with rich dark gradients (Navy, Wine, Forest, Indigo, Graphite).",
+        "Clean typography for organization name and role, gold foil accent ribbons, edition year stamp ('Edição 2026'), format badge ('PDF'), and crisp lower brand bar."
+      ]
+    },
+    "logo_component": {
+      "file_path": "/app/frontend/src/components/Logo.jsx",
+      "design_updates": [
+        "Single source of truth using /brand/logo.png with crisp inverted rendering on dark backgrounds.",
+        "High-contrast title ConcursoAprova with uppercase font-mono tagline 'apostilas premium'."
+      ]
+    }
+  },
+  "component_path": {
+    "header": "/app/frontend/src/components/Header.jsx",
+    "footer": "/app/frontend/src/components/Footer.jsx",
+    "logo": "/app/frontend/src/components/Logo.jsx",
+    "cover_art": "/app/frontend/src/components/CoverArt.jsx",
+    "landing_page": "/app/frontend/src/pages/LandingPage.jsx",
+    "catalog_page": "/app/frontend/src/pages/CatalogPage.jsx",
+    "detail_page": "/app/frontend/src/pages/ApostilaDetailPage.jsx",
+    "faq_page": "/app/frontend/src/pages/FAQPage.jsx",
+    "my_orders_page": "/app/frontend/src/pages/MyOrdersPage.jsx",
+    "payment_pix_page": "/app/frontend/src/pages/PaymentPixPage.jsx",
+    "pdf_reader_page": "/app/frontend/src/pages/PdfReaderPage.jsx",
+    "auth_shell": "/app/frontend/src/components/auth/AuthShell.jsx",
+    "index_css": "/app/frontend/src/index.css"
   },
   "motion_and_interaction": {
-    "hover": "Slight lift (-translate-y-1) and shadow increase (shadow-md) for product cards. Button color transitions (transition-colors duration-200).",
-    "entrance": "Staggered fade-up for grid items on the landing page using Framer Motion.",
-    "accessibility": "Respect prefers-reduced-motion. Provide aria-hidden='true' for decorative icons."
+    "principles": "Subtle, dignified, zero gratuitous bouncing. Every micro-interaction communicates stability and precision.",
+    "hover_states": {
+      "cards": "transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease; transform: translateY(-2px); box-shadow: 0 8px 24px -8px rgba(15,23,42,0.12);",
+      "buttons": "transition-colors duration-150 ease-out with explicit hover text and background color.",
+      "links": "hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
+    },
+    "accessibility": "Respect prefers-reduced-motion; add aria-hidden='true' to purely decorative icons; ensure keyboard navigation focus rings (focus:ring-2 focus:ring-amber-400 focus:outline-none)."
   },
-  "icons_and_assets": {
-    "icon_library": "lucide-react for standard UI (dashboards). Phosphor Icons (@phosphor-icons/react) in duotone weight for marketing sections to add a premium touch.",
-    "images": [
-      {
-        "category": "hero_background",
-        "url": "https://images.pexels.com/photos/6549588/pexels-photo-6549588.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-        "description": "Student deeply engaged in study at a library desk. Represents focus, discipline, and success.",
-        "usage_instructions": "Use as a background in the hero section with a bg-slate-900/40 gradient overlay, or as a split-screen side image."
-      },
-      {
-        "category": "category_police",
-        "url": "https://images.pexels.com/photos/7714699/pexels-photo-7714699.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-        "description": "Close-up of a police officer's uniform with badge.",
-        "usage_instructions": "Use in the product catalog or feature section representing 'Carreiras Policiais' (Police Careers) like PM-GO or PF."
-      }
-    ],
-    "trust_badges": "Use lucide-react icons (ShieldCheck, FileText, Lock, Award) paired with bold text to build trust in the product quality and checkout security."
+  "accessibility": {
+    "contrast": "Strict adherence to WCAG AA / APCA standards. All text on amber or white buttons has at least 5:1 contrast ratio against background.",
+    "testing_attributes": "All buttons, links, inputs, filters, badges, and key metrics MUST carry explicit data-testid in kebab-case."
   },
+  "media": {
+    "image_aspect_ratios": {
+      "hero_split": "aspect-[4/5] with rounded-none border border-white/10",
+      "book_cover": "aspect-[3/4] or aspect-[3/2] for responsive catalog cards"
+    },
+    "overlay_rule": "Hero image overlays must never exceed bg-slate-900/50 so photographic texture and depth remain clearly visible."
+  },
+  "3d_libraries": {
+    "strategy": "No heavy 3D canvases on marketing/catalog pages to guarantee sub-second load times on mobile devices for candidates studying across Brazil with varied connections. Rely on high-performance SVG badges, CSS micro-textures (.bg-grid), and crisp book cover rendering."
+  },
+  "image_urls": [
+    {
+      "category": "hero_candidate_study",
+      "url": "https://images.pexels.com/photos/6549588/pexels-photo-6549588.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Student intensely focused studying with books in a library setting, representing discipline, dedication, and exam readiness.",
+      "usage_instructions": "Use in LandingPage.jsx Hero split column with gradient scrim and student approval testimonial card."
+    },
+    {
+      "category": "institutional_authority_brasilia",
+      "url": "https://images.pexels.com/photos/9028901/pexels-photo-9028901.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Architectural silhouette of Brazilian National Congress in Brasília under clear sky, symbolizing federal career achievement and public service prestige.",
+      "usage_instructions": "Use as a background accent or institutional trust anchor in the Catalog header or Guarantee/Institutional section."
+    },
+    {
+      "category": "law_and_court_study",
+      "url": "https://images.pexels.com/photos/8731037/pexels-photo-8731037.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Close-up of law study books with scales of justice, representing legal rigor and edital-compliant content.",
+      "usage_instructions": "Use in FAQ page, About section, or content verification banner."
+    },
+    {
+      "category": "focused_candidate_desk",
+      "url": "https://images.pexels.com/photos/9490505/pexels-photo-9490505.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Young woman in a modern study room reviewing PDF materials and notebook with intense concentration.",
+      "usage_instructions": "Use in Testimonials section, 'Como Funciona' section, or AuthShell sidebar preview."
+    }
+  ],
   "instructions_to_main_agent": [
-    "Use standard HTML/Tailwind for the marketing pages to allow for aggressive asymmetry and bento grids. Do not rely heavily on Shadcn 'Card' wrappers for the landing page.",
-    "Use Shadcn UI components exclusively for the Dashboard, Admin Panel, Checkout, and Auth flows.",
-    "Follow the 'Swiss & High-Contrast' archetype: mostly black/slate text on white/slate-50 backgrounds, with sharp amber/green accents for actions.",
-    "Integrate Pix QR code generation layout mimicking Mercado Pago's standard.",
-    "Ensure all buttons, form inputs, and key links have appropriate data-testid attributes.",
-    "Never use generic placeholder image URLs. Rely on the provided images or lucide-react icons.",
-    "For the admin CRUD (Apostilas), ensure the form accommodates File Upload (PDF/Cover), Price, Description, and Title.",
-    "Implement the student dashboard to explicitly show order status (Pending/Approved) before enabling the PDF download button."
-  ]
+    "Execute design improvements with utmost seriousness, following the owner's explicit mandate: 'Quero fazer algo muito, mas muito profissional mesmo, com a minha identidade, com o máximo de seriedade possível.'",
+    "Ensure the brand logo (/brand/logo.png) and name 'ConcursoAprova' are featured with pride and institutional weight in the Header, Footer, Hero, and CoverArt.",
+    "Do NOT introduce cartoonish emojis, trendy neon gradients, or playful bouncy animations. Use clean Phosphor or Lucide icons (ShieldCheck, Award, Lock, BookOpen, CheckCircle2, FileCheck2, Scale).",
+    "Keep all existing data-testid attributes completely intact across all pages and components. Never rename or remove them during restyling.",
+    "Refine the Header with an institutional top bar, solid background with subtle blur, and sharp high-contrast CTA.",
+    "In LandingPage.jsx: enhance the Hero typography, refine the statistics section (+12k, +35 Mil, 4.9★), polish the Marquee with slow drift and formal separators, elevate the trust pillars, and maintain the two product grids ('Destaques da semana' and 'Outros concursos').",
+    "In ApostilaDetailPage.jsx: ensure the dark hero info bar, salary/vacancy stats bar, sticky buy box with PIX/card options, syllabus list, differentials, and reviews feel like a top-tier legal publishing platform.",
+    "In CatalogPage.jsx: refine the search bar, category filter tags, and responsive card layouts with sharp prices and clear CTA buttons.",
+    "In Footer.jsx: provide clean trust badges (PIX, Mercado Pago, Acesso Vitalício, Garantia 7 dias), legal entity cues (Goiânia · Goiás · Brasil), and complete support navigation links.",
+    "All files use JavaScript (.js / .jsx) — not TypeScript (.tsx)."
+  ],
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": {
+    "anti_ai_slop": "Avoid generic centered layouts, simplistic gradients, and uniform styling. Create depth through sharp editorial borders, restrained noble palettes (Slate-900, Amber-400, Emerald-600, Pure White), and asymmetrical grid tensions.",
+    "contrast": "Ensure every hover state explicitly defines text and background colors simultaneously. Never rely on inheritance on hover.",
+    "containers": "Containers with borders must have internal padding (p-5 or p-6) to prevent text from colliding with borders.",
+    "spacing": "Use 2-3x more spacing than typical cramped designs. Give headings and sections breathing room to feel dignified and authoritative.",
+    "forms": "Use Shadcn or tailored inputs with clear focus states (focus:ring-2 focus:ring-slate-900 focus:border-slate-900). Never use default browser outlines.",
+    "toasts": "Use Sonner for toasts via existing components/ui/sonner."
+  }
 }

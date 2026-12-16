@@ -34,17 +34,17 @@ export default function CatalogPage() {
   return (
     <div className="bg-white min-h-screen" data-testid="catalog-page">
       {/* HEADER */}
-      <section className="bg-slate-900 text-white py-16 border-b border-white/10 relative overflow-hidden">
+      <section className="bg-slate-950 text-white py-16 border-b-4 border-amber-400 relative overflow-hidden">
         <div className="absolute inset-0 bg-grid-dark opacity-50"></div>
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-xs font-mono uppercase tracking-[0.2em] text-amber-400 mb-3">Catálogo completo</div>
-          <h1 className="font-display text-4xl lg:text-6xl font-black tracking-tighter">Encontre a apostila ideal.</h1>
+          <h1 className="font-display text-4xl lg:text-5xl font-black tracking-tight">Encontre a apostila ideal.</h1>
           <p className="text-slate-300 mt-4 max-w-2xl">Filtre por concurso e descubra o material que vai te levar à aprovação.</p>
         </div>
       </section>
 
       {/* FILTERS */}
-      <section className="border-b border-slate-200 sticky top-16 bg-white z-30">
+      <section className="border-b border-slate-200 sticky top-20 bg-white/95 backdrop-blur z-30">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row gap-4 items-stretch md:items-center">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
@@ -53,7 +53,7 @@ export default function CatalogPage() {
               placeholder="Buscar por concurso, cargo..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm"
+              className="w-full pl-10 pr-4 py-3 border border-slate-300 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 text-sm"
               data-testid="catalog-search"
             />
           </div>
@@ -99,7 +99,7 @@ export default function CatalogPage() {
               <div className="text-sm text-slate-500 mb-6 font-mono uppercase tracking-wider" data-testid="results-count">{filtered.length} apostila(s) encontrada(s)</div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {filtered.map((a) => (
-                  <Link to={`/apostilas/${a.id}`} key={a.id} className="group bg-white border border-slate-200 lift" data-testid={`catalog-card-${a.id}`}>
+                  <Link to={`/apostilas/${a.id}`} key={a.id} className="group bg-white border border-slate-200 hover:border-slate-900 lift" data-testid={`catalog-card-${a.id}`}>
                     <div className="aspect-[3/2] bg-slate-900 relative overflow-hidden">
                       {a.cover_url ? (
                         <img src={`${process.env.REACT_APP_BACKEND_URL}${a.cover_url}`} alt={a.title} className="w-full h-full object-cover" />
