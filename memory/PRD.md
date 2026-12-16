@@ -107,3 +107,7 @@ Site de venda de apostilas em PDF para concursos públicos (PM-GO, PF, INSS, PRF
 - Badge "Made with Emergent" removido de vez (âncora #emergent-badge e script emergent-main.js saíram de public/index.html; title duplicado removido; lang pt-BR).
 - Redesign: Header (barra utilitária + link ativo), Footer (selos PIX/cartão/SSL/garantia), Landing (hero sóbrio, faixa de confiança, "Diversos concursos", passos, depoimentos, garantia, CTA final), Catálogo (filtros corrigidos), detalhe (buy box sticky corrigido), index.css (seleção, foco, reduced-motion). Testes: /app/test_reports/iteration_6.json.
 - Backlog: depoimentos/números ("+35 Mil aprovações", "Carlos M.") são texto de exemplo definido pelo dono — trocar por dados reais antes do lançamento; filtro de 44 organizações como select; páginas Meus Pedidos/Pagamento/FAQ ainda no estilo anterior.
+
+## 2026-12 — Capas editoriais + cards
+- CoverArt reescrito: capa estilo livro (serifa Playfair, moldura dupla dourada, paleta por categoria: militar/PF-PRF/civil/tribunais/TCs/fazenda/prefeitura, padrão por hash). paletteFor mantido (usado no Admin).
+- Novo components/ApostilaCard.jsx (horizontal p/ destaques, vertical p/ catálogo e "Diversos concursos"). Hero com 3 capas em leque (sem depoimento fictício).

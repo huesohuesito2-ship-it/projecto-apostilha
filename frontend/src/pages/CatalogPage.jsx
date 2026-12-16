@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { api, brl } from "@/lib/api";
+import { api } from "@/lib/api";
 import { Filter, Search, BookOpen } from "lucide-react";
-import { CoverArt } from "@/components/CoverArt";
+import { ApostilaCard } from "@/components/ApostilaCard";
 
 export default function CatalogPage() {
   const [apostilas, setApostilas] = useState([]);
@@ -97,35 +96,9 @@ export default function CatalogPage() {
           ) : (
             <>
               <div className="text-sm text-slate-500 mb-6 font-mono uppercase tracking-wider" data-testid="results-count">{filtered.length} apostila(s) encontrada(s)</div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
                 {filtered.map((a) => (
-                  <Link to={`/apostilas/${a.id}`} key={a.id} className="group bg-white border border-slate-200 hover:border-slate-900 lift" data-testid={`catalog-card-${a.id}`}>
-                    <div className="aspect-[3/2] bg-slate-900 relative overflow-hidden">
-                      {a.cover_url ? (
-                        <img src={`${process.env.REACT_APP_BACKEND_URL}${a.cover_url}`} alt={a.title} className="w-full h-full object-cover" />
-                      ) : (
-                        <CoverArt apostila={a} />
-                      )}
-                      {a.is_featured && (
-                        <div className="absolute top-10 right-3 bg-amber-400 text-slate-900 text-[10px] font-mono uppercase tracking-[0.15em] font-bold px-2 py-1 inline-flex items-center gap-1">
-                          <span>★</span> Destaque
-                        </div>
-                      )}
-                    </div>
-                    <div className="p-5">
-                      <div className="text-xs font-mono uppercase tracking-wider text-slate-500 mb-2">{a.role_target} · {a.pages} páginas</div>
-                      <h3 className="font-display font-bold text-slate-900 leading-tight group-hover:text-amber-600 transition-colors line-clamp-2 min-h-[3rem]">{a.title}</h3>
-                      <div className="mt-4 flex items-end justify-between">
-                        <div>
-                          <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500">À vista</div>
-                          <div className="font-display font-black text-2xl text-slate-900">{brl(a.price)}</div>
-                        </div>
-                        <div className="bg-slate-900 group-hover:bg-amber-400 group-hover:text-slate-900 text-white px-4 py-2 text-sm font-bold transition-colors">
-                          Ver
-                        </div>
-                      </div>
-                    </div>
-                  </Link>
+                  <ApostilaCard key={a.id} a={a} showFeaturedTag={!!a.is_featured} testid={`catalog-card-${a.id}`} />
                 ))}
               </div>
             </>

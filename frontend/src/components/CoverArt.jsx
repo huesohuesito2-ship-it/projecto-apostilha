@@ -1,118 +1,102 @@
-// Generative cover art for apostilas — used when no cover_url is uploaded.
-// Deterministic palette per organization for visual variety + consistency.
+// Editorial book-cover art used when an apostila has no uploaded cover.
+// Palette is chosen by category (military, police, courts, tax, city hall...) for consistency.
 
-const PALETTES = [
-  // [bg gradient from, bg to, accent, accent-light]
-  { from: "#0f172a", to: "#1e293b", accent: "#fbbf24", soft: "rgba(251,191,36,0.10)" },   // navy + amber
-  { from: "#7f1d1d", to: "#991b1b", accent: "#fde68a", soft: "rgba(254,202,87,0.12)" },   // wine + cream
-  { from: "#064e3b", to: "#065f46", accent: "#fbbf24", soft: "rgba(251,191,36,0.10)" },   // forest + amber
-  { from: "#312e81", to: "#3730a3", accent: "#fcd34d", soft: "rgba(252,211,77,0.10)" },   // indigo + gold
-  { from: "#1e40af", to: "#1d4ed8", accent: "#fde047", soft: "rgba(253,224,71,0.10)" },   // royal + lemon
-  { from: "#5b21b6", to: "#6d28d9", accent: "#fbbf24", soft: "rgba(251,191,36,0.10)" },   // purple + amber
-  { from: "#0c4a6e", to: "#075985", accent: "#fcd34d", soft: "rgba(252,211,77,0.10)" },   // ocean + gold
-  { from: "#831843", to: "#9d174d", accent: "#fde68a", soft: "rgba(254,230,138,0.10)" },  // rose + cream
-  { from: "#14532d", to: "#166534", accent: "#facc15", soft: "rgba(250,204,21,0.10)" },   // jungle + yellow
-  { from: "#1f2937", to: "#374151", accent: "#fbbf24", soft: "rgba(251,191,36,0.10)" },   // graphite + amber
+const GOLD = "#c8a96a";
+
+const CATEGORIES = [
+  { test: /\b(pm|pmerj|pmdf|pmgo|pmsp|pmal|policia militar|polícia militar|cbm|bombeiro)/i, from: "#0e1a2b", to: "#18304d", accent: GOLD, soft: "rgba(200,169,106,0.10)" },
+  { test: /(policia federal|polícia federal|prf|rodovi[aá]ria|\bpf\b)/i, from: "#0a1f3d", to: "#123a6b", accent: "#d9bf84", soft: "rgba(217,191,132,0.10)" },
+  { test: /(policia civil|polícia civil|policia penal|polícia penal|\bpc-|\bpp-|penal)/i, from: "#16181d", to: "#2a2e37", accent: GOLD, soft: "rgba(200,169,106,0.09)" },
+  { test: /(tribunal|\btj|\btrt|\btrf|\btre|justi[cç]a|jur[ií]dic|mp-|minist[eé]rio p)/i, from: "#3a1220", to: "#5a1d33", accent: "#dcc08a", soft: "rgba(220,192,138,0.10)" },
+  { test: /(tcu|\btc[a-z]{0,2}\b|tribunal de contas|contas)/i, from: "#10333a", to: "#1a525c", accent: "#d6bc86", soft: "rgba(214,188,134,0.10)" },
+  { test: /(fazenda|receita|sefaz|inss|banco|caixa|tribut)/i, from: "#0f2f27", to: "#18493c", accent: "#d4b878", soft: "rgba(212,184,120,0.10)" },
+  { test: /(prefeitura|secretaria|munic|estado|governo|sedes)/i, from: "#1f2f3f", to: "#33485c", accent: "#d2b87c", soft: "rgba(210,184,124,0.10)" },
 ];
-
-function hashString(str) {
-  let h = 0;
-  for (let i = 0; i < str.length; i++) {
-    h = ((h << 5) - h) + str.charCodeAt(i);
-    h |= 0;
-  }
-  return Math.abs(h);
-}
+const FALLBACK = { from: "#1b212b", to: "#2c3544", accent: GOLD, soft: "rgba(200,169,106,0.09)" };
 
 function paletteFor(org) {
-  return PALETTES[hashString(org || "default") % PALETTES.length];
+  const hit = CATEGORIES.find((c) => c.test.test(org || ""));
+  return hit || FALLBACK;
 }
 
 export { paletteFor };
 
+function titleSize(words) {
+  const L = Math.max(...words.map((w) => w.length), 1);
+  const lines = words.length;
+  const byWidth = 108 / (L * 0.72 > 0 ? L : 1);
+  const byHeight = lines > 2 ? 11 : lines > 1 ? 15 : 21;
+  return `min(${byHeight}cqmin, ${byWidth.toFixed(1)}cqw)`;
+}
+
+function hashString(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) { h = ((h << 5) - h) + str.charCodeAt(i); h |= 0; }
+  return Math.abs(h);
+}
+
+function patternFor(variant, color) {
+  const c = `${color}1f`;
+  if (variant === 0) return { backgroundImage: `repeating-linear-gradient(135deg, ${c} 0, ${c} 1px, transparent 1px, transparent 14px)` };
+  if (variant === 1) return { backgroundImage: `repeating-radial-gradient(circle at 50% 120%, ${c} 0, ${c} 1px, transparent 1px, transparent 18px)` };
+  if (variant === 2) return { backgroundImage: `radial-gradient(${c} 1px, transparent 1.5px)`, backgroundSize: "14px 14px" };
+  return { backgroundImage: `linear-gradient(${c} 1px, transparent 1px), linear-gradient(90deg, ${c} 1px, transparent 1px)`, backgroundSize: "22px 22px" };
+}
+
 export function CoverArt({ apostila, year = "2026", className = "" }) {
   const p = paletteFor(apostila?.organization);
   const org = (apostila?.organization || "Concurso").trim();
-  const role = apostila?.role_target || "";
-
-  // Decide how to render the org: stacked if it has spaces, single line otherwise.
-  const words = org.split(/\s+/);
-  const isMultiword = words.length > 1;
-  const longestWord = words.reduce((a, b) => (a.length >= b.length ? a : b), "");
-  // Font size scales with the longest word (since that determines visual width)
-  const refLen = longestWord.length;
-  const fontSize =
-    refLen > 12 ? "1.45rem" :
-    refLen > 9  ? "1.85rem" :
-    refLen > 6  ? "2.4rem"  :
-    "3.2rem";
+  const role = (apostila?.role_target || "").trim();
+  const words = org.split(/\s+/).slice(0, 4);
+  const h = hashString(`${org}${role}`);
+  const angle = 120 + (h % 5) * 18;
 
   return (
     <div
       className={`relative w-full h-full overflow-hidden ${className}`}
       style={{
-        background: `linear-gradient(135deg, ${p.from} 0%, ${p.to} 100%)`,
+        containerType: "size",
+        background: `radial-gradient(${110 + (h % 3) * 15}% 90% at ${25 + (h % 4) * 15}% ${15 + (h % 3) * 10}%, ${p.to} 0%, ${p.from} 72%)`,
       }}
       aria-hidden="true"
     >
-      {/* subtle grid pattern */}
-      <div
-        className="absolute inset-0 opacity-[0.07]"
-        style={{
-          backgroundImage:
-            `linear-gradient(${p.accent} 1px, transparent 1px), linear-gradient(90deg, ${p.accent} 1px, transparent 1px)`,
-          backgroundSize: "32px 32px",
-        }}
-      />
-      {/* diagonal accent shapes */}
-      <div className="absolute -right-8 -top-8 w-40 h-40 rotate-12" style={{ background: p.soft }} />
-      <div className="absolute -left-12 bottom-0 w-56 h-24 -rotate-6" style={{ background: p.soft }} />
+      <div className="absolute inset-0" style={patternFor(h % 4, p.accent)} />
+      <div className="absolute inset-0" style={{ background: `linear-gradient(${angle}deg, rgba(255,255,255,0.05), transparent 40%)` }} />
+      {/* spine highlight */}
+      <div className="absolute inset-y-0 left-0" style={{ width: "4.5cqmin", background: "linear-gradient(90deg, rgba(0,0,0,0.38), rgba(255,255,255,0.07) 70%, rgba(0,0,0,0.12))" }} />
+      {/* vignette */}
+      <div className="absolute inset-0" style={{ background: "radial-gradient(90% 80% at 50% 45%, transparent 55%, rgba(0,0,0,0.35) 100%)" }} />
+      {/* double hairline frame */}
+      <div className="absolute" style={{ inset: "5cqmin", border: `1px solid ${p.accent}66` }} />
+      <div className="absolute" style={{ inset: "6.5cqmin", border: `1px solid ${p.accent}26` }} />
 
-      <div className="relative h-full flex flex-col justify-between p-5">
-        {/* Top: edition + format */}
-        <div className="flex items-start justify-between gap-2">
-          <span
-            className="font-mono text-[9px] uppercase tracking-[0.2em] font-bold px-2 py-1"
-            style={{ background: p.accent, color: p.from }}
-          >
+      <div className="relative h-full flex flex-col items-center justify-between text-center" style={{ padding: "10cqmin 9cqmin 9cqmin" }}>
+        <div className="flex flex-col items-center" style={{ gap: "2cqmin" }}>
+          <img src="/brand/logo.png" alt="" style={{ height: "11cqmin", width: "11cqmin", objectFit: "contain", filter: "brightness(0) invert(1)", opacity: 0.9 }} />
+          <div style={{ color: p.accent, fontSize: "3.3cqmin", letterSpacing: "0.3em", fontFamily: "'IBM Plex Mono', monospace", textTransform: "uppercase" }}>
             Edição {year}
-          </span>
-          <span
-            className="font-mono text-[9px] uppercase tracking-[0.2em] font-bold px-2 py-1 border"
-            style={{ borderColor: `${p.accent}60`, color: p.accent }}
-          >
-            PDF
-          </span>
+          </div>
         </div>
 
-        {/* Center: organization */}
-        <div className="flex flex-col items-start min-w-0">
+        <div className="flex flex-col items-center min-w-0 w-full">
           <div
-            className="font-display font-black tracking-tighter leading-[0.85] uppercase break-words"
-            style={{ color: p.accent, fontSize, maxWidth: "100%" }}
+            style={{
+              color: "#f7f1e3", fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 800,
+              fontSize: titleSize(words), lineHeight: 1.02, letterSpacing: "0.01em", textTransform: "uppercase", maxWidth: "100%",
+            }}
           >
-            {isMultiword ? words.map((w, i) => (
-              <div key={i}>{w}</div>
-            )) : org}
+            {words.map((w, i) => <div key={i}>{w}</div>)}
           </div>
+          <div style={{ width: "14cqmin", height: 1, background: p.accent, margin: "4cqmin 0 3cqmin" }} />
           {role && (
-            <div
-              className="mt-3 font-mono text-[10px] uppercase tracking-[0.2em] font-bold line-clamp-2"
-              style={{ color: `${p.accent}cc` }}
-            >
+            <div style={{ color: p.accent, fontSize: "3.6cqmin", letterSpacing: "0.2em", fontFamily: "'IBM Plex Mono', monospace", textTransform: "uppercase", lineHeight: 1.5, maxWidth: "88%" }} className="line-clamp-2">
               {role}
             </div>
           )}
         </div>
 
-        {/* Bottom: brand strip */}
-        <div className="flex items-center justify-between border-t pt-3 gap-2" style={{ borderColor: `${p.accent}30` }}>
-          <span className="font-display font-black tracking-tight text-sm" style={{ color: p.accent }}>
-            ConcursoAprova
-          </span>
-          <span className="font-mono text-[9px] uppercase tracking-[0.15em] hidden sm:inline" style={{ color: `${p.accent}aa` }}>
-            Apostila Premium
-          </span>
+        <div style={{ color: "#f7f1e3b3", fontSize: "3.1cqmin", letterSpacing: "0.26em", fontFamily: "'IBM Plex Mono', monospace", textTransform: "uppercase" }}>
+          Guia completo · PDF
         </div>
       </div>
     </div>

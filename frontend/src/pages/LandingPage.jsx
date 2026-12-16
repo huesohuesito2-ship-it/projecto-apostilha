@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { api, brl } from "@/lib/api";
+import { api } from "@/lib/api";
 import { ShieldCheck, FileText, Lock, Award, ArrowRight, CheckCircle2, Sparkles, Quote, BadgeCheck, RotateCcw } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { ApostilaCard } from "@/components/ApostilaCard";
 import { CoverArt } from "@/components/CoverArt";
 
 export default function LandingPage() {
@@ -26,6 +27,7 @@ export default function LandingPage() {
 
   // 8 non-featured apostilas, deduplicated by id and excluding the ones already shown above
   const featuredIds = new Set(apostilas.map((a) => a.id));
+  const heroCovers = [...others].sort((x, y) => (y.is_featured ? 1 : 0) - (x.is_featured ? 1 : 0)).slice(0, 3);
   const otherApostilas = others.filter((a) => !featuredIds.has(a.id) && !a.is_featured).slice(0, 8);
 
   return (
@@ -75,25 +77,25 @@ export default function LandingPage() {
                 </div>
               </div>
             </div>
-            <div className="lg:col-span-5 relative">
-              <div className="relative aspect-[4/5] bg-slate-800 border border-white/15 overflow-hidden shadow-2xl shadow-black/40">
-                <img
-                  src="https://images.pexels.com/photos/6549588/pexels-photo-6549588.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"
-                  alt="Estudante focado"
-                  className="w-full h-full object-cover opacity-90"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
-                <div className="absolute bottom-6 left-6 right-6">
-                  <div className="bg-white text-slate-900 px-5 py-4 border-l-4 border-amber-400">
-                    <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500">Aluno aprovado</div>
-                    <div className="font-display font-bold text-lg">Carlos M. — PM-GO 2024</div>
-                    <div className="text-xs text-slate-600 mt-1">"Estudei 6 meses só com a apostila. Aprovado em 1ª chamada."</div>
-                  </div>
-                </div>
+            <div className="lg:col-span-5 relative hidden md:block" data-testid="hero-covers">
+              <div className="relative mx-auto h-[360px] w-full max-w-[400px]">
+                <div className="absolute inset-x-8 bottom-0 h-10 bg-black/50 blur-2xl rounded-full"></div>
+                {heroCovers.map((a, i) => {
+                  const pos = [
+                    "left-0 top-14 w-[50%] -rotate-6 z-10",
+                    "right-0 top-8 w-[50%] rotate-6 z-10",
+                    "left-1/2 -translate-x-1/2 top-0 w-[58%] z-20",
+                  ][i];
+                  return (
+                    <div key={a.id} className={`absolute aspect-[3/4] shadow-[0_30px_50px_-18px_rgba(0,0,0,0.85)] border border-white/10 ${pos}`}>
+                      {a.cover_url ? <img src={`${process.env.REACT_APP_BACKEND_URL}${a.cover_url}`} alt={a.title} className="w-full h-full object-cover" /> : <CoverArt apostila={a} />}
+                    </div>
+                  );
+                })}
               </div>
-              <div className="absolute -bottom-6 -left-6 bg-amber-400 text-slate-900 px-5 py-3 font-display font-black hidden lg:block" data-testid="hero-badge">
-                <div className="text-2xl leading-none">PDF</div>
-                <div className="text-[10px] font-mono uppercase tracking-[0.15em]">Acesso imediato</div>
+              <div className="mt-4 mx-auto max-w-[400px] bg-white text-slate-900 px-5 py-3 border-l-4 border-amber-400" data-testid="hero-badge">
+                <div className="font-display font-black text-lg leading-none">PDF · Acesso imediato</div>
+                <div className="text-[10px] font-mono uppercase tracking-[0.15em] text-slate-500 mt-1">Leitura online + download protegido</div>
               </div>
             </div>
           </div>
@@ -152,35 +154,9 @@ export default function LandingPage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {apostilas.map((a) => (
-              <Link to={`/apostilas/${a.id}`} key={a.id} className="group bg-white border border-slate-200 hover:border-slate-900 lift" data-testid={`apostila-card-${a.id}`}>
-                <div className="aspect-[3/2] bg-slate-900 relative overflow-hidden">
-                  {a.cover_url ? (
-                    <img src={`${process.env.REACT_APP_BACKEND_URL}${a.cover_url}`} alt={a.title} className="w-full h-full object-cover" />
-                  ) : (
-                    <CoverArt apostila={a} />
-                  )}
-                  {a.is_featured && (
-                    <div className="absolute top-10 right-3 bg-amber-400 text-slate-900 text-[10px] font-mono uppercase tracking-[0.15em] font-bold px-2 py-1 inline-flex items-center gap-1 shadow" data-testid={`featured-badge-${a.id}`}>
-                      <span>★</span> Destaque
-                    </div>
-                  )}
-                </div>
-                <div className="p-5">
-                  <div className="text-xs font-mono uppercase tracking-wider text-slate-500 mb-2">{a.role_target} · {a.pages} páginas</div>
-                  <h3 className="font-display font-bold text-slate-900 leading-tight group-hover:text-amber-600 transition-colors line-clamp-2 min-h-[3rem]">{a.title}</h3>
-                  <div className="mt-4 flex items-end justify-between">
-                    <div>
-                      <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500">À vista</div>
-                      <div className="font-display font-black text-2xl text-slate-900">{brl(a.price)}</div>
-                    </div>
-                    <div className="bg-slate-900 group-hover:bg-amber-400 group-hover:text-slate-900 text-white px-4 py-2.5 text-sm font-bold transition-colors inline-flex items-center gap-1.5">
-                      Ver detalhes <ArrowRight className="h-3.5 w-3.5" />
-                    </div>
-                  </div>
-                </div>
-              </Link>
+              <ApostilaCard key={a.id} a={a} variant="horizontal" showFeaturedTag={!!a.is_featured} testid={`apostila-card-${a.id}`} />
             ))}
           </div>
         </div>
@@ -201,25 +177,9 @@ export default function LandingPage() {
               </Link>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
               {otherApostilas.map((a) => (
-                <Link to={`/apostilas/${a.id}`} key={a.id} className="group bg-white border border-slate-200 hover:border-slate-900 transition-colors" data-testid={`other-apostila-card-${a.id}`}>
-                  <div className="aspect-[3/4] bg-slate-900 relative overflow-hidden">
-                    {a.cover_url ? (
-                      <img src={`${process.env.REACT_APP_BACKEND_URL}${a.cover_url}`} alt={a.title} className="w-full h-full object-cover" />
-                    ) : (
-                      <CoverArt apostila={a} />
-                    )}
-                  </div>
-                  <div className="p-4">
-                    <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500 mb-1.5">{a.role_target} · {a.pages || "—"}p</div>
-                    <h3 className="font-display font-bold text-slate-900 text-sm leading-tight group-hover:text-amber-600 transition-colors line-clamp-2 min-h-[2.5rem]">{a.title}</h3>
-                    <div className="mt-3 flex items-center justify-between">
-                      <div className="font-display font-black text-lg text-slate-900">{brl(a.price)}</div>
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 group-hover:text-amber-600 transition-colors">Ver →</span>
-                    </div>
-                  </div>
-                </Link>
+                <ApostilaCard key={a.id} a={a} testid={`other-apostila-card-${a.id}`} />
               ))}
             </div>
 
