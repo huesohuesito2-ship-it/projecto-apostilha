@@ -93,3 +93,12 @@ Site de venda de apostilas em PDF para concursos públicos (PM-GO, PF, INSS, PRF
 - Banco: MongoDB local (test_database). Collections: users, apostilas, orders, mp_config, coupons, reviews, password_reset_tokens
 - Variáveis: MONGO_URL, DB_NAME, JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD, FRONTEND_URL, RESEND_API_KEY, SENDER_EMAIL, SENDER_NAME
 - API key Resend: vazio = mock (log para console). Para produção: criar conta em resend.com → API Keys → adicionar ao .env e reiniciar backend
+
+## 2026-12 — Autenticação profissional (e-mail OTP)
+- Cadastro (nome completo + e-mail + senha ≥8) -> código de 6 dígitos por e-mail (válido 10 min, 5 tentativas, reenvio após 60s) -> conta verificada e login automático.
+- Login bloqueia contas não verificadas (403 EMAIL_NAO_VERIFICADO -> redireciona para /verificar-email). Lockout de login: 5 falhas = 15 min.
+- Esqueci a senha por código: /esqueci-senha -> /redefinir-senha (código + nova senha). Não vaza se o e-mail existe.
+- E-mail: Emergent managed email (backend/emailer.py, EMERGENT_EMAIL_KEY) por padrão; se o admin salvar chave Resend própria em /donaspainel -> E-mail, ela tem prioridade. Sem chave nenhuma = modo mock (log).
+- seed_admin não sobrescreve mais a senha do admin existente.
+- Testes: /app/auth_testing.md, /app/scripts/set_auth_code.py, /app/test_reports/iteration_5.json.
+- PENDENTE: EMERGENT_EMAIL_KEY ainda não chegou no processo do backend do preview (e-mails só em log até chegar/deploy). Checkout (próxima fase). Apostila PM-GO (gerador /app/scripts/gerar_apostila_pmgo.py) não concluída.

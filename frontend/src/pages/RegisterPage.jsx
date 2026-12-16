@@ -20,6 +20,7 @@ export default function RegisterPage() {
   const submit = async (e) => {
     e.preventDefault();
     setError("");
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) { setError("Informe um e-mail válido."); return; }
     if (name.trim().split(/\s+/).length < 2) { setError("Informe seu nome completo (nome e sobrenome)."); return; }
     if (password.length < 8) { setError("A senha deve ter no mínimo 8 caracteres."); return; }
     if (password !== confirm) { setError("As senhas não conferem."); return; }
@@ -42,7 +43,7 @@ export default function RegisterPage() {
       subtitle="Crie sua conta e tenha acesso às apostilas premium dos principais concursos do Brasil."
       bullets={["Acesso imediato após a confirmação do pagamento", "Leitor online e download protegido", "Suporte e garantia de 7 dias"]}
     >
-      <form onSubmit={submit} data-testid="register-form" noValidate={false}>
+      <form onSubmit={submit} data-testid="register-form" noValidate>
         <div className="text-xs font-mono uppercase tracking-[0.2em] text-slate-500 mb-2">Nova conta · Etapa 1 de 2</div>
         <h1 className="font-display text-3xl lg:text-4xl font-black tracking-tighter text-slate-900">Criar conta</h1>
         <p className="text-slate-600 mt-2 text-sm">Já tem conta? <Link to="/login" className="font-bold text-slate-900 hover:text-amber-600" data-testid="goto-login">Entrar</Link></p>

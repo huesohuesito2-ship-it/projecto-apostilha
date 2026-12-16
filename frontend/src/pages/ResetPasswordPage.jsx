@@ -32,6 +32,7 @@ export default function ResetPasswordPage() {
       setTimeout(() => navigate("/login"), 3500);
     } catch (err) {
       setError(formatApiError(err.response?.data?.detail) || err.message);
+      setCode("");
     } finally {
       setLoading(false);
     }
@@ -65,7 +66,7 @@ export default function ResetPasswordPage() {
           <Link to="/login" className="inline-flex items-center gap-2 bg-slate-900 hover:bg-black text-white font-bold px-6 py-3 mt-6 transition-colors" data-testid="reset-go-login">Entrar agora <ArrowRight className="h-4 w-4" /></Link>
         </div>
       ) : (
-        <form onSubmit={submit} data-testid="reset-form">
+        <form onSubmit={submit} noValidate data-testid="reset-form">
           <div className="h-12 w-12 bg-amber-400 grid place-items-center mb-4"><KeyRound className="h-6 w-6 text-slate-900" /></div>
           <div className="text-xs font-mono uppercase tracking-[0.2em] text-slate-500 mb-2">Nova senha</div>
           <h1 className="font-display text-3xl font-black tracking-tighter text-slate-900">Redefinir senha</h1>

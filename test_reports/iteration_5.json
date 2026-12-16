@@ -1,0 +1,47 @@
+{
+  "summary": "Iteration 5: e-mail OTP signup verification + forgot/reset by 6-digit code. Backend: 14/14 pytest pass (register validation, no token on register, 403 EMAIL_NAO_VERIFICADO, resend 429 cooldown, wrong/right code, code single-use, 5-wrong-attempt invalidation for verify and reset, forgot-password does not reveal whether the e-mail exists, reset changes the password (old one fails), admin + verified user regression, httpOnly secure cookie, bcrypt $2b$). Frontend (Playwright): register validations (name needs 2+ words, password min 8, confirm match, terms), strength meter, show/hide toggle, redirect to /verificar-email; OTP wrong code shows error and clears; resend hidden for 60s, then works and shows info; right code logs in -> /apostilas with user in header; login wrong password error; unverified login redirects to verify; short password reaches the API; admin donas logs in via /donaspainel; forgot -> reset with mismatch/wrong code/success -> auto redirect to /login; new password works and old fails. E-mail delivery: EMERGENT_EMAIL_KEY is not in the backend process env, so e-mails are only logged as [EMAIL MOCK] (expected, as noted). Found 1 real backend bug (re-register of an unverified account) and a few minor issues.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "POST /api/auth/register (existing unverified e-mail)", "issue": "register() overwrites name and password_hash of an existing UNVERIFIED user BEFORE issue_code() checks the cooldown. Reproduced: register(First@1234) -> re-register within 60s with name 'Attacker X'/Second@1234 returns 429, but the DB now has name 'Attacker X' and the Second password. After verification, the First password returns 401 and the Second password returns 200. Two problems: (a) a 429 response still changes data; (b) account pre-hijack: anyone can re-register a victim's pending e-mail with their own password, and once the victim enters the code that reaches their inbox, the attacker's password is the one that logs in. Fix: run the cooldown check first, and do not overwrite the password of a pending account (or require the code before applying the new credentials, e.g. store a pending password hash on the code record).", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "POST /api/auth/login", "issue": "No brute-force lockout or rate limit on login (7 wrong passwords in a row, then the correct one -> 200). The playbook expects a lockout after 5 failed attempts."},
+      {"endpoint": "startup seed_admin", "issue": "on_startup resets the existing admin's password_hash to ADMIN_PASSWORD whenever they differ (server.py ~line 1400). The playbook says the seed must never change an existing admin's password."},
+      {"endpoint": "send_email", "issue": "EMERGENT_EMAIL_KEY is not in the backend supervisor process env, so every code e-mail is [EMAIL MOCK] (21 entries in backend.err.log). This was expected per the briefing; real delivery to delivered@resend.dev and the email_id assertion could not be tested. Also, if an admin saves a Resend key in email_config, it takes priority over managed email."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "VerifyEmailPage CodeBox", "issue": "After a wrong code, the OTP input loses focus (it is disabled while loading), so the user must click again before retyping. Re-focus the input after the error.", "selector": "[data-testid='verify-code']", "priority": "LOW"},
+      {"component": "ResetPasswordPage", "issue": "After a wrong code the 6 digits stay filled (unlike the verify page, which clears them). This is inconsistent, though not breaking.", "selector": "[data-testid='reset-code']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Register (/cadastro)", "issues": ["A password shorter than 8 characters is blocked by the native HTML5 minLength tooltip (shown in the browser's language, English here) instead of the PT-BR inline FormError. Because of this, the custom name check only shows once the password is valid."]},
+      {"screen": "Verify e-mail on mobile 390px", "issues": ["Slight horizontal overflow: document scrollWidth is 406px on a 390px viewport."]},
+      {"screen": "Home page while logged in", "issues": ["The 'Criar conta grátis' CTA still shows for authenticated users."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iteration5_email_otp_auth.py", "/app/test_reports/pytest/pytest_iter5.xml"],
+  "action_items": [
+    "HIGH: In /auth/register, check the cooldown before any write, and do not let a re-register overwrite the password or name of a pending unverified account without proof of the code",
+    "Add a login brute-force lockout (e.g. 5 fails per identifier, 15 min)",
+    "Stop seed_admin from overwriting an existing admin's password on startup",
+    "Re-focus the OTP input after a wrong code on /verificar-email",
+    "Optional: show PT-BR inline validation instead of the native minLength tooltip on /cadastro; fix the 16px horizontal overflow on mobile"
+  ],
+  "critical_code_review_comments": [
+    "register(): the password_hash update happens before issue_code(), which can raise 429. Data is mutated even though the request fails.",
+    "issue_code() deletes the old code and inserts a new one without a transaction or atomic upsert. Two concurrent requests can both pass the cooldown check (minor).",
+    "consume_code(): the attempts check and the $inc are not atomic, so parallel guesses can exceed 5 (minor). Consider find_one_and_update with attempts < 5.",
+    "verify-email returns the user from before the update (public_user(user)). This is fine, but email_verified is not included in public_user."
+  ],
+  "updated_files": ["/app/backend/tests/test_iteration5_email_otp_auth.py"],
+  "success_rate": {"backend": "100% of tests (14/14); 1 HIGH logic/security bug found by a manual probe", "frontend": "~95% (all flows work; minor UX issues)"},
+  "test_credentials": "Used admin donas/Ads102030@ and aluno.teste@example.com/Aluno@12345 from /app/memory/test_credentials.md. Neither was modified.",
+  "seed_data_creation": "Test users test_<hex>@example.com, test_ui_reg1/unv/reset@example.com and test_rereg_*@example.com were created and then deleted by e-mail (role user), along with their auth_codes.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use python3 /app/scripts/set_auth_code.py <email> <verify|reset> <code> (cwd /app/backend, PYTHONPATH=/app/backend) after triggering a code; it also resets the cooldown. In Playwright, the input-otp slots are covered by the real input, so click [data-testid='verify-code'] with force=True and type with the keyboard (clicking the slots times out). Retest: the re-register overwrite (register, then re-register with a different password within 60s, then check that the DB password is unchanged).",
+  "rca of the issue": "register() at server.py ~470-489: for an existing user with email_verified False, it runs db.users.update_one({$set name, password_hash}) and only then calls issue_code(), whose cooldown check raises 429. Reproduce: POST /auth/register {pw:A}; POST /auth/register same e-mail {pw:B} within 60s -> 429; set the code and verify -> login with A gives 401, with B gives 200. Mitigation: check the cooldown first; keep the new hash on the pending auth_codes record and apply it only after verify-email succeeds (or reject a re-register while a code is active)."
+}

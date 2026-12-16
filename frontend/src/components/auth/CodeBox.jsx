@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 
 export function CodeBox({ value, onChange, onComplete, testid = "code-input", disabled }) {
-  const slot = "h-14 w-11 sm:w-12 text-xl font-mono font-bold border border-slate-300 first:rounded-none last:rounded-none first:border-l";
+  const ref = useRef(null);
+  useEffect(() => { if (!disabled) ref.current?.focus(); }, [disabled]);
+  const slot = "h-14 w-10 sm:w-12 text-xl font-mono font-bold border border-slate-300 first:rounded-none last:rounded-none first:border-l";
   return (
-    <InputOTP maxLength={6} value={value} onChange={onChange} onComplete={onComplete} disabled={disabled}
+    <InputOTP ref={ref} maxLength={6} value={value} onChange={onChange} onComplete={onComplete} disabled={disabled}
       inputMode="numeric" pattern="[0-9]*" autoFocus data-testid={testid}
       containerClassName="justify-center">
       <InputOTPGroup>

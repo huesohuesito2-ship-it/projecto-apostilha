@@ -392,7 +392,8 @@ def apply_coupon_discount(price: float, coupon: dict) -> float:
 CODE_TTL_MIN = 10
 CODE_COOLDOWN_SEC = 60
 CODE_MAX_ATTEMPTS = 5
-MIN_PASSWORD_LEN = 8
+LOGIN_MAX_FAILS = 5
+LOGIN_LOCK_MIN = 15
 
 
 def _hash_code(email: str, purpose: str, code: str) -> str:
@@ -476,13 +477,12 @@ async def register(payload: RegisterIn, background_tasks: BackgroundTasks):
     existing = await db.users.find_one({"email": email})
     if existing and existing.get("email_verified") is not False:
         raise HTTPException(status_code=400, detail="E-mail já cadastrado. Faça login ou recupere sua senha.")
-    pw_hash = hash_password(payload.password)
     if existing:
-        await db.users.update_one({"email": email}, {"$set": {"name": name, "password_hash": pw_hash}})
+        name = existing["name"]
     else:
         await db.users.insert_one({
             "id": str(uuid.uuid4()), "name": name, "email": email,
-            "password_hash": pw_hash, "role": "user", "email_verified": False,
+            "password_hash": hash_password(payload.password), "role": "user", "email_verified": False,
             "created_at": now_iso(),
         })
     await issue_code(email, "verify", name, background_tasks)
@@ -523,9 +523,18 @@ async def resend_code(payload: ResendCodeIn, background_tasks: BackgroundTasks):
 @api_router.post("/auth/login")
 async def login(payload: LoginIn, response: Response, background_tasks: BackgroundTasks):
     email = payload.email.lower().strip()
+    attempt = await db.login_attempts.find_one({"identifier": email})
+    if attempt and attempt.get("locked_until") and attempt["locked_until"].replace(tzinfo=timezone.utc) > datetime.now(timezone.utc):
+        raise HTTPException(status_code=429, detail="Muitas tentativas de login. Tente novamente em 15 minutos ou redefina sua senha.")
     user = await db.users.find_one({"email": email})
     if not user or not verify_password(payload.password, user["password_hash"]):
+        fails = (attempt or {}).get("count", 0) + 1
+        upd = {"count": fails}
+        if fails >= LOGIN_MAX_FAILS:
+            upd = {"count": 0, "locked_until": datetime.now(timezone.utc) + timedelta(minutes=LOGIN_LOCK_MIN)}
+        await db.login_attempts.update_one({"identifier": email}, {"$set": {**upd, "expire_at": datetime.now(timezone.utc) + timedelta(minutes=LOGIN_LOCK_MIN)}}, upsert=True)
         raise HTTPException(status_code=401, detail="E-mail ou senha inválidos")
+    await db.login_attempts.delete_one({"identifier": email})
     if user.get("email_verified") is False:
         try:
             await issue_code(email, "verify", user["name"], background_tasks)
@@ -571,6 +580,7 @@ async def reset_password(payload: ResetPasswordIn):
         {"id": user["id"]},
         {"$set": {"password_hash": hash_password(payload.new_password), "email_verified": True}},
     )
+    await db.login_attempts.delete_one({"identifier": email})
     return {"ok": True}
 
 
@@ -1385,6 +1395,8 @@ async def on_startup():
     await db.coupons.create_index("code", unique=True)
     await db.auth_codes.create_index([("email", 1), ("purpose", 1)])
     await db.auth_codes.create_index("expire_at", expireAfterSeconds=0)
+    await db.login_attempts.create_index("identifier", unique=True)
+    await db.login_attempts.create_index("expire_at", expireAfterSeconds=0)
     await db.reviews.create_index([("apostila_id", 1), ("user_id", 1)], unique=True)
 
     admin_email = os.environ["ADMIN_EMAIL"].lower().strip()
@@ -1397,8 +1409,8 @@ async def on_startup():
             "created_at": now_iso(),
         })
         logger.info(f"Admin seeded: {admin_email}")
-    elif not verify_password(admin_password, existing["password_hash"]):
-        await db.users.update_one({"email": admin_email}, {"$set": {"password_hash": hash_password(admin_password), "role": "admin"}})
+    elif existing.get("role") != "admin":
+        await db.users.update_one({"email": admin_email}, {"$set": {"role": "admin"}})
 
     if await db.apostilas.count_documents({}) == 0:
         for item in SAMPLE_APOSTILAS:

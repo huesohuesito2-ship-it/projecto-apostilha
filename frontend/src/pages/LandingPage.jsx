@@ -2,9 +2,11 @@ import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { api, brl } from "@/lib/api";
 import { ShieldCheck, FileText, Lock, Award, ArrowRight, CheckCircle2, BookOpen, Sparkles } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
 import { CoverArt } from "@/components/CoverArt";
 
 export default function LandingPage() {
+  const { user } = useAuth();
   const [apostilas, setApostilas] = useState([]);
   const [others, setOthers] = useState([]);
   const [orgs, setOrgs] = useState([]);
@@ -51,9 +53,11 @@ export default function LandingPage() {
                 <Link to="/apostilas" data-testid="hero-cta-catalog" className="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-8 py-4 inline-flex items-center justify-center gap-2 transition-colors">
                   Ver apostilas <ArrowRight className="h-5 w-5" />
                 </Link>
-                <Link to="/cadastro" data-testid="hero-cta-register" className="border border-white/30 hover:bg-white/10 text-white font-bold px-8 py-4 inline-flex items-center justify-center transition-colors">
-                  Criar conta grátis
-                </Link>
+                {!user && (
+                  <Link to="/cadastro" data-testid="hero-cta-register" className="border border-white/30 hover:bg-white/10 text-white font-bold px-8 py-4 inline-flex items-center justify-center transition-colors">
+                    Criar conta grátis
+                  </Link>
+                )}
               </div>
               <div className="grid grid-cols-3 gap-6 mt-12 pt-10 border-t border-white/10 max-w-xl">
                 <div data-testid="stat-students">

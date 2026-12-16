@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, brl } from "@/lib/api";
-import { Filter, Search } from "lucide-react";
+import { Filter, Search, BookOpen } from "lucide-react";
 import { CoverArt } from "@/components/CoverArt";
 
 export default function CatalogPage() {

@@ -24,7 +24,7 @@ export function AuthShell({ title, subtitle, bullets = [], children, testid }) {
         </div>
         <div className="relative text-xs font-mono uppercase tracking-wider text-slate-500">© ConcursoAprova 2026 · Conexão segura</div>
       </div>
-      <div className="flex items-center justify-center p-6 sm:p-12 bg-white">
+      <div className="flex items-center justify-center p-6 sm:p-12 bg-white overflow-x-hidden">
         <div className="w-full max-w-sm">
           <Link to="/" className="lg:hidden inline-block mb-8"><Logo /></Link>
           {children}
