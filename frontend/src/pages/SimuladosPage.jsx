@@ -53,7 +53,7 @@ export default function SimuladosPage() {
           <div className="flex items-center gap-2 overflow-x-auto whitespace-nowrap min-w-0 flex-1 pb-1">
             <button onClick={() => setOrg("")} className={`px-4 py-2 text-xs font-bold uppercase tracking-wider ${!org ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`} data-testid="simulados-filter-all">Todos</button>
             {orgs.map((o) => (
-              <button key={o} onClick={() => setOrg(o)} className={`px-4 py-2 text-xs font-bold uppercase tracking-wider ${org === o ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}>{o}</button>
+              <button key={o} onClick={() => setOrg(o)} className={`px-4 py-2 text-xs font-bold uppercase tracking-wider ${org === o ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`} data-testid={`simulados-filter-${o}`}>{o}</button>
             ))}
           </div>
           {user && <Link to="/meus-simulados" className="text-sm font-bold text-slate-900 border-b-2 border-amber-400 whitespace-nowrap" data-testid="my-simulados-link">Meu desempenho</Link>}

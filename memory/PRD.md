@@ -111,3 +111,9 @@ Site de venda de apostilas em PDF para concursos públicos (PM-GO, PF, INSS, PRF
 ## 2026-12 — Capas editoriais + cards
 - CoverArt reescrito: capa estilo livro (serifa Playfair, moldura dupla dourada, paleta por categoria: militar/PF-PRF/civil/tribunais/TCs/fazenda/prefeitura, padrão por hash). paletteFor mantido (usado no Admin).
 - Novo components/ApostilaCard.jsx (horizontal p/ destaques, vertical p/ catálogo e "Diversos concursos"). Hero com 3 capas em leque (sem depoimento fictício).
+
+## 2026-12 — Hall de Simulados
+- Backend: /app/backend/simulados.py (router) + simulados_seed.py (2 simulados [EXEMPLO]: 1 grátis, 1 pago R$19,90). Coleções: simulados, sim_questions, sim_attempts. Pedidos de simulado reutilizam /api/orders com simulado_id (item_type="simulado"); acesso = preço 0 ou pedido aprovado. Soft delete em simulados.
+- Endpoints: GET /simulados, /simulados/{id}, /simulados/{id}/ranking, POST /simulados/{id}/start, GET /attempts/{id}, PUT /attempts/{id}/answers, POST /attempts/{id}/finish, GET /me/attempts; admin: /admin/simulados (CRUD), /admin/simulados/{id}/questions, /admin/questions/{id}, /admin/simulados/{id}/import (CSV ; ou ,), /admin/simulados-template.csv.
+- Frontend: /simulados, /simulados/:id, /prova/:attemptId (cronômetro, cartão de respostas, autosave), /resultado/:attemptId (gabarito comentado, por disciplina), /meus-simulados (evolução com recharts); aba Simulados no admin; seção na Landing.
+- Backlog: cupom no checkout de simulado, simulados por disciplina/banco de questões, comentário em vídeo, caderno de erros, modo treino por matéria.

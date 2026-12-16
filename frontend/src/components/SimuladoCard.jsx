@@ -10,7 +10,7 @@ export function SimuladoCard({ s, testid }) {
       <div className="relative p-6 text-white" style={{ background: `linear-gradient(135deg, ${p.from}, ${p.to})` }}>
         <div className="absolute inset-0 opacity-30" style={{ backgroundImage: `repeating-linear-gradient(135deg, ${p.accent}22 0, ${p.accent}22 1px, transparent 1px, transparent 14px)` }} />
         <div className="relative">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 min-h-[26px]">
             <span className="text-[10px] font-mono uppercase tracking-[0.2em]" style={{ color: p.accent }}>{s.organization || "Simulado"}</span>
             {s.price === 0 ? (
               <span className="bg-emerald-500 text-white text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-1" data-testid={`free-badge-${s.id}`}>Grátis</span>

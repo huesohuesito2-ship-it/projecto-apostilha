@@ -1,0 +1,42 @@
+{
+  "summary": "Tested the Simulados (mock exams) feature end to end: backend pytest (13 tests, 12 passed) and Playwright UI (guest, student, buyer and admin flows). Everything requested works: the public list with search and org filters, the header nav and landing section, the 403 on starting a paid simulado without access, the exam (timer, A-E options, keyboard shortcuts, mark for review, palette, prev/next, autosave restored after reload, finish modal with blank count) and the result page (score = 100*correct/total, counts, per-discipline bars, filters, commented explanations, answer key highlighted). No answer leak while an attempt is in progress, ranking and history update, timer expiry auto-finishes, a paid order gets mp_error, then admin approval in Pedidos grants access and /pedidos shows 'Fazer simulado'. Admin Simulados tab: create, add/edit/delete question, CSV import (2 imported + 1 invalid line reported), price 0, publish toggle, soft delete and template download all work. Regression on apostila orders (Ler online/Baixar) and on login/admin login passes. Fixed 1 UI bug and added missing testids.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "PUT /api/attempts/{id}/answers (and POST /finish)", "issue": "A non-integer answer value (e.g. {qid: 'x'}) causes int(v) ValueError -> HTTP 500. Validate (answers: Dict[str, int]) or try/except and return 422/skip."},
+      {"endpoint": "POST /api/admin/simulados/{id}/import", "issue": "Empty middle alternatives are dropped (opts = [o for o in opts if o]), so a row with alternativa_c empty but d/e filled shifts the letters and the gabarito then points to the wrong option. Reject rows with gaps or keep positions."},
+      {"endpoint": "POST /api/admin/orders/{id}/approve", "issue": "Approval e-mail subject/title says 'Apostila liberada' even for simulado orders (item_type == 'simulado')."},
+      {"endpoint": "GET /api/simulados/{id}/ranking", "issue": "Works for unpublished/deleted simulados, and short() raises IndexError if a user's name is an empty string."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SimuladoDetailPage buy box (guest on FREE simulado)", "issue": "FIXED by testing agent: a guest viewing a free simulado saw the PIX/Cartão choice and 'Comprar · R$ 0,00' instead of the start button, because the condition was sim.has_access only (false for guests). Changed it to (sim.has_access || free). start() already redirects guests to /login?redirect=...; verified.", "selector": "[data-testid=simulado-start]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Admin > Simulados > Questões import-result", "issues": ["The import result box is always green (success style) even when lines have errors. Use amber/red when error_count > 0."]},
+      {"screen": "Admin > Pedidos", "issues": ["The column header says 'Apostila' and there is no badge telling simulado orders apart from apostila orders."]},
+      {"screen": "Header", "issues": ["No direct header/user-menu link to /meus-simulados. It can only be reached from /simulados ('Meu desempenho') or the result page."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iteration7_simulados.py", "/app/test_reports/pytest/pytest_iter7.xml"],
+  "action_items": [
+    "Validate answer values in AnswersIn (Dict[str, int]) so a bad payload does not return 500",
+    "CSV import: do not compact options with gaps (keeps the gabarito correct)",
+    "Approval e-mail wording for simulado orders",
+    "Optional: warning style for import-result when error_count > 0; item-type badge in admin Pedidos; header link to Meus simulados"
+  ],
+  "critical_code_review_comments": [
+    "simulados.py: the answer cleaning code is duplicated in save_answers and finish. Extract a helper and handle non-int values there.",
+    "SimuladoExamPage keydown handler ignores INPUT but not TEXTAREA. Fine for now (no textarea on the page).",
+    "Finishing within under 1s shows 'Tempo gasto: —' because fmtDuration(0) returns '—'. Cosmetic.",
+    "Soft-deleted simulado: existing attempts stay viewable (good), but GET /simulados/{id} returns 404, so 'Refazer / ver ranking' on old results leads to not-found. Acceptable."
+  ],
+  "updated_files": ["/app/frontend/src/pages/SimuladoDetailPage.jsx (guest free -> start button)", "/app/frontend/src/pages/SimuladosPage.jsx (added data-testid simulados-filter-<org>)", "/app/backend/tests/test_iteration7_simulados.py (new)"],
+  "success_rate": {"backend": "92% (12/13; only failure is the minor 500 on non-int answer)", "frontend": "100% of the requested flows after the guest-free fix"},
+  "seed_data_creation": "None kept. The TEST_ users, TEST_ simulados, questions, attempts and orders that were created were deleted by id. The aluno.teste UI attempt created in this run (db82f94a) was deleted. aluno.teste's earlier finished attempt and pending paid order were not touched.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Demo ids: free 8af369fc-2f73-4b2a-98d5-03d4a5c6e1c1 (12q, 30min), paid 5a8e341b-9d39-4a4f-8b7e-ef2af29a1bd9 (8q, R$19,90, 20min). The pytest file creates its own verified TEST user via /app/scripts/set_auth_code.py and cleans up through pymongo. Admin password input: [data-testid=admin-login-form] input[type=password]; admin tabs: tab-<id> (tab-simulados, tab-orders). Delete actions use window.confirm, so accept the dialog in Playwright."
+}

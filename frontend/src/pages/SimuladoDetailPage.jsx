@@ -124,7 +124,7 @@ export default function SimuladoDetailPage() {
               <div className="font-display font-black text-4xl text-slate-900 mt-1" data-testid="simulado-price">{free ? "Grátis" : brl(sim.price)}</div>
               {error && <div className="bg-red-50 border border-red-200 text-red-700 text-sm px-3 py-2 mt-4" data-testid="simulado-error">{error}</div>}
 
-              {sim.has_access ? (
+              {(sim.has_access || free) ? (
                 <>
                   <button onClick={start} disabled={busy} className="w-full bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-slate-950 font-bold py-4 mt-5 transition-colors flex items-center justify-center gap-2" data-testid="simulado-start">
                     {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />} {inProgress ? "Continuar prova" : finished.length ? "Refazer simulado" : "Iniciar simulado"}
