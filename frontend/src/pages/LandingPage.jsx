@@ -16,23 +16,21 @@ export default function LandingPage() {
   const [sims, setSims] = useState([]);
 
   useEffect(() => {
-    // Featured for the top section
-    api.get("/apostilas", { params: { featured: true } })
-      .then((r) => {
-        if (r.data.length > 0) setApostilas(r.data.slice(0, 6));
-        else api.get("/apostilas").then((r2) => setApostilas(r2.data.slice(0, 6))).catch(() => {});
-      })
-      .catch(() => {});
-    // All apostilas — used to pick non-featured ones for "Outros concursos"
-    api.get("/apostilas").then((r) => setOthers(r.data)).catch(() => {});
+    // Backend already sorts: pinned (by position) → featured → newest
+    api.get("/apostilas").then((r) => {
+      const all = r.data;
+      const top = all.filter((a) => a.is_pinned || a.is_featured);
+      setApostilas((top.length ? top : all).slice(0, 6));
+      setOthers(all);
+    }).catch(() => {});
     api.get("/simulados").then((r) => setSims(r.data.slice(0, 3))).catch(() => {});
     api.get("/organizations").then((r) => setOrgs(r.data)).catch(() => {});
   }, []);
 
-  // 8 non-featured apostilas, deduplicated by id and excluding the ones already shown above
+  // Newest apostilas not already shown in the top section (every new product shows up here automatically)
   const featuredIds = new Set(apostilas.map((a) => a.id));
-  const heroCovers = [...others].sort((x, y) => (y.is_featured ? 1 : 0) - (x.is_featured ? 1 : 0)).slice(0, 3);
-  const otherApostilas = others.filter((a) => !featuredIds.has(a.id) && !a.is_featured).slice(0, 8);
+  const heroCovers = others.slice(0, 3);
+  const otherApostilas = others.filter((a) => !featuredIds.has(a.id)).slice(0, 8);
 
   return (
     <div data-testid="landing-page">
@@ -149,7 +147,7 @@ export default function LandingPage() {
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-12">
             <div>
               <div className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-amber-700 mb-4 flex items-center gap-3">
-                <span className="h-px w-8 bg-amber-500"></span> Destaques da semana
+                <span className="h-px w-8 bg-amber-500"></span> Em destaque
               </div>
               <h2 className="font-display text-3xl lg:text-4xl font-black tracking-tight text-slate-900">As apostilas mais procuradas do momento.</h2>
             </div>
@@ -160,7 +158,7 @@ export default function LandingPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {apostilas.map((a) => (
-              <ApostilaCard key={a.id} a={a} variant="horizontal" showFeaturedTag={!!a.is_featured} testid={`apostila-card-${a.id}`} />
+              <ApostilaCard key={a.id} a={a} variant="horizontal" showFeaturedTag={!!a.is_featured || !!a.is_pinned} testid={`apostila-card-${a.id}`} />
             ))}
           </div>
         </div>

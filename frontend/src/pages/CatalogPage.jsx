@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { api } from "@/lib/api";
+import { slugify } from "@/lib/catalog";
 import { Filter, Search, BookOpen } from "lucide-react";
 import { ApostilaCard } from "@/components/ApostilaCard";
 
@@ -7,7 +9,10 @@ export default function CatalogPage() {
   const [apostilas, setApostilas] = useState([]);
   const [orgs, setOrgs] = useState([]);
   const [orgFilter, setOrgFilter] = useState("");
-  const [search, setSearch] = useState("");
+  const [params, setParams] = useSearchParams();
+  const [search, setSearch] = useState(params.get("q") || "");
+
+  useEffect(() => { setSearch(params.get("q") || ""); }, [params]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -23,12 +28,12 @@ export default function CatalogPage() {
       .finally(() => setLoading(false));
   }, [orgFilter]);
 
-  const filtered = apostilas.filter((a) =>
-    !search ||
-    a.title.toLowerCase().includes(search.toLowerCase()) ||
-    a.organization.toLowerCase().includes(search.toLowerCase()) ||
-    a.role_target.toLowerCase().includes(search.toLowerCase())
-  );
+  const terms = slugify(search).split("-").filter(Boolean);
+  const filtered = apostilas.filter((a) => {
+    if (!terms.length) return true;
+    const hay = slugify([a.title, a.subtitle, a.organization, a.role_target, a.banca].filter(Boolean).join(" "));
+    return terms.every((t) => hay.includes(t));
+  });
 
   return (
     <div className="bg-white min-h-screen" data-testid="catalog-page">
@@ -51,7 +56,7 @@ export default function CatalogPage() {
               type="text"
               placeholder="Buscar por concurso, cargo..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => { setSearch(e.target.value); setParams(e.target.value ? { q: e.target.value } : {}, { replace: true }); }}
               className="w-full pl-10 pr-4 py-3 border border-slate-300 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 text-sm"
               data-testid="catalog-search"
             />

@@ -1,6 +1,7 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { User as UserIcon, LogOut, LayoutDashboard, Menu, X, ShieldCheck, Lock, BadgeCheck } from "lucide-react";
+import { User as UserIcon, LogOut, LayoutDashboard, Menu, X, ShieldCheck, Lock, BadgeCheck, Search } from "lucide-react";
+import { SiteSearch } from "@/components/SiteSearch";
 import { useState } from "react";
 import { Logo } from "@/components/Logo";
 
@@ -11,6 +12,7 @@ export function Header() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const handleLogout = async () => {
     navigate("/", { replace: true });
@@ -30,12 +32,16 @@ export function Header() {
       </div>
       <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.05)]" data-testid="site-header">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-20">
-            <Link to="/" className="flex items-center" data-testid="brand-link">
+          <div className="flex items-center justify-between gap-6 h-20">
+            <Link to="/" className="flex items-center shrink-0" data-testid="brand-link">
               <Logo variant="full" theme="light" />
             </Link>
 
-            <nav className="hidden md:flex items-center gap-9">
+            <div className="hidden lg:block flex-1 max-w-md">
+              <SiteSearch testid="header-search" />
+            </div>
+
+            <nav className="hidden md:flex items-center gap-6 xl:gap-8 shrink-0">
               <NavLink to="/" end className={navCls} data-testid="nav-home">Início</NavLink>
               <NavLink to="/apostilas" className={navCls} data-testid="nav-catalog">Apostilas</NavLink>
               <NavLink to="/simulados" className={navCls} data-testid="nav-simulados">Simulados</NavLink>
@@ -48,10 +54,10 @@ export function Header() {
               )}
             </nav>
 
-            <div className="hidden md:flex items-center gap-4">
+            <div className="hidden md:flex items-center gap-4 shrink-0">
               {user ? (
                 <>
-                  <span className="text-sm text-slate-700 flex items-center gap-2 max-w-[180px] truncate" data-testid="header-user-name">
+                  <span className="text-sm text-slate-700 flex items-center gap-2 max-w-[150px] truncate" data-testid="header-user-name">
                     <span className="h-8 w-8 bg-slate-900 text-amber-400 grid place-items-center shrink-0"><UserIcon className="h-4 w-4" /></span>
                     <span className="truncate">{user.name}</span>
                   </span>
@@ -69,11 +75,22 @@ export function Header() {
               )}
             </div>
 
-            <button className="md:hidden p-2" onClick={() => setOpen(!open)} aria-label="Abrir menu" data-testid="mobile-menu-toggle">
-              {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-            </button>
+            <div className="flex items-center gap-1 lg:hidden">
+              <button className="p-2" onClick={() => setSearchOpen(!searchOpen)} aria-label="Buscar" data-testid="mobile-search-toggle">
+                {searchOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
+              </button>
+              <button className="md:hidden p-2" onClick={() => setOpen(!open)} aria-label="Abrir menu" data-testid="mobile-menu-toggle">
+                {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+              </button>
+            </div>
           </div>
         </div>
+
+        {searchOpen && (
+          <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-3" data-testid="mobile-search-panel">
+            <SiteSearch testid="mobile-search" autoFocus onNavigate={() => setSearchOpen(false)} />
+          </div>
+        )}
 
         {open && (
           <div className="md:hidden border-t border-slate-200 bg-white" data-testid="mobile-menu">

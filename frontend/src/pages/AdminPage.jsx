@@ -9,7 +9,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { paletteFor } from "@/components/CoverArt";
 import { Logo } from "@/components/Logo";
 import { SimuladosTab } from "@/pages/AdminSimulados";
-import { ListChecks } from "lucide-react";
+import { ListChecks, Copy, Pin, ExternalLink } from "lucide-react";
+import { BADGE_OPTIONS, apostilaPath, slugify } from "@/lib/catalog";
+import { ProductBadge } from "@/components/ProductBadge";
 
 const TABS = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -171,7 +173,7 @@ function DashboardTab() {
 // ── APOSTILAS CRUD ────────────────────────────────────────────────────────
 const EMPTY_APOSTILA = {
   title: "", subtitle: "", organization: "", role_target: "", description: "",
-  summary: [], pages: 0, price: 0, is_published: true, is_featured: false, cover_url: null, pdf_filename: null,
+  summary: [], pages: 0, price: 0, original_price: "", badge: "", is_pinned: false, pin_order: 0, org_slug: "", role_slug: "", is_published: true, is_featured: false, cover_url: null, pdf_filename: null,
 };
 
 function ApostilasTab() {
@@ -180,6 +182,9 @@ function ApostilasTab() {
   const [editing, setEditing] = useState(null); // null = none, object = editing this
   const [showNew, setShowNew] = useState(false);
   const [search, setSearch] = useState("");
+  const [formKey, setFormKey] = useState(0);
+  const [carry, setCarry] = useState({});
+  const [flash, setFlash] = useState("");
 
   const load = async () => {
     setLoading(true);
@@ -192,6 +197,22 @@ function ApostilasTab() {
   const remove = async (id) => {
     if (!window.confirm("Excluir esta apostila?")) return;
     await api.delete(`/admin/apostilas/${id}`);
+    load();
+  };
+
+  const duplicate = async (id) => {
+    try {
+      const { data } = await api.post(`/admin/apostilas/${id}/duplicate`);
+      await load();
+      setFlash("Cópia criada como rascunho. Ajuste os dados e publique.");
+      setEditing(data);
+    } catch (e) {
+      setFlash(formatApiError(e.response?.data?.detail) || "Erro ao duplicar");
+    }
+  };
+
+  const togglePinned = async (id) => {
+    await api.post(`/admin/apostilas/${id}/toggle-pinned`);
     load();
   };
 
@@ -237,6 +258,13 @@ function ApostilasTab() {
         </div>
       </div>
 
+      {flash && (
+        <div className="mb-4 bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm px-4 py-3 flex items-center justify-between" data-testid="apostilas-flash">
+          <span>{flash}</span>
+          <button onClick={() => setFlash("")} aria-label="Fechar aviso"><X className="h-4 w-4" /></button>
+        </div>
+      )}
+
       {loading ? <Loader2 className="h-6 w-6 animate-spin text-slate-400" /> : (
         <div className="bg-white border border-slate-200 overflow-x-auto">
           <table className="w-full text-sm">
@@ -256,14 +284,27 @@ function ApostilasTab() {
                 const p = paletteFor(a.organization);
                 return (
                 <tr key={a.id} className="border-b border-slate-100" data-testid={`row-${a.id}`} style={{ borderLeft: `4px solid ${p.from}` }}>
-                  <td className="px-4 py-3 font-bold text-slate-900 max-w-md">{a.title}</td>
+                  <td className="px-4 py-3 max-w-md">
+                    <div className="font-bold text-slate-900">{a.title}</div>
+                    <div className="flex flex-wrap items-center gap-2 mt-1">
+                      <ProductBadge badge={a.badge} />
+                      {a.org_slug && (
+                        <Link to={apostilaPath(a)} target="_blank" className="inline-flex items-center gap-1 text-[11px] font-mono text-slate-500 hover:text-amber-600" data-testid={`product-url-${a.id}`}>
+                          {apostilaPath(a)} <ExternalLink className="h-3 w-3" />
+                        </Link>
+                      )}
+                    </div>
+                  </td>
                   <td className="px-4 py-3">
                     <span className="inline-flex items-center gap-2">
                       <span className="h-2.5 w-2.5 rounded-sm shrink-0" style={{ background: p.from }} aria-hidden="true" />
                       <span className="text-slate-700 font-mono text-xs uppercase tracking-wider">{a.organization}</span>
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-slate-700">{brl(a.price)}</td>
+                  <td className="px-4 py-3 text-slate-700">
+                    {a.original_price > a.price && <div className="text-xs text-slate-400 line-through">{brl(a.original_price)}</div>}
+                    <div className="font-bold">{brl(a.price)}</div>
+                  </td>
                   <td className="px-4 py-3">
                     {a.is_published
                       ? <span className="text-[10px] font-mono uppercase tracking-wider bg-emerald-100 text-emerald-700 px-2 py-1">Publicada</span>
@@ -282,11 +323,20 @@ function ApostilasTab() {
                     >
                       <span>★</span> {a.is_featured ? "Destaque" : "Destacar"}
                     </button>
+                    <button
+                      onClick={() => togglePinned(a.id)}
+                      className={`mt-1 inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider px-2 py-1 transition-colors ${a.is_pinned ? "bg-slate-900 hover:bg-black text-white" : "bg-slate-100 hover:bg-slate-200 text-slate-500"}`}
+                      data-testid={`toggle-pinned-${a.id}`}
+                      title={a.is_pinned ? "Remover do topo da página inicial" : "Fixar no topo da página inicial"}
+                    >
+                      <Pin className="h-3 w-3" /> {a.is_pinned ? `Fixada${a.pin_order ? ` #${a.pin_order}` : ""}` : "Fixar"}
+                    </button>
                   </td>
                   <td className="px-4 py-3">
                     {a.pdf_filename ? <CheckCircle2 className="h-4 w-4 text-emerald-600" /> : <XCircle className="h-4 w-4 text-slate-300" />}
                   </td>
                   <td className="px-4 py-3 text-right">
+                    <button onClick={() => duplicate(a.id)} className="text-slate-700 hover:text-amber-600 mr-3" title="Duplicar apostila" aria-label="Duplicar apostila" data-testid={`duplicate-${a.id}`}><Copy className="h-4 w-4" /></button>
                     <button onClick={() => setEditing(a)} className="text-slate-700 hover:text-amber-600 mr-3" data-testid={`edit-${a.id}`}><Pencil className="h-4 w-4" /></button>
                     <button onClick={() => remove(a.id)} className="text-slate-700 hover:text-red-600" data-testid={`delete-${a.id}`}><Trash2 className="h-4 w-4" /></button>
                   </td>
@@ -310,16 +360,25 @@ function ApostilasTab() {
 
       {(showNew || editing) && (
         <ApostilaForm
-          initial={editing || EMPTY_APOSTILA}
-          onClose={() => { setShowNew(false); setEditing(null); }}
-          onSaved={() => { setShowNew(false); setEditing(null); load(); }}
+          key={formKey}
+          initial={editing || { ...EMPTY_APOSTILA, ...carry }}
+          onClose={() => { setShowNew(false); setEditing(null); setCarry({}); load(); }}
+          onSaved={() => load()}
+          onAddAnother={(saved) => {
+            setCarry({ organization: saved.organization, banca: saved.banca || "", education_level: saved.education_level || "", edital_status: saved.edital_status || "", prova_date: saved.prova_date || "", last_update: saved.last_update || "" });
+            setEditing(null);
+            setShowNew(true);
+            setFormKey((k) => k + 1);
+            setFlash(`“${saved.title}” criada. Preencha a próxima apostila.`);
+            load();
+          }}
         />
       )}
     </div>
   );
 }
 
-function ApostilaForm({ initial, onClose, onSaved }) {
+function ApostilaForm({ initial, onClose, onSaved, onAddAnother }) {
   const [form, setForm] = useState({
     ...initial,
     summary_text: (initial.summary || []).join("\n"),
@@ -336,7 +395,7 @@ function ApostilaForm({ initial, onClose, onSaved }) {
 
   const set = (k, v) => setForm({ ...form, [k]: v });
 
-  const save = async () => {
+  const save = async (another = false) => {
     setSaving(true);
     setError("");
     try {
@@ -351,6 +410,12 @@ function ApostilaForm({ initial, onClose, onSaved }) {
         price: parseFloat(form.price) || 0,
         is_published: !!form.is_published,
         is_featured: !!form.is_featured,
+        is_pinned: !!form.is_pinned,
+        pin_order: parseInt(form.pin_order) || 0,
+        badge: form.badge || "",
+        original_price: form.original_price === "" || form.original_price == null ? null : parseFloat(form.original_price),
+        org_slug: form.org_slug || "",
+        role_slug: form.role_slug || "",
         cover_url: form.cover_url,
         pdf_filename: form.pdf_filename,
         // Concurso info
@@ -373,6 +438,9 @@ function ApostilaForm({ initial, onClose, onSaved }) {
         res = await api.post("/admin/apostilas", payload);
         setSavedId(res.data.id);
       }
+      setForm((f) => ({ ...f, org_slug: res.data.org_slug, role_slug: res.data.role_slug }));
+      onSaved?.(res.data);
+      if (another) onAddAnother?.(res.data);
     } catch (e) {
       setError(formatApiError(e.response?.data?.detail) || e.message);
     } finally {
@@ -435,6 +503,40 @@ function ApostilaForm({ initial, onClose, onSaved }) {
             <Field label="Páginas"><input type="number" value={form.pages} onChange={(e) => set("pages", e.target.value)} className="input" data-testid="form-pages" /></Field>
             <Field label="Preço (R$)"><input type="number" step="0.01" value={form.price} onChange={(e) => set("price", e.target.value)} className="input" data-testid="form-price" /></Field>
           </div>
+          <div className="border border-amber-200 bg-amber-50/50 p-4 space-y-4" data-testid="merch-section">
+            <div className="text-xs font-mono uppercase tracking-[0.2em] text-slate-600">Vitrine e promoção</div>
+            <div className="grid grid-cols-2 gap-4">
+              <Field label="Preço “de” (riscado, opcional)"><input type="number" step="0.01" value={form.original_price ?? ""} onChange={(e) => set("original_price", e.target.value)} placeholder="Deve ser maior que o preço" className="input" data-testid="form-original-price" /></Field>
+              <Field label="Selo">
+                <select value={form.badge || ""} onChange={(e) => set("badge", e.target.value)} className="input" data-testid="form-badge">
+                  {BADGE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                </select>
+              </Field>
+            </div>
+            {parseFloat(form.original_price) > 0 && parseFloat(form.original_price) <= parseFloat(form.price) && (
+              <p className="text-xs text-red-600" data-testid="original-price-warning">O preço “de” precisa ser maior que o preço atual; caso contrário será ignorado.</p>
+            )}
+            <div className="grid grid-cols-2 gap-4 items-end">
+              <label className="flex items-center gap-2 text-sm text-slate-800 font-semibold">
+                <input type="checkbox" checked={!!form.is_pinned} onChange={(e) => set("is_pinned", e.target.checked)} data-testid="form-pinned" />
+                Fixar no topo da página inicial
+              </label>
+              <Field label="Posição entre as fixadas (1 = primeira)"><input type="number" min="0" value={form.pin_order || ""} onChange={(e) => set("pin_order", e.target.value)} disabled={!form.is_pinned} className="input" data-testid="form-pin-order" /></Field>
+            </div>
+            <label className="flex items-center gap-2 text-sm text-slate-700">
+              <input type="checkbox" checked={!!form.is_featured} onChange={(e) => set("is_featured", e.target.checked)} data-testid="form-featured" />
+              Destaque (aparece na seção de destaques)
+            </label>
+            <div className="grid grid-cols-2 gap-4">
+              <Field label="Endereço: concurso"><input type="text" value={form.org_slug || ""} onChange={(e) => set("org_slug", slugify(e.target.value))} placeholder={slugify(form.organization) || "pm-go"} className="input font-mono" data-testid="form-org-slug" /></Field>
+              <Field label="Endereço: cargo"><input type="text" value={form.role_slug || ""} onChange={(e) => set("role_slug", slugify(e.target.value))} placeholder={slugify(form.role_target) || "soldado"} className="input font-mono" data-testid="form-role-slug" /></Field>
+            </div>
+            <p className="text-xs text-slate-600" data-testid="form-url-preview">
+              Endereço do produto: <span className="font-mono font-bold">/concurso/{form.org_slug || slugify(form.organization) || "…"}/{form.role_slug || slugify(form.role_target) || "…"}</span>
+              {" "}— gerado automaticamente ao salvar; deixe em branco para o automático.
+            </p>
+          </div>
+
           <Field label="Descrição"><textarea rows={4} value={form.description} onChange={(e) => set("description", e.target.value)} className="input" data-testid="form-description" /></Field>
           <Field label="Sumário (1 tópico por linha)"><textarea rows={6} value={form.summary_text} onChange={(e) => set("summary_text", e.target.value)} className="input font-mono text-xs" data-testid="form-summary" /></Field>
 
@@ -503,7 +605,12 @@ function ApostilaForm({ initial, onClose, onSaved }) {
 
         <div className="border-t border-slate-200 px-6 py-4 flex justify-end gap-3 sticky bottom-0 bg-white">
           <button onClick={onClose} className="px-4 py-2 text-sm font-bold text-slate-700 hover:text-slate-900" data-testid="cancel-form">Cancelar</button>
-          <button onClick={save} disabled={saving} className="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-6 py-2 text-sm inline-flex items-center gap-2 transition-colors" data-testid="save-apostila">
+          {!initial.id && (
+            <button onClick={() => save(true)} disabled={saving || !!savedId} className="border border-slate-900 hover:bg-slate-100 disabled:opacity-40 text-slate-900 font-bold px-4 py-2 text-sm inline-flex items-center gap-2 transition-colors" data-testid="save-and-add-another">
+              <Plus className="h-4 w-4" /> Salvar e adicionar outra
+            </button>
+          )}
+          <button onClick={() => save(false)} disabled={saving} className="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-6 py-2 text-sm inline-flex items-center gap-2 transition-colors" data-testid="save-apostila">
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
             {savedId ? "Salvar alterações" : "Criar apostila"}
           </button>

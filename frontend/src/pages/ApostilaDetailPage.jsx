@@ -9,6 +9,10 @@ import {
   Sparkles, RefreshCw, ScrollText, Mail, Download
 } from "lucide-react";
 import { CoverArt } from "@/components/CoverArt";
+import { ProductBadge } from "@/components/ProductBadge";
+import { PriceTag } from "@/components/PriceTag";
+import { ApostilaCard } from "@/components/ApostilaCard";
+import { apostilaPath } from "@/lib/catalog";
 
 const STATUS_COLORS = {
   "Edital publicado": "bg-emerald-500 text-white",
@@ -19,7 +23,9 @@ const STATUS_COLORS = {
 };
 
 export default function ApostilaDetailPage() {
-  const { id } = useParams();
+  const { id: routeId, org, role } = useParams();
+  const [id, setId] = useState(routeId || null);
+  const [related, setRelated] = useState([]);
   const navigate = useNavigate();
   const { user } = useAuth();
   const [apostila, setApostila] = useState(null);
@@ -38,12 +44,32 @@ export default function ApostilaDetailPage() {
   const [reviewMsg, setReviewMsg] = useState("");
 
   useEffect(() => {
-    api.get(`/apostilas/${id}`).then((r) => setApostila(r.data)).catch(() => setError("Apostila não encontrada")).finally(() => setLoading(false));
+    setLoading(true);
+    setApostila(null);
+    const url = org ? `/apostilas/by-path/${org}/${role}` : `/apostilas/${routeId}`;
+    api.get(url)
+      .then((r) => { setApostila(r.data); setId(r.data.id); })
+      .catch(() => setError("Apostila não encontrada"))
+      .finally(() => setLoading(false));
+  }, [routeId, org, role]);
+
+  useEffect(() => {
+    if (!id) return;
     api.get(`/apostilas/${id}/reviews`).then((r) => setReviews(r.data)).catch(() => {});
   }, [id]);
 
   useEffect(() => {
-    if (!user) { setCanReview(false); return; }
+    if (!apostila) return;
+    api.get("/apostilas").then((r) => {
+      const others = r.data.filter((x) => x.id !== apostila.id);
+      const same = others.filter((x) => x.organization === apostila.organization);
+      setRelated([...same, ...others.filter((x) => x.organization !== apostila.organization)].slice(0, 3));
+    }).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [apostila?.id]);
+
+  useEffect(() => {
+    if (!user || !id) { setCanReview(false); return; }
     api.get("/orders").then((r) => {
       setCanReview(r.data.some(o => o.apostila_id === id && o.status === "approved"));
     }).catch(() => {});
@@ -68,7 +94,7 @@ export default function ApostilaDetailPage() {
 
   const buy = async () => {
     setError("");
-    if (!user) { navigate(`/login?redirect=/apostilas/${id}`); return; }
+    if (!user) { navigate(`/login?redirect=${encodeURIComponent(apostilaPath(apostila))}`); return; }
     setCreating(true);
     try {
       const body = { apostila_id: id, payment_method: paymentMethod };
@@ -114,13 +140,15 @@ export default function ApostilaDetailPage() {
   const statusBadgeCls = STATUS_COLORS[apostila.edital_status] || STATUS_COLORS["A definir"];
 
   return (
-    <div className="bg-white min-h-screen" data-testid="apostila-detail">
+    <div className="bg-white min-h-screen pb-20 lg:pb-0" data-testid="apostila-detail">
       {/* ── HERO with concurso info bar ───────────────────────────── */}
       <div className="bg-slate-900 text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
-          <Link to="/apostilas" className="text-sm text-slate-300 hover:text-amber-400 inline-flex items-center gap-1" data-testid="back-link">
-            <ArrowLeft className="h-4 w-4" /> Voltar ao catálogo
-          </Link>
+          <nav aria-label="Navegação" className="text-sm text-slate-300 flex flex-wrap items-center gap-1.5" data-testid="breadcrumb">
+            <Link to="/" className="hover:text-amber-400">Início</Link><span aria-hidden="true">/</span>
+            <Link to="/apostilas" className="hover:text-amber-400" data-testid="back-link">Apostilas</Link><span aria-hidden="true">/</span>
+            <span className="text-white">{apostila.organization}{apostila.role_target ? ` · ${apostila.role_target}` : ""}</span>
+          </nav>
         </div>
 
         {/* Hero info bar */}
@@ -134,6 +162,7 @@ export default function ApostilaDetailPage() {
                 {apostila.edital_status}
               </span>
             )}
+            <ProductBadge badge={apostila.badge} className="!px-3 !py-1.5 !text-[11px]" testid="detail-badge" />
             {apostila.banca && (
               <span className="text-[11px] font-mono uppercase tracking-[0.15em] font-bold px-3 py-1.5 bg-white/10 text-white">
                 Banca: {apostila.banca}
@@ -204,7 +233,7 @@ export default function ApostilaDetailPage() {
                       </>
                     ) : (
                       <>
-                        <div className="font-display font-black text-4xl text-slate-900 mt-1" data-testid="apostila-price">{brl(apostila.price)}</div>
+                        <div className="mt-1" data-testid="apostila-price"><PriceTag a={apostila} size="lg" testid="apostila-price-tag" /></div>
                         <div className="text-xs text-slate-500 mt-1">ou em até 12x no cartão</div>
                       </>
                     )}
@@ -393,6 +422,16 @@ export default function ApostilaDetailPage() {
               </div>
             </section>
 
+            {related.length > 0 && (
+              <section data-testid="related-apostilas">
+                <SectionLabel>Veja também</SectionLabel>
+                <h2 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-slate-900 mt-2 mb-6">Outras apostilas para você</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {related.slice(0, 2).map((r) => <ApostilaCard key={r.id} a={r} testid={`related-card-${r.id}`} />)}
+                </div>
+              </section>
+            )}
+
             {/* CTA secundário */}
             <section className="bg-slate-900 text-white p-6 sm:p-8 -mx-4 sm:mx-0 sm:border sm:border-slate-900" data-testid="secondary-cta">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -450,6 +489,16 @@ export default function ApostilaDetailPage() {
             </ul>
           )}
         </div>
+      </div>
+
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 px-4 py-3 flex items-center justify-between gap-3 shadow-[0_-8px_24px_-12px_rgba(15,23,42,0.3)]" data-testid="mobile-buy-bar">
+        <div>
+          {apostila.original_price > apostila.price && <div className="text-[11px] text-slate-400 line-through leading-none">{brl(apostila.original_price)}</div>}
+          <div className="font-display font-black text-xl text-slate-900 leading-tight">{brl(finalPrice)}</div>
+        </div>
+        <button onClick={buy} disabled={creating} className="bg-amber-400 hover:bg-amber-500 disabled:opacity-60 text-slate-900 font-bold px-6 py-3 text-sm" data-testid="mobile-buy-button">
+          {creating ? "Processando..." : "Comprar agora"}
+        </button>
       </div>
     </div>
   );

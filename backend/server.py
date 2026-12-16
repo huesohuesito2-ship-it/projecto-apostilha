@@ -29,6 +29,7 @@ from pydantic import BaseModel, Field, EmailStr
 from simulados import build_router as build_simulados_router
 from simulados_seed import SIMULADOS as SIM_SEED
 from emailer import send_managed_email, managed_email_available
+from catalog_utils import slugify, unique_path, sort_catalog, BADGES
 from pypdf import PdfReader, PdfWriter
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4
@@ -303,6 +304,16 @@ class ApostilaIn(BaseModel):
     bonus_items: List[str] = []            # bônus inclusos
     differentials: List[str] = []          # por que comprar essa apostila
     last_update: Optional[str] = ""        # ex: "Janeiro/2026"
+    # ── Vitrine / URL ──
+    is_pinned: bool = False                # fixar no topo da página inicial
+    pin_order: int = 0                     # posição entre as fixadas (1 = primeira)
+    badge: Optional[str] = ""              # "", "lancamento", "mais_vendida", "edital_publicado"
+    original_price: Optional[float] = None # preço "de" (riscado) — deve ser maior que price
+    org_slug: Optional[str] = ""           # /concurso/{org_slug}/{role_slug}; vazio = automático
+    role_slug: Optional[str] = ""
+    syllabus: List[str] = []               # conteúdo programático / sumário por disciplina
+    target_audience: List[str] = []        # para quem é
+    faq: List[dict] = []                   # [{q, a}]
 
 
 class OrderCreateIn(BaseModel):
@@ -590,23 +601,61 @@ async def reset_password(payload: ResetPasswordIn):
 # ─────────────────────────────────────────────────────────────────────────────
 # Public Apostilas + Reviews
 # ─────────────────────────────────────────────────────────────────────────────
+async def _attach_rating(d: dict) -> dict:
+    agg = await db.reviews.aggregate([
+        {"$match": {"apostila_id": d["id"]}},
+        {"$group": {"_id": None, "avg": {"$avg": "$rating"}, "count": {"$sum": 1}}},
+    ]).to_list(1)
+    d["rating_avg"] = round(agg[0]["avg"], 1) if agg else 0
+    d["rating_count"] = agg[0]["count"] if agg else 0
+    return d
+
+
 @api_router.get("/apostilas")
-async def list_apostilas(organization: Optional[str] = None, featured: Optional[bool] = None):
+async def list_apostilas(organization: Optional[str] = None, featured: Optional[bool] = None,
+                         pinned: Optional[bool] = None):
     query = {"is_published": True}
     if organization:
         query["organization"] = organization
     if featured is True:
         query["is_featured"] = True
-    docs = await db.apostilas.find(query, {"_id": 0}).sort("created_at", -1).to_list(500)
-    # Attach aggregate rating
+    if pinned is True:
+        query["is_pinned"] = True
+    docs = sort_catalog(await db.apostilas.find(query, {"_id": 0}).to_list(500))
     for d in docs:
-        agg = await db.reviews.aggregate([
-            {"$match": {"apostila_id": d["id"]}},
-            {"$group": {"_id": None, "avg": {"$avg": "$rating"}, "count": {"$sum": 1}}},
-        ]).to_list(1)
-        d["rating_avg"] = round(agg[0]["avg"], 1) if agg else 0
-        d["rating_count"] = agg[0]["count"] if agg else 0
+        await _attach_rating(d)
     return docs
+
+
+@api_router.get("/apostilas/by-path/{org_slug}/{role_slug}")
+async def get_apostila_by_path(org_slug: str, role_slug: str):
+    doc = await db.apostilas.find_one(
+        {"org_slug": org_slug.lower(), "role_slug": role_slug.lower(), "is_published": True}, {"_id": 0})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Apostila não encontrada")
+    return await _attach_rating(doc)
+
+
+@api_router.get("/search")
+async def global_search(q: str = ""):
+    ql = q.strip().lower()
+    if len(ql) < 2:
+        return {"apostilas": [], "simulados": []}
+    fields = ("title", "subtitle", "organization", "role_target", "banca")
+    terms = ql.split()
+
+    def match(d):
+        hay = " ".join(str(d.get(f) or "") for f in fields).lower()
+        hay = hay + " " + slugify(hay).replace("-", " ")
+        return all(t in hay or slugify(t) in hay for t in terms)
+
+    aps = [d for d in sort_catalog(await db.apostilas.find({"is_published": True}, {"_id": 0}).to_list(1000)) if match(d)]
+    sims = [d for d in await db.simulados.find({"is_published": True, "is_deleted": {"$ne": True}}, {"_id": 0}).to_list(500) if match(d)]
+    pick = lambda d, extra: {k: d.get(k) for k in ("id", "title", "organization", "role_target", "banca", *extra)}
+    return {
+        "apostilas": [pick(d, ("price", "original_price", "org_slug", "role_slug", "badge")) for d in aps[:8]],
+        "simulados": [pick(d, ("price",)) for d in sims[:5]],
+    }
 
 
 @api_router.get("/apostilas/{apostila_id}")
@@ -614,13 +663,7 @@ async def get_apostila(apostila_id: str):
     doc = await db.apostilas.find_one({"id": apostila_id, "is_published": True}, {"_id": 0})
     if not doc:
         raise HTTPException(status_code=404, detail="Apostila não encontrada")
-    agg = await db.reviews.aggregate([
-        {"$match": {"apostila_id": apostila_id}},
-        {"$group": {"_id": None, "avg": {"$avg": "$rating"}, "count": {"$sum": 1}}},
-    ]).to_list(1)
-    doc["rating_avg"] = round(agg[0]["avg"], 1) if agg else 0
-    doc["rating_count"] = agg[0]["count"] if agg else 0
-    return doc
+    return await _attach_rating(doc)
 
 
 @api_router.get("/organizations")
@@ -677,14 +720,33 @@ async def create_review(apostila_id: str, payload: ReviewIn, user: dict = Depend
 # ─────────────────────────────────────────────────────────────────────────────
 @api_router.get("/admin/apostilas")
 async def admin_list_apostilas(_: dict = Depends(require_admin)):
-    docs = await db.apostilas.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
-    return docs
+    docs = await db.apostilas.find({}, {"_id": 0}).to_list(1000)
+    return sort_catalog(docs)
+
+
+async def _normalize_apostila(doc: dict, exclude_id: Optional[str] = None) -> dict:
+    if doc.get("badge") not in BADGES:
+        raise HTTPException(status_code=400, detail="Selo inválido")
+    op = doc.get("original_price")
+    if op is not None and op <= 0:
+        doc["original_price"] = None
+    elif op is not None and op <= doc["price"]:
+        raise HTTPException(status_code=400, detail="O preço \"de\" precisa ser maior que o preço de venda")
+    doc["pin_order"] = max(0, int(doc.get("pin_order") or 0))
+    doc["syllabus"] = [x.strip() for x in doc.get("syllabus", []) if str(x).strip()]
+    doc["target_audience"] = [x.strip() for x in doc.get("target_audience", []) if str(x).strip()]
+    doc["faq"] = [{"q": str(f.get("q", "")).strip(), "a": str(f.get("a", "")).strip()}
+                  for f in doc.get("faq", []) if isinstance(f, dict) and str(f.get("q", "")).strip()]
+    org = doc.get("org_slug") or doc["organization"]
+    role = doc.get("role_slug") or doc["role_target"]
+    doc["org_slug"], doc["role_slug"] = await unique_path(db, org, role, exclude_id)
+    return doc
 
 
 @api_router.post("/admin/apostilas")
 async def admin_create_apostila(payload: ApostilaIn, _: dict = Depends(require_admin)):
     apostila_id = str(uuid.uuid4())
-    doc = payload.model_dump()
+    doc = await _normalize_apostila(payload.model_dump())
     doc["id"] = apostila_id
     doc["created_at"] = now_iso()
     await db.apostilas.insert_one(doc.copy())
@@ -693,11 +755,40 @@ async def admin_create_apostila(payload: ApostilaIn, _: dict = Depends(require_a
 
 @api_router.put("/admin/apostilas/{apostila_id}")
 async def admin_update_apostila(apostila_id: str, payload: ApostilaIn, _: dict = Depends(require_admin)):
-    update = payload.model_dump()
-    res = await db.apostilas.update_one({"id": apostila_id}, {"$set": update})
-    if res.matched_count == 0:
+    if not await db.apostilas.find_one({"id": apostila_id}, {"_id": 1}):
         raise HTTPException(status_code=404, detail="Apostila não encontrada")
+    update = await _normalize_apostila(payload.model_dump(), exclude_id=apostila_id)
+    update["updated_at"] = now_iso()
+    await db.apostilas.update_one({"id": apostila_id}, {"$set": update})
     return await db.apostilas.find_one({"id": apostila_id}, {"_id": 0})
+
+
+@api_router.post("/admin/apostilas/{apostila_id}/duplicate")
+async def admin_duplicate_apostila(apostila_id: str, _: dict = Depends(require_admin)):
+    src = await db.apostilas.find_one({"id": apostila_id}, {"_id": 0})
+    if not src:
+        raise HTTPException(status_code=404, detail="Apostila não encontrada")
+    new_id = str(uuid.uuid4())
+    doc = {k: v for k, v in src.items() if k not in ("rating_avg", "rating_count", "updated_at")}
+    doc.update({
+        "id": new_id, "title": f"{src['title']} (cópia)", "created_at": now_iso(),
+        "is_published": False, "is_pinned": False, "pin_order": 0, "is_featured": False,
+        "pdf_filename": None,
+    })
+    doc["org_slug"], doc["role_slug"] = await unique_path(db, src.get("org_slug") or src["organization"],
+                                                          f"{src.get('role_slug') or src['role_target']}-copia")
+    await db.apostilas.insert_one(doc.copy())
+    return clean_doc(doc)
+
+
+@api_router.post("/admin/apostilas/{apostila_id}/toggle-pinned")
+async def admin_toggle_pinned(apostila_id: str, _: dict = Depends(require_admin)):
+    apostila = await db.apostilas.find_one({"id": apostila_id}, {"_id": 0})
+    if not apostila:
+        raise HTTPException(status_code=404, detail="Apostila não encontrada")
+    new_val = not apostila.get("is_pinned", False)
+    await db.apostilas.update_one({"id": apostila_id}, {"$set": {"is_pinned": new_val}})
+    return {"ok": True, "is_pinned": new_val}
 
 
 @api_router.delete("/admin/apostilas/{apostila_id}")
@@ -1451,6 +1542,12 @@ async def on_startup():
             doc = {**item, "id": str(uuid.uuid4()), "created_at": now_iso(), "cover_url": None, "pdf_filename": None}
             await db.apostilas.insert_one(doc)
         logger.info(f"Seeded {len(SAMPLE_APOSTILAS)} apostilas")
+
+    # Backfill product URLs (/concurso/{org_slug}/{role_slug}) for apostilas created before slugs existed
+    async for a in db.apostilas.find({"$or": [{"org_slug": {"$in": [None, ""]}}, {"org_slug": {"$exists": False}}]}, {"_id": 0}):
+        o, r = await unique_path(db, a.get("organization", ""), a.get("role_target", "") or a.get("title", ""), a["id"])
+        await db.apostilas.update_one({"id": a["id"]}, {"$set": {"org_slug": o, "role_slug": r}})
+    await db.apostilas.create_index([("org_slug", 1), ("role_slug", 1)])
 
     # Seed default coupons
     if await db.coupons.count_documents({}) == 0:

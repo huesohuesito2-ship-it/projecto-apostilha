@@ -58,6 +58,7 @@ function App() {
               <Route path="/" element={<LandingPage />} />
               <Route path="/apostilas" element={<CatalogPage />} />
               <Route path="/apostilas/:id" element={<ApostilaDetailPage />} />
+              <Route path="/concurso/:org/:role" element={<ApostilaDetailPage />} />
               <Route path="/faq" element={<FAQPage />} />
               <Route path="/simulados" element={<SimuladosPage />} />
               <Route path="/simulados/:id" element={<SimuladoDetailPage />} />
