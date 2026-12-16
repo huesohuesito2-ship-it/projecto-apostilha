@@ -18,6 +18,7 @@ import AdminGate from "@/pages/AdminGate";
 import FAQPage from "@/pages/FAQPage";
 import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
 import ResetPasswordPage from "@/pages/ResetPasswordPage";
+import VerifyEmailPage from "@/pages/VerifyEmailPage";
 import PdfReaderPage from "@/pages/PdfReaderPage";
 
 function ScrollToTop() {
@@ -30,7 +31,7 @@ function ScrollToTop() {
 
 function PublicLayout() {
   const loc = useLocation();
-  const hideChrome = ["/login", "/cadastro", "/donaspainel", "/esqueci-senha", "/redefinir-senha", "/ler"]
+  const hideChrome = ["/login", "/cadastro", "/donaspainel", "/esqueci-senha", "/redefinir-senha", "/verificar-email", "/ler"]
     .some((p) => loc.pathname.startsWith(p));
   return (
     <>
@@ -56,6 +57,7 @@ function App() {
               <Route path="/login" element={<LoginPage />} />
               <Route path="/cadastro" element={<RegisterPage />} />
               <Route path="/esqueci-senha" element={<ForgotPasswordPage />} />
+              <Route path="/verificar-email" element={<VerifyEmailPage />} />
               <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
               <Route path="/pagamento/:orderId" element={<ProtectedRoute><PaymentPixPage /></ProtectedRoute>} />
               <Route path="/pedidos" element={<ProtectedRoute><MyOrdersPage /></ProtectedRoute>} />

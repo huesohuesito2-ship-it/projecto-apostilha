@@ -9,6 +9,9 @@ import logging
 import uuid
 import asyncio
 import secrets
+import hmac
+import hashlib
+from html import escape
 import bcrypt
 import jwt
 import resend
@@ -23,6 +26,7 @@ from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field, EmailStr
 
+from emailer import send_managed_email, managed_email_available
 from pypdf import PdfReader, PdfWriter
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4
@@ -146,6 +150,14 @@ async def send_email(to: str, subject: str, html: str) -> bool:
     cfg = await get_email_config()
     api_key = cfg["api_key"]
     if not api_key:
+        if managed_email_available():
+            try:
+                await send_managed_email(to=[to], subject=subject, html=html)
+                logger.info(f"📧 Email (managed) sent to {to}")
+                return True
+            except Exception as e:
+                logger.error(f"📧 Managed email failed to {to}: {e}")
+                return False
         logger.info(f"📧 [EMAIL MOCK] To: {to} | Subject: {subject}\n--- HTML ---\n{html}\n--- END ---")
         return True
     try:
@@ -246,7 +258,7 @@ def watermark_pdf_bytes(pdf_path: Path, email: str, name: str, order_id: str) ->
 class RegisterIn(BaseModel):
     name: str
     email: EmailStr
-    password: str = Field(min_length=6)
+    password: str = Field(min_length=8, max_length=128)
 
 
 class LoginIn(BaseModel):
@@ -259,8 +271,9 @@ class ForgotPasswordIn(BaseModel):
 
 
 class ResetPasswordIn(BaseModel):
-    token: str
-    new_password: str = Field(min_length=6)
+    email: EmailStr
+    code: str = Field(min_length=6, max_length=6)
+    new_password: str = Field(min_length=8, max_length=128)
 
 
 class ApostilaIn(BaseModel):
@@ -376,32 +389,152 @@ def apply_coupon_discount(price: float, coupon: dict) -> float:
 # ─────────────────────────────────────────────────────────────────────────────
 # Auth
 # ─────────────────────────────────────────────────────────────────────────────
+CODE_TTL_MIN = 10
+CODE_COOLDOWN_SEC = 60
+CODE_MAX_ATTEMPTS = 5
+MIN_PASSWORD_LEN = 8
+
+
+def _hash_code(email: str, purpose: str, code: str) -> str:
+    return hmac.new(get_jwt_secret().encode(), f"{email}:{purpose}:{code}".encode(), hashlib.sha256).hexdigest()
+
+
+def code_email_html(name: str, code: str, purpose: str) -> tuple[str, str]:
+    if purpose == "verify":
+        subject = f"{code} é o seu código de verificação — ConcursoAprova"
+        title = "Confirme o seu e-mail"
+        intro = "Use o código abaixo para concluir o seu cadastro na ConcursoAprova."
+    else:
+        subject = f"{code} é o seu código para redefinir a senha — ConcursoAprova"
+        title = "Redefinição de senha"
+        intro = "Recebemos um pedido para redefinir a senha da sua conta. Use o código abaixo para criar uma nova senha."
+    digits = "".join(
+        f'<td style="padding:0 4px;"><div style="background:#f1f5f9;border:1px solid #cbd5e1;width:44px;height:56px;'
+        f'line-height:56px;text-align:center;font-size:28px;font-weight:bold;color:#0f172a;font-family:Courier New,monospace;">{d}</div></td>'
+        for d in code
+    )
+    body = f"""
+    <p>Olá, {escape(name.split()[0] if name else "aluno")}!</p>
+    <p>{intro}</p>
+    <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:24px auto;"><tr>{digits}</tr></table>
+    <p style="text-align:center;font-size:13px;color:#64748b;">O código expira em <strong>{CODE_TTL_MIN} minutos</strong> e só pode ser usado uma vez.</p>
+    <p style="font-size:13px;color:#64748b;">Se você não fez esta solicitação, ignore este e-mail: nada será alterado na sua conta.
+    A equipe ConcursoAprova nunca pede senhas ou dados de cartão por e-mail.</p>
+    """
+    return subject, email_template(title, body)
+
+
+async def issue_code(email: str, purpose: str, name: str, background_tasks: BackgroundTasks) -> None:
+    last = await db.auth_codes.find_one({"email": email, "purpose": purpose}, {"_id": 0, "created_at": 1})
+    if last:
+        elapsed = (datetime.now(timezone.utc) - datetime.fromisoformat(last["created_at"])).total_seconds()
+        if elapsed < CODE_COOLDOWN_SEC:
+            wait = int(CODE_COOLDOWN_SEC - elapsed) + 1
+            raise HTTPException(status_code=429, detail=f"Aguarde {wait}s para solicitar um novo código.")
+    code = f"{secrets.randbelow(10**6):06d}"
+    now = datetime.now(timezone.utc)
+    await db.auth_codes.delete_many({"email": email, "purpose": purpose})
+    await db.auth_codes.insert_one({
+        "email": email, "purpose": purpose, "code_hash": _hash_code(email, purpose, code),
+        "attempts": 0, "created_at": now.isoformat(),
+        "expire_at": now + timedelta(minutes=CODE_TTL_MIN),
+    })
+    subject, html = code_email_html(name, code, purpose)
+    background_tasks.add_task(send_email, email, subject, html)
+
+
+async def consume_code(email: str, purpose: str, code: str) -> None:
+    rec = await db.auth_codes.find_one({"email": email, "purpose": purpose})
+    invalid = HTTPException(status_code=400, detail="Código inválido ou expirado.")
+    if not rec:
+        raise invalid
+    exp = rec["expire_at"]
+    if exp.tzinfo is None:
+        exp = exp.replace(tzinfo=timezone.utc)
+    if datetime.now(timezone.utc) > exp:
+        await db.auth_codes.delete_one({"_id": rec["_id"]})
+        raise invalid
+    if rec["attempts"] >= CODE_MAX_ATTEMPTS:
+        await db.auth_codes.delete_one({"_id": rec["_id"]})
+        raise HTTPException(status_code=400, detail="Muitas tentativas. Solicite um novo código.")
+    if not hmac.compare_digest(rec["code_hash"], _hash_code(email, purpose, code.strip())):
+        await db.auth_codes.update_one({"_id": rec["_id"]}, {"$inc": {"attempts": 1}})
+        raise invalid
+    await db.auth_codes.delete_one({"_id": rec["_id"]})
+
+
+def public_user(user: dict) -> dict:
+    return {k: user[k] for k in ("id", "name", "email", "role", "created_at")}
+
+
 @api_router.post("/auth/register")
-async def register(payload: RegisterIn, response: Response):
+async def register(payload: RegisterIn, background_tasks: BackgroundTasks):
     email = payload.email.lower().strip()
-    if await db.users.find_one({"email": email}):
-        raise HTTPException(status_code=400, detail="E-mail já cadastrado")
-    user_id = str(uuid.uuid4())
-    user_doc = {
-        "id": user_id, "name": payload.name.strip(), "email": email,
-        "password_hash": hash_password(payload.password), "role": "user",
-        "created_at": now_iso(),
-    }
-    await db.users.insert_one(user_doc)
-    token = create_access_token(user_id, email, "user")
+    name = " ".join(payload.name.split())
+    if len(name) < 3 or " " not in name:
+        raise HTTPException(status_code=400, detail="Informe seu nome completo (nome e sobrenome).")
+    existing = await db.users.find_one({"email": email})
+    if existing and existing.get("email_verified") is not False:
+        raise HTTPException(status_code=400, detail="E-mail já cadastrado. Faça login ou recupere sua senha.")
+    pw_hash = hash_password(payload.password)
+    if existing:
+        await db.users.update_one({"email": email}, {"$set": {"name": name, "password_hash": pw_hash}})
+    else:
+        await db.users.insert_one({
+            "id": str(uuid.uuid4()), "name": name, "email": email,
+            "password_hash": pw_hash, "role": "user", "email_verified": False,
+            "created_at": now_iso(),
+        })
+    await issue_code(email, "verify", name, background_tasks)
+    return {"ok": True, "verification_required": True, "email": email}
+
+
+class VerifyEmailIn(BaseModel):
+    email: EmailStr
+    code: str = Field(min_length=6, max_length=6)
+
+
+class ResendCodeIn(BaseModel):
+    email: EmailStr
+
+
+@api_router.post("/auth/verify-email")
+async def verify_email(payload: VerifyEmailIn, response: Response):
+    email = payload.email.lower().strip()
+    user = await db.users.find_one({"email": email})
+    if not user:
+        raise HTTPException(status_code=400, detail="Código inválido ou expirado.")
+    await consume_code(email, "verify", payload.code)
+    await db.users.update_one({"id": user["id"]}, {"$set": {"email_verified": True}})
+    token = create_access_token(user["id"], user["email"], user["role"])
     set_auth_cookie(response, token)
-    return {"token": token, "user": {k: user_doc[k] for k in ("id", "name", "email", "role", "created_at")}}
+    return {"token": token, "user": public_user(user)}
+
+
+@api_router.post("/auth/resend-code")
+async def resend_code(payload: ResendCodeIn, background_tasks: BackgroundTasks):
+    email = payload.email.lower().strip()
+    user = await db.users.find_one({"email": email})
+    if user and user.get("email_verified") is False:
+        await issue_code(email, "verify", user["name"], background_tasks)
+    return {"ok": True}
 
 
 @api_router.post("/auth/login")
-async def login(payload: LoginIn, response: Response):
+async def login(payload: LoginIn, response: Response, background_tasks: BackgroundTasks):
     email = payload.email.lower().strip()
     user = await db.users.find_one({"email": email})
     if not user or not verify_password(payload.password, user["password_hash"]):
         raise HTTPException(status_code=401, detail="E-mail ou senha inválidos")
+    if user.get("email_verified") is False:
+        try:
+            await issue_code(email, "verify", user["name"], background_tasks)
+        except HTTPException:
+            pass
+        raise HTTPException(status_code=403, detail="EMAIL_NAO_VERIFICADO")
     token = create_access_token(user["id"], user["email"], user["role"])
     set_auth_cookie(response, token)
-    return {"token": token, "user": {k: user[k] for k in ("id", "name", "email", "role", "created_at")}}
+    return {"token": token, "user": public_user(user)}
 
 
 @api_router.post("/auth/logout")
@@ -419,47 +552,25 @@ async def me(user: dict = Depends(get_current_user)):
 async def forgot_password(payload: ForgotPasswordIn, background_tasks: BackgroundTasks):
     email = payload.email.lower().strip()
     user = await db.users.find_one({"email": email})
-    # Always return ok (don't leak whether email exists)
     if user:
-        token = secrets.token_urlsafe(32)
-        await db.password_reset_tokens.insert_one({
-            "token": token, "user_id": user["id"], "email": email,
-            "used": False,
-            "expires_at": (datetime.now(timezone.utc) + timedelta(hours=1)).isoformat(),
-            "created_at": now_iso(),
-        })
-        front = os.environ.get("FRONTEND_URL", "")
-        link = f"{front}/redefinir-senha?token={token}"
-        body = f"""
-        <p>Olá {user['name']},</p>
-        <p>Recebemos um pedido para redefinir a sua senha. Para criar uma nova senha, clique no botão abaixo:</p>
-        <p>O link expira em 1 hora.</p>
-        <p>Se você não solicitou esta redefinição, ignore este e-mail.</p>
-        """
-        background_tasks.add_task(send_email, email, "Redefinir sua senha — ConcursoAprova",
-                                  email_template("Redefinir senha", body, "Criar nova senha", link))
-        logger.info(f"Password reset for {email}: {link}")
-    return {"ok": True, "message": "Se o e-mail estiver cadastrado, você receberá instruções em alguns segundos."}
+        try:
+            await issue_code(email, "reset", user["name"], background_tasks)
+        except HTTPException:
+            pass
+    return {"ok": True, "message": "Se o e-mail estiver cadastrado, você receberá um código em instantes."}
 
 
 @api_router.post("/auth/reset-password")
 async def reset_password(payload: ResetPasswordIn):
-    rec = await db.password_reset_tokens.find_one({"token": payload.token, "used": False}, {"_id": 0})
-    if not rec:
-        raise HTTPException(status_code=400, detail="Token inválido ou já utilizado")
-    try:
-        expires = datetime.fromisoformat(rec["expires_at"].replace("Z", "+00:00"))
-        if expires.tzinfo is None:
-            expires = expires.replace(tzinfo=timezone.utc)
-        if datetime.now(timezone.utc) > expires:
-            raise HTTPException(status_code=400, detail="Token expirado")
-    except HTTPException:
-        raise
-    except Exception:
-        raise HTTPException(status_code=400, detail="Token inválido")
-    new_hash = hash_password(payload.new_password)
-    await db.users.update_one({"id": rec["user_id"]}, {"$set": {"password_hash": new_hash}})
-    await db.password_reset_tokens.update_one({"token": payload.token}, {"$set": {"used": True}})
+    email = payload.email.lower().strip()
+    user = await db.users.find_one({"email": email})
+    if not user:
+        raise HTTPException(status_code=400, detail="Código inválido ou expirado.")
+    await consume_code(email, "reset", payload.code)
+    await db.users.update_one(
+        {"id": user["id"]},
+        {"$set": {"password_hash": hash_password(payload.new_password), "email_verified": True}},
+    )
     return {"ok": True}
 
 
@@ -1140,7 +1251,7 @@ async def set_email_config(payload: EmailConfigIn, _: dict = Depends(require_adm
 @api_router.post("/admin/email-config/test")
 async def test_email_config(payload: EmailTestIn, _: dict = Depends(require_admin)):
     cfg = await get_email_config()
-    if not cfg["api_key"]:
+    if not cfg["api_key"] and not managed_email_available():
         return {"ok": True, "mock": True, "message": "Sem API key configurada — e-mail registrado apenas no log do servidor (modo mock). Configure uma API key Resend para enviar e-mails reais."}
     html = email_template(
         title="Teste de envio — ConcursoAprova",
@@ -1272,8 +1383,8 @@ async def on_startup():
     await db.mp_config.create_index("id", unique=True)
     await db.email_config.create_index("id", unique=True)
     await db.coupons.create_index("code", unique=True)
-    await db.password_reset_tokens.create_index("token", unique=True)
-    await db.password_reset_tokens.create_index("expires_at")
+    await db.auth_codes.create_index([("email", 1), ("purpose", 1)])
+    await db.auth_codes.create_index("expire_at", expireAfterSeconds=0)
     await db.reviews.create_index([("apostila_id", 1), ("user_id", 1)], unique=True)
 
     admin_email = os.environ["ADMIN_EMAIL"].lower().strip()
