@@ -13,8 +13,8 @@ export function Header() {
   const [open, setOpen] = useState(false);
 
   const handleLogout = async () => {
+    navigate("/", { replace: true });
     await logout();
-    navigate("/");
   };
 
   return (

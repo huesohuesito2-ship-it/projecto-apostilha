@@ -166,7 +166,7 @@ export default function ApostilaDetailPage() {
 
           {/* LEFT: cover + buy box (sticky) */}
           <aside className="lg:col-span-5">
-            <div className="lg:sticky lg:top-6 space-y-4">
+            <div className="lg:h-full space-y-4">
               <div className="aspect-[3/4] bg-slate-900 relative overflow-hidden border border-slate-200">
                 {apostila.cover_url ? (
                   <img src={`${process.env.REACT_APP_BACKEND_URL}${apostila.cover_url}`} alt={apostila.title} className="w-full h-full object-cover" />
@@ -192,7 +192,7 @@ export default function ApostilaDetailPage() {
               </div>
 
               {/* Buy box */}
-              <div className="bg-slate-50 border border-slate-200 p-6">
+              <div className="bg-slate-50 border border-slate-200 p-6 lg:sticky lg:top-24">
                 <div className="flex items-end justify-between mb-5">
                   <div>
                     <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500">Valor único · Acesso vitalício</div>

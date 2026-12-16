@@ -46,7 +46,7 @@ export default function CatalogPage() {
       {/* FILTERS */}
       <section className="border-b border-slate-200 sticky top-20 bg-white/95 backdrop-blur z-30">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row gap-4 items-stretch md:items-center">
-          <div className="relative flex-1">
+          <div className="relative w-full md:w-80 md:shrink-0">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <input
               type="text"
@@ -57,7 +57,7 @@ export default function CatalogPage() {
               data-testid="catalog-search"
             />
           </div>
-          <div className="flex items-center gap-2 overflow-x-auto whitespace-nowrap">
+          <div className="flex items-center gap-2 overflow-x-auto whitespace-nowrap min-w-0 flex-1 pb-1">
             <Filter className="h-4 w-4 text-slate-500 shrink-0" />
             <button
               onClick={() => setOrgFilter("")}
@@ -107,7 +107,7 @@ export default function CatalogPage() {
                         <CoverArt apostila={a} />
                       )}
                       {a.is_featured && (
-                        <div className="absolute top-3 right-3 bg-amber-400 text-slate-900 text-[10px] font-mono uppercase tracking-[0.15em] font-bold px-2 py-1 inline-flex items-center gap-1">
+                        <div className="absolute top-10 right-3 bg-amber-400 text-slate-900 text-[10px] font-mono uppercase tracking-[0.15em] font-bold px-2 py-1 inline-flex items-center gap-1">
                           <span>★</span> Destaque
                         </div>
                       )}

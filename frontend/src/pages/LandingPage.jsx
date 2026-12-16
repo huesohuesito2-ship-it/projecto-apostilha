@@ -162,7 +162,7 @@ export default function LandingPage() {
                     <CoverArt apostila={a} />
                   )}
                   {a.is_featured && (
-                    <div className="absolute top-3 right-3 bg-amber-400 text-slate-900 text-[10px] font-mono uppercase tracking-[0.15em] font-bold px-2 py-1 inline-flex items-center gap-1 shadow" data-testid={`featured-badge-${a.id}`}>
+                    <div className="absolute top-10 right-3 bg-amber-400 text-slate-900 text-[10px] font-mono uppercase tracking-[0.15em] font-bold px-2 py-1 inline-flex items-center gap-1 shadow" data-testid={`featured-badge-${a.id}`}>
                       <span>★</span> Destaque
                     </div>
                   )}

@@ -1,0 +1,33 @@
+{
+  "summary": "Frontend visual and regression test of the restyle and the badge removal, at 1440px desktop and 390px mobile. The 'Made with Emergent' badge is gone: there is no #emergent-badge element, no badge text and no emergent-main.js on /, /apostilas, the detail page, /faq, /login, /cadastro, /pedidos (logged in) or /donaspainel. Every landing section renders at both widths with no horizontal overflow (scrollWidth equals viewport width). Header nav, the active underline, the mobile menu toggle, the logged-in header, logout, the catalog search and org filters, the card-to-detail links, footer-faq, user login and admin login all work. Two layout bugs were found: the catalog search input collapses on desktop, and the header covers the sticky buy box on the detail page.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "CatalogPage filter bar (desktop >=768px)", "issue": "The search input shrinks to about 58px wide at 1440px, showing only the icon with no visible placeholder. The org filter row holds 44 buttons and has no min-w-0 / flex-1 constraint, so it takes all the width in the md:flex-row container. Fix: add min-w-0 to the buttons wrapper, give the search a min width (e.g. md:min-w-[280px] md:max-w-md shrink-0), or stack the filter row below the search on desktop too.", "selector": "[data-testid='catalog-search']", "priority": "HIGH"},
+      {"component": "ApostilaDetailPage sticky buy box", "issue": "The wrapper uses lg:sticky lg:top-6 (24px) while the sticky header is 80px tall (h-20), so the top ~56px of the cover is hidden under the header when scrolling. The sticky block is also ~1345px tall, more than the 900px viewport, so the price, coupon and buy button scroll out of view and the sticky has no useful effect. Fix: use lg:top-24 and make only the buy/price card sticky (or limit its height).", "selector": "div.lg\\:sticky.lg\\:top-6", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [
+      {"flow": "Logout from /pedidos", "issue": "After clicking logout on a protected page the user lands on /login, not '/'. The route guard redirects as soon as user becomes null, before navigate('/') runs. Minor UX issue.", "affected_selectors": ["[data-testid='logout-button']"]}
+    ],
+    "design_issues": [
+      {"screen": "Catalog cards (mobile)", "issues": ["The '★ Destaque' badge (absolute top-3 right-3) sits on top of the 'PDF' chip drawn by CoverArt in the same corner."]},
+      {"screen": "Mobile menu", "issues": ["The menu links have no active-state highlight and no data-testid (only the toggle and container have one). Suggest adding mobile-nav-* testids."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Fix the catalog desktop filter bar so the search input keeps a usable width (min-w-0 on the org button row and a min width on the search).",
+    "Detail page: change lg:top-6 to lg:top-24 and make only the price/buy card sticky so the header does not cover it and the buy box stays in view.",
+    "Optional: move the Destaque badge or the CoverArt PDF chip so they don't overlap; add data-testids to the mobile menu links; on logout from a protected page, navigate before clearing the user (or use replace) so the user lands on '/'."
+  ],
+  "critical_code_review_comments": [
+    "CatalogPage: with 44 orgs the horizontal filter row is very long. Consider a select/combobox for organizations instead of 44 buttons.",
+    "Header: logout calls navigate('/') after await logout(), so ProtectedRoute redirects to /login first."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (frontend only)", "frontend": "~90% (all requested flows pass; 2 layout bugs)"},
+  "seed_data_creation": "None",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Credentials are in /app/memory/test_credentials.md (aluno.teste@example.com / Aluno@12345; admin donas via /donaspainel). The catalog has 44 apostilas and 44 org filters. Retest the catalog search width at 1440px (bounding box of [data-testid=catalog-search]) and the detail-page sticky top offset versus the 80px header."
+}

@@ -102,3 +102,8 @@ Site de venda de apostilas em PDF para concursos públicos (PM-GO, PF, INSS, PRF
 - seed_admin não sobrescreve mais a senha do admin existente.
 - Testes: /app/auth_testing.md, /app/scripts/set_auth_code.py, /app/test_reports/iteration_5.json.
 - PENDENTE: EMERGENT_EMAIL_KEY ainda não chegou no processo do backend do preview (e-mails só em log até chegar/deploy). Checkout (próxima fase). Apostila PM-GO (gerador /app/scripts/gerar_apostila_pmgo.py) não concluída.
+
+## 2026-12 — Remoção do badge + redesign institucional
+- Badge "Made with Emergent" removido de vez (âncora #emergent-badge e script emergent-main.js saíram de public/index.html; title duplicado removido; lang pt-BR).
+- Redesign: Header (barra utilitária + link ativo), Footer (selos PIX/cartão/SSL/garantia), Landing (hero sóbrio, faixa de confiança, "Diversos concursos", passos, depoimentos, garantia, CTA final), Catálogo (filtros corrigidos), detalhe (buy box sticky corrigido), index.css (seleção, foco, reduced-motion). Testes: /app/test_reports/iteration_6.json.
+- Backlog: depoimentos/números ("+35 Mil aprovações", "Carlos M.") são texto de exemplo definido pelo dono — trocar por dados reais antes do lançamento; filtro de 44 organizações como select; páginas Meus Pedidos/Pagamento/FAQ ainda no estilo anterior.
