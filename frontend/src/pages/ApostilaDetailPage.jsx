@@ -46,6 +46,7 @@ export default function ApostilaDetailPage() {
   useEffect(() => {
     setLoading(true);
     setApostila(null);
+    setError("");
     const url = org ? `/apostilas/by-path/${org}/${role}` : `/apostilas/${routeId}`;
     api.get(url)
       .then((r) => { setApostila(r.data); setId(r.data.id); })

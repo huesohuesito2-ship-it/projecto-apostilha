@@ -1,0 +1,40 @@
+{
+  "summary": "Iteration 8: tested the apostila merchandising batch on backend and frontend. Backend: 16/16 pytest pass (create with badge/original_price/pin, slugs without accents, -2 suffix, custom slugs, by-path 404 for unpublished/unknown, pinned filter and ordering, duplicate, toggle-pinned, update keeps slug, non-admin 401/403, /api/search with accent-insensitive match). Frontend: the admin fast form works (merch-section fields, URL preview, 'Salvar e adicionar outra' clears the form but keeps the organization, apostilas-flash shows, row gets product-url /concurso/test-orgao-ui/escrivao and the second one gets escrivao-2, strikethrough 'de' price, badge). Duplicate opens the edit form with '(cópia)', Rascunho status and slug escrivao-copia. The pin toggle works. Homepage shows pinned cards first with ProductBadge and de/por price (-56%). Header search dropdown works (desktop and mobile), navigates to the product path, shows an empty state, and Enter goes to /apostilas?q=. /concurso/pm-go/soldado shows breadcrumb, price, related section and the mobile buy bar. /apostilas/{id} still works. Unknown and draft paths show 'Apostila não encontrada'. Catalog ?q= filtering is accent-insensitive. FAQ category tabs, search, accordion and empty state work. /pedidos summary cards, filter tabs and empty states work. The buy flow creates the order and shows the purchase-error 'Mercado Pago não configurado'. /pagamento/{id} renders the new layout without a crash (QR shows as unavailable). Found and fixed 1 bug: a stale 'Apostila não encontrada' error appeared in the purchase box after going from a 404 product to a valid one.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST/PUT /api/admin/apostilas", "issue": "This differs from the review brief. An invalid badge returns 400 'Selo inválido' instead of being ignored, and original_price <= price returns 400 instead of becoming null. Only original_price <= 0 becomes null. The admin UI shows the error in form-error, so this is probably fine; confirm which behaviour is intended."},
+      {"endpoint": "POST /api/orders", "issue": "When Mercado Pago is not configured, the order is still saved as 'pending' (with mp_error). Each failed Buy click adds another pending order to Meus Pedidos."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "ApostilaDetailPage", "issue": "FIXED: the error state was shared between 'not found' and purchase errors and was never reset when the route changed. After going from /concurso/x/y to a valid product, purchase-error showed 'Apostila não encontrada'. Fix: added setError('') in the load effect.", "selector": "[data-testid=purchase-error]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Homepage destaques", "issues": ["A pinned card that is not featured and has no badge shows the 'Destaque' tag (showFeaturedTag={is_featured || is_pinned}), which is misleading."]},
+      {"screen": "Header (logged in, desktop)", "issues": ["The search placeholder is cut off ('Busque por concurso, cargo ou b') because the search box shrinks when the user name and 'Meus pedidos' are shown."]},
+      {"screen": "Header search dropdown", "issues": ["Results show only the 'por' price, not the de/por promotional price or the badge, even though the API returns original_price and badge."]},
+      {"screen": "Product detail", "issues": ["When edital_status is empty the page shows 'Previsto', which may be inaccurate."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iteration8_catalog_merch.py", "/app/test_reports/pytest/iteration8.xml"],
+  "action_items": [
+    "Decide on invalid badge and original_price<=price handling (400 now, the brief says ignore/null) and align the code or the docs",
+    "Optional: don't save a pending order (or reuse an existing pending one for the same user and apostila) when Mercado Pago creation fails",
+    "Optional: reset coupon state (coupon, couponCode) when the product route changes in ApostilaDetailPage",
+    "Optional: show de/por price in the header search results; don't label pinned-only cards as 'Destaque'"
+  ],
+  "critical_code_review_comments": [
+    "AdminPage.jsx is 1302 lines and ApostilaDetailPage.jsx is 570. Split ApostilasTab/ApostilaForm into their own modules.",
+    "ApostilaDetailPage: the coupon and couponError state also survives navigation between products (same root cause as the fixed error bug).",
+    "sort_catalog treats pin_order 0 as 9999 (last among pinned). That matches the docstring, but the admin should know this."
+  ],
+  "updated_files": ["/app/frontend/src/pages/ApostilaDetailPage.jsx", "/app/backend/tests/test_iteration8_catalog_merch.py"],
+  "success_rate": {"backend": "100%", "frontend": "97%"},
+  "seed_data_creation": "None left behind. TEST_ apostilas created by pytest are deleted by id in fixture teardown. The 3 TEST_UI apostilas, the test user test_it8_*@example.com and its single pending order were deleted by their ids afterwards.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Admin login: password comes from ADMIN_PASSWORD in backend/.env (read it in the script, do not print it). Test users: POST /api/auth/register, then python scripts/set_auth_code.py <email> verify 123456, then POST /api/auth/verify-email. Mercado Pago is not configured in preview, so the buy flow shows purchase-error and the PIX page shows 'QR code indisponível'. No email routes were part of this feature; EMERGENT_EMAIL_KEY is set (env count = 1) and email sending was not tested this round."
+}

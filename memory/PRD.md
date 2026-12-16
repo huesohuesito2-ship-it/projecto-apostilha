@@ -117,3 +117,13 @@ Site de venda de apostilas em PDF para concursos públicos (PM-GO, PF, INSS, PRF
 - Endpoints: GET /simulados, /simulados/{id}, /simulados/{id}/ranking, POST /simulados/{id}/start, GET /attempts/{id}, PUT /attempts/{id}/answers, POST /attempts/{id}/finish, GET /me/attempts; admin: /admin/simulados (CRUD), /admin/simulados/{id}/questions, /admin/questions/{id}, /admin/simulados/{id}/import (CSV ; ou ,), /admin/simulados-template.csv.
 - Frontend: /simulados, /simulados/:id, /prova/:attemptId (cronômetro, cartão de respostas, autosave), /resultado/:attemptId (gabarito comentado, por disciplina), /meus-simulados (evolução com recharts); aba Simulados no admin; seção na Landing.
 - Backlog: cupom no checkout de simulado, simulados por disciplina/banco de questões, comentário em vídeo, caderno de erros, modo treino por matéria.
+
+## Changelog — Dez/2026: Profissionalização do catálogo
+- Admin: formulário rápido + "Salvar e adicionar outra", duplicar apostila, fixar no topo (pin_order), selos (Lançamento/Mais vendida/Edital publicado), preço "de/por".
+- Rota automática por produto: /concurso/{org_slug}/{role_slug} (slug único, sufixo -2, -3…).
+- Busca no header (/api/search), detalhe da apostila mais completo (breadcrumb, relacionadas, barra de compra mobile).
+- Novo visual: Meus Pedidos, Pagamento PIX, FAQ (categorias + busca).
+- Testes: /app/test_reports/iteration_8.json (backend 16/16, frontend 97%).
+## Backlog
+- P1: não salvar pedido pendente quando Mercado Pago falha; resetar cupom ao trocar de produto; mostrar de/por e selo na busca do header; "Destaque" só para is_featured.
+- P2: dividir AdminPage.jsx em módulos; decidir se selo inválido / original_price<=price devem ser ignorados (hoje retorna 400).
