@@ -6,6 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { ApostilaCard } from "@/components/ApostilaCard";
 import { CoverArt } from "@/components/CoverArt";
 import { SimuladoCard } from "@/components/SimuladoCard";
+import { ConcursoBanner } from "@/components/ConcursoBanner";
 import { ListChecks, Timer, BarChart3, Trophy } from "lucide-react";
 
 export default function LandingPage() {
@@ -14,6 +15,7 @@ export default function LandingPage() {
   const [others, setOthers] = useState([]);
   const [orgs, setOrgs] = useState([]);
   const [sims, setSims] = useState([]);
+  const [concursos, setConcursos] = useState([]);
 
   useEffect(() => {
     // Backend already sorts: pinned (by position) → featured → newest
@@ -25,6 +27,7 @@ export default function LandingPage() {
     }).catch(() => {});
     api.get("/simulados").then((r) => setSims(r.data.slice(0, 3))).catch(() => {});
     api.get("/organizations").then((r) => setOrgs(r.data)).catch(() => {});
+    api.get("/concursos").then((r) => setConcursos(r.data)).catch(() => {});
   }, []);
 
   // Newest apostilas not already shown in the top section (every new product shows up here automatically)
@@ -116,6 +119,20 @@ export default function LandingPage() {
           ))}
         </div>
       </section>
+
+      {/* CONCURSOS (banners) */}
+      {concursos.length > 0 && (
+        <section className="py-16 bg-slate-50 border-b border-slate-200" data-testid="concursos-section">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-amber-700 mb-4 flex items-center gap-3"><span className="h-px w-8 bg-amber-500"></span> Escolha seu concurso</div>
+            <h2 className="font-display text-3xl lg:text-4xl font-black tracking-tight text-slate-900">Um concurso, uma apostila para cada cargo.</h2>
+            <p className="text-slate-600 mt-3 max-w-2xl">Abra o concurso e compre só a apostila do cargo que você vai disputar.</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 mt-10">
+              {concursos.map((c) => <ConcursoBanner key={c.slug} c={c} />)}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* TRUST BADGES */}
       <section className="bg-white border-b border-slate-200">

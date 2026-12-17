@@ -30,6 +30,7 @@ from simulados import build_router as build_simulados_router
 from simulados_seed import SIMULADOS as SIM_SEED
 from emailer import send_managed_email, managed_email_available
 import wallet as wallet_mod
+import concursos as concursos_mod
 from catalog_utils import slugify, unique_path, sort_catalog, BADGES
 from storage import APP_NAME, get_object, put_object
 from starlette.concurrency import run_in_threadpool
@@ -1699,6 +1700,7 @@ async def on_shutdown():
     client.close()
 
 
+api_router.include_router(concursos_mod.build_router(db, require_admin, now_iso, COVER_DIR))
 api_router.include_router(wallet_mod.build_router(db, get_current_user, now_iso, create_mp_payment, get_mp_sdk, _map_mp_status))
 api_router.include_router(build_simulados_router(db, get_current_user, require_admin, now_iso, get_jwt_secret))
 app.include_router(api_router)

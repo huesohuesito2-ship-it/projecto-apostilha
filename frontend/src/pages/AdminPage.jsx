@@ -9,12 +9,14 @@ import { Link, useNavigate } from "react-router-dom";
 import { paletteFor } from "@/components/CoverArt";
 import { Logo } from "@/components/Logo";
 import { SimuladosTab } from "@/pages/AdminSimulados";
-import { ListChecks, Copy, Pin, ExternalLink } from "lucide-react";
+import { ConcursosTab } from "@/pages/AdminConcursos";
+import { ListChecks, Copy, Pin, ExternalLink, Layers } from "lucide-react";
 import { BADGE_OPTIONS, apostilaPath, slugify } from "@/lib/catalog";
 import { ProductBadge } from "@/components/ProductBadge";
 
 const TABS = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { id: "concursos", label: "Concursos", icon: Layers },
   { id: "apostilas", label: "Apostilas", icon: BookOpen },
   { id: "simulados", label: "Simulados", icon: ListChecks },
   { id: "orders", label: "Pedidos", icon: ShoppingBag },
@@ -29,6 +31,7 @@ export default function AdminPage() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [tab, setTab] = useState("dashboard");
+  const [prefillOrg, setPrefillOrg] = useState(null);
 
   const handleLogout = async () => {
     await logout();
@@ -89,7 +92,8 @@ export default function AdminPage() {
         </header>
         <div className="p-4 sm:p-6">
           {tab === "dashboard" && <DashboardTab />}
-          {tab === "apostilas" && <ApostilasTab />}
+          {tab === "concursos" && <ConcursosTab onAddApostila={(name) => { setPrefillOrg(name); setTab("apostilas"); }} />}
+          {tab === "apostilas" && <ApostilasTab prefillOrg={prefillOrg} onPrefillUsed={() => setPrefillOrg(null)} />}
           {tab === "simulados" && <SimuladosTab />}
           {tab === "orders" && <OrdersTab />}
           {tab === "coupons" && <CouponsTab />}
@@ -179,7 +183,7 @@ const EMPTY_APOSTILA = {
   summary: [], pages: 0, price: 0, original_price: "", badge: "", is_pinned: false, pin_order: 0, org_slug: "", role_slug: "", is_published: true, is_featured: false, cover_url: null, pdf_filename: null,
 };
 
-function ApostilasTab() {
+function ApostilasTab({ prefillOrg, onPrefillUsed }) {
   const [list, setList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(null); // null = none, object = editing this
@@ -188,6 +192,16 @@ function ApostilasTab() {
   const [formKey, setFormKey] = useState(0);
   const [carry, setCarry] = useState({});
   const [flash, setFlash] = useState("");
+
+  useEffect(() => {
+    if (!prefillOrg) return;
+    setCarry({ organization: prefillOrg });
+    setEditing(null);
+    setShowNew(true);
+    setFormKey((k) => k + 1);
+    onPrefillUsed();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefillOrg]);
 
   const load = async () => {
     setLoading(true);
@@ -428,6 +442,8 @@ function ApostilaForm({ initial, onClose, onSaved, onAddAnother }) {
   const [savedId, setSavedId] = useState(initial.id || null);
   const pdfRef = useRef();
   const coverRef = useRef();
+  const [concursoNames, setConcursoNames] = useState([]);
+  useEffect(() => { api.get("/admin/concursos").then((r) => setConcursoNames(r.data.map((c) => c.name))).catch(() => {}); }, []);
   const [coverUrl, setCoverUrl] = useState(initial.cover_url);
   const [pdfName, setPdfName] = useState(initial.pdf_filename);
   const editalRef = useRef();
@@ -564,7 +580,7 @@ function ApostilaForm({ initial, onClose, onSaved, onAddAnother }) {
           <Field label="Título"><input type="text" value={form.title} onChange={(e) => set("title", e.target.value)} className="input" data-testid="form-title" /></Field>
           <Field label="Subtítulo (opcional)"><input type="text" value={form.subtitle} onChange={(e) => set("subtitle", e.target.value)} className="input" data-testid="form-subtitle" /></Field>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field label="Concurso (Ex: PM-GO)"><input type="text" value={form.organization} onChange={(e) => set("organization", e.target.value)} className="input" data-testid="form-organization" /></Field>
+            <Field label="Concurso (Ex: PM-GO)"><input type="text" list="concurso-names" value={form.organization} onChange={(e) => set("organization", e.target.value)} className="input" data-testid="form-organization" /><datalist id="concurso-names">{concursoNames.map((n) => <option key={n} value={n} />)}</datalist></Field>
             <Field label="Cargo (Ex: Soldado)"><input type="text" value={form.role_target} onChange={(e) => set("role_target", e.target.value)} className="input" data-testid="form-role" /></Field>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

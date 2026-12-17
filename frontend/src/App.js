@@ -27,6 +27,7 @@ import SimuladoExamPage from "@/pages/SimuladoExamPage";
 import SimuladoResultPage from "@/pages/SimuladoResultPage";
 import MySimuladosPage from "@/pages/MySimuladosPage";
 import WalletPage from "@/pages/WalletPage";
+import ConcursoPage from "@/pages/ConcursoPage";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -70,6 +71,7 @@ function App() {
               <Route path="/" element={<LandingPage />} />
               <Route path="/apostilas" element={<CatalogPage />} />
               <Route path="/apostilas/:id" element={<ApostilaDetailPage />} />
+              <Route path="/concurso/:slug" element={<ConcursoPage />} />
               <Route path="/concurso/:org/:role" element={<ApostilaDetailPage />} />
               <Route path="/bancas" element={<BancasPage />} />
               <Route path="/faq" element={<FAQPage />} />
