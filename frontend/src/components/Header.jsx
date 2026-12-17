@@ -81,7 +81,7 @@ export function Header() {
               {user ? (
                 <>
                   <WalletBadge />
-                  <span className="text-sm text-slate-700 flex items-center gap-2 max-w-[150px] truncate" data-testid="header-user-name">
+                  <span className="text-sm text-slate-700 hidden 2xl:flex items-center gap-2 max-w-[150px] truncate" data-testid="header-user-name">
                     <span className="h-8 w-8 bg-slate-900 text-amber-400 grid place-items-center shrink-0"><UserIcon className="h-4 w-4" /></span>
                     <span className="truncate">{user.name}</span>
                   </span>
