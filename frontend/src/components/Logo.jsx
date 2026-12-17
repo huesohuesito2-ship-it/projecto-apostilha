@@ -18,7 +18,7 @@ export function Logo({ variant = "full", theme = "light", className = "", showTa
     <img
       src="/brand/logo.png"
       alt="ConcursoAprova"
-      className={`object-contain ${variant === "compact" ? "h-12 w-12" : "h-14 w-14 sm:h-16 sm:w-16"}`}
+      className={`object-contain ${variant === "compact" ? "h-12 w-12" : "h-10 w-10 sm:h-16 sm:w-16"}`}
       style={isDark ? { filter: "brightness(0) invert(1)" } : undefined}
     />
   );
@@ -45,12 +45,12 @@ export function Logo({ variant = "full", theme = "light", className = "", showTa
 
   // full
   return (
-    <span className={`inline-flex items-center gap-3 ${className}`}>
+    <span className={`inline-flex items-center gap-2 sm:gap-3 ${className}`}>
       {img}
       <span className="flex flex-col leading-tight">
-        <span className={`font-display font-black text-xl sm:text-2xl tracking-tight ${titleCls}`}>ConcursoAprova</span>
+        <span className={`font-display font-black text-base sm:text-2xl tracking-tight whitespace-nowrap ${titleCls}`}>ConcursoAprova</span>
         {showTagline && (
-          <span className={`text-[10px] uppercase tracking-[0.2em] font-mono ${taglineCls}`}>apostilas premium</span>
+          <span className={`hidden sm:block text-[10px] uppercase tracking-[0.2em] font-mono ${taglineCls}`}>apostilas premium</span>
         )}
       </span>
     </span>

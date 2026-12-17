@@ -1,5 +1,6 @@
 import { Lock, FileText, ShieldCheck, QrCode, CreditCard, MapPin, Mail } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 import { Logo } from "@/components/Logo";
 
 const seals = [
@@ -9,12 +10,13 @@ const seals = [
   { icon: ShieldCheck, label: "Garantia 7 dias" },
 ];
 
-const linkCls = "text-slate-400 hover:text-amber-400 transition-colors";
+const linkCls = "text-slate-400 hover:text-amber-400 transition-colors inline-block py-1";
 
 export function Footer() {
+  const { user } = useAuth();
   return (
     <footer className="bg-slate-950 text-slate-300 mt-0 border-t-4 border-amber-400" data-testid="site-footer">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-16 pb-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-16 pb-8 max-lg:pb-28">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12">
           <div className="md:col-span-5">
             <Logo variant="full" theme="dark" showTagline={false} className="mb-5" />
@@ -36,8 +38,8 @@ export function Footer() {
               <li><Link to="/apostilas" className={linkCls}>Catálogo de apostilas</Link></li>
               <li><Link to="/simulados" className={linkCls}>Simulados</Link></li>
               <li><Link to="/pedidos" className={linkCls}>Meus pedidos</Link></li>
-              <li><Link to="/login" className={linkCls}>Entrar</Link></li>
-              <li><Link to="/cadastro" className={linkCls}>Criar conta</Link></li>
+              {!user && <li><Link to="/login" className={linkCls}>Entrar</Link></li>}
+              {!user && <li><Link to="/cadastro" className={linkCls}>Criar conta</Link></li>}
             </ul>
           </div>
           <div className="md:col-span-4">

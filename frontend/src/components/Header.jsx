@@ -9,7 +9,7 @@ import { Logo } from "@/components/Logo";
 const navCls = ({ isActive }) =>
   `relative text-sm font-semibold py-2 transition-colors ${isActive ? "text-slate-900 after:absolute after:left-0 after:right-0 after:-bottom-0.5 after:h-0.5 after:bg-amber-400" : "text-slate-600 hover:text-slate-900"}`;
 
-function WalletBadge() {
+function WalletBadge({ compact = false, onClick }) {
   const { user } = useAuth();
   const { pathname } = useLocation();
   const [balance, setBalance] = useState(null);
@@ -24,8 +24,8 @@ function WalletBadge() {
 
   if (!user || balance === null) return null;
   return (
-    <Link to="/saldo" className="text-sm font-bold text-slate-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-3 py-1.5 flex items-center gap-1.5 transition-colors" data-testid="header-balance-button">
-      <Wallet className="h-4 w-4" aria-hidden="true" /> Saldo: <span data-testid="header-balance-value">{brl(balance)}</span>
+    <Link to="/saldo" onClick={onClick} className={`font-bold text-slate-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 flex items-center gap-1.5 transition-colors ${compact ? "text-xs px-2 py-1.5" : "text-sm px-3 py-1.5"}`} data-testid={compact ? "header-balance-compact" : "header-balance-button"}>
+      <Wallet className="h-4 w-4" aria-hidden="true" /> {!compact && "Saldo:"} <span data-testid={compact ? "header-balance-compact-value" : "header-balance-value"}>{brl(balance)}</span>
     </Link>
   );
 }
@@ -54,8 +54,8 @@ export function Header() {
       </div>
       <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.05)]" data-testid="site-header">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between gap-6 h-20">
-            <Link to="/" className="flex items-center shrink-0" data-testid="brand-link">
+          <div className="flex items-center justify-between gap-2 sm:gap-6 h-16 sm:h-20">
+            <Link to="/" className="flex items-center min-w-0 shrink" data-testid="brand-link">
               <Logo variant="full" theme="light" />
             </Link>
 
@@ -101,10 +101,11 @@ export function Header() {
             </div>
 
             <div className="flex items-center gap-1 lg:hidden">
-              <button className="p-2" onClick={() => setSearchOpen(!searchOpen)} aria-label="Buscar" data-testid="mobile-search-toggle">
+              <WalletBadge compact />
+              <button className="p-2.5" onClick={() => { setSearchOpen(!searchOpen); setOpen(false); }} aria-label="Buscar" data-testid="mobile-search-toggle">
                 {searchOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
               </button>
-              <button className="md:hidden p-2" onClick={() => setOpen(!open)} aria-label="Abrir menu" data-testid="mobile-menu-toggle">
+              <button className="md:hidden p-2.5" onClick={() => { setOpen(!open); setSearchOpen(false); }} aria-label="Abrir menu" data-testid="mobile-menu-toggle">
                 {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
               </button>
             </div>
@@ -119,13 +120,14 @@ export function Header() {
 
         {open && (
           <div className="md:hidden border-t border-slate-200 bg-white" data-testid="mobile-menu">
-            <div className="px-4 py-4 flex flex-col gap-4">
+            <div className="px-4 py-2 flex flex-col [&>a]:py-3 [&>a]:border-b [&>a]:border-slate-100 [&>button]:py-3">
               <Link to="/" onClick={() => setOpen(false)} className="text-sm font-semibold">Início</Link>
               <Link to="/apostilas" onClick={() => setOpen(false)} className="text-sm font-semibold">Apostilas</Link>
               <Link to="/simulados" onClick={() => setOpen(false)} className="text-sm font-semibold" data-testid="mobile-nav-simulados">Simulados</Link>
               <Link to="/bancas" onClick={() => setOpen(false)} className="text-sm font-semibold" data-testid="mobile-nav-bancas">Bancas</Link>
               <Link to="/faq" onClick={() => setOpen(false)} className="text-sm font-semibold">FAQ</Link>
               {user && <Link to="/pedidos" onClick={() => setOpen(false)} className="text-sm font-semibold">Meus pedidos</Link>}
+              {user && <Link to="/meus-simulados" onClick={() => setOpen(false)} className="text-sm font-semibold" data-testid="mobile-nav-my-simulados">Meus simulados</Link>}
               <Link to="/saldo" onClick={() => setOpen(false)} className="text-sm font-semibold text-amber-700" data-testid="mobile-nav-wallet">Indique e ganhe 20%</Link>
               {user?.role === "admin" && <Link to="/donaspainel" onClick={() => setOpen(false)} className="text-sm font-semibold text-amber-700">Admin</Link>}
               {user ? (

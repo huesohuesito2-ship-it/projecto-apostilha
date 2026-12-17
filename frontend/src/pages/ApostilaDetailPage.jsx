@@ -518,7 +518,7 @@ export default function ApostilaDetailPage() {
         </div>
       </div>
 
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 px-4 py-3 flex items-center justify-between gap-3 shadow-[0_-8px_24px_-12px_rgba(15,23,42,0.3)]" data-testid="mobile-buy-bar">
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-3 shadow-[0_-8px_24px_-12px_rgba(15,23,42,0.3)]" data-testid="mobile-buy-bar">
         <div>
           {apostila.original_price > apostila.price && <div className="text-[11px] text-slate-400 line-through leading-none">{brl(apostila.original_price)}</div>}
           <div className="font-display font-black text-xl text-slate-900 leading-tight">{brl(finalPrice)}</div>

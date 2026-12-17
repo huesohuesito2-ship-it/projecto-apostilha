@@ -106,7 +106,7 @@ export function TopupPanel({ min, max, onPaid, onClose }) {
 
           {error && <div role="alert" className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 mt-4" data-testid="topup-error">{error}</div>}
 
-          <button onClick={submit} disabled={busy} className="mt-5 bg-amber-400 hover:bg-amber-500 disabled:opacity-60 text-slate-900 font-bold px-8 py-4 flex items-center gap-2 transition-colors" data-testid="topup-submit">
+          <button onClick={submit} disabled={busy} className="mt-5 w-full sm:w-auto justify-center bg-amber-400 hover:bg-amber-500 disabled:opacity-60 text-slate-900 font-bold px-8 py-4 flex items-center gap-2 transition-colors" data-testid="topup-submit">
             {busy ? <><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Processando...</> : `Adicionar ${Number.isFinite(value) ? brl(value) : ""}`}
           </button>
         </>

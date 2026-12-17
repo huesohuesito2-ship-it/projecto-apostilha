@@ -17,7 +17,7 @@ export function ReferralCard({ wallet }) {
   return (
     <section className="bg-white border border-slate-200 p-6 sm:p-8" data-testid="referral-card">
       <div className="flex items-center gap-3">
-        <span className="h-10 w-10 bg-slate-900 text-amber-400 grid place-items-center"><Gift className="h-5 w-5" aria-hidden="true" /></span>
+        <span className="h-10 w-10 shrink-0 bg-slate-900 text-amber-400 grid place-items-center"><Gift className="h-5 w-5" aria-hidden="true" /></span>
         <div>
           <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500">Programa de indicação</div>
           <h2 className="font-display font-black text-xl text-slate-900 tracking-tight">Ganhe {pct}% de tudo que seus indicados comprarem</h2>
@@ -42,8 +42,8 @@ export function ReferralCard({ wallet }) {
       <dl className="grid grid-cols-3 gap-3 mt-6">
         {[["Cadastros", wallet.referred_count, "referral-stat-signups"], ["Compraram", wallet.buyers_count, "referral-stat-buyers"], ["Ganho total", brl(wallet.total_earned), "referral-stat-earned"]].map(([t, v, id]) => (
           <div key={t} className="border border-slate-200 p-3 sm:p-4">
-            <dt className="text-[10px] font-mono uppercase tracking-wider text-slate-500">{t}</dt>
-            <dd className="font-display font-black text-xl sm:text-2xl text-slate-900 mt-1" data-testid={id}>{v}</dd>
+            <dt className="text-[10px] font-mono uppercase tracking-wider text-slate-500 min-h-[2.2em] flex items-end">{t}</dt>
+            <dd className="font-display font-black text-lg sm:text-2xl text-slate-900 mt-1 break-words" data-testid={id}>{v}</dd>
           </div>
         ))}
       </dl>

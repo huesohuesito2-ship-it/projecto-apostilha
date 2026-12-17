@@ -119,7 +119,7 @@ export default function SimuladoDetailPage() {
           </div>
         </div>
 
-        <aside className="lg:col-span-5">
+        <aside className="lg:col-span-5 order-first lg:order-none">
           <div className="lg:sticky lg:top-24 space-y-4">
             <div className="bg-white border border-slate-200 p-6" data-testid="simulado-buy-box">
               <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500">{free ? "Acesso" : "Valor único · acesso vitalício"}</div>

@@ -373,7 +373,7 @@ function ApostilasTab() {
                     {a.pdf_filename ? <CheckCircle2 className="h-4 w-4 text-emerald-600" /> : <XCircle className="h-4 w-4 text-slate-300" />}
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <button onClick={() => duplicate(a.id)} className="text-slate-700 hover:text-amber-600 mr-3" title="Duplicar apostila" aria-label="Duplicar apostila" data-testid={`duplicate-${a.id}`}><Copy className="h-4 w-4" /></button>
+                    <button onClick={() => duplicate(a.id)} className="text-slate-700 hover:text-amber-600 h-10 w-10 inline-grid place-items-center" title="Duplicar apostila" aria-label="Duplicar apostila" data-testid={`duplicate-${a.id}`}><Copy className="h-4 w-4" /></button>
                     <button onClick={() => setEditing(a)} className="text-slate-700 hover:text-amber-600 mr-3" data-testid={`edit-${a.id}`}><Pencil className="h-4 w-4" /></button>
                     <button onClick={() => remove(a.id)} className="text-slate-700 hover:text-red-600" data-testid={`delete-${a.id}`}><Trash2 className="h-4 w-4" /></button>
                   </td>
@@ -781,8 +781,8 @@ function OrdersTab() {
                     }`}>{o.status}</span>
                   </td>
                   <td className="px-4 py-3 text-right">
-                    {o.status !== "approved" && <button onClick={() => approve(o.id)} className="text-xs font-bold text-emerald-700 hover:text-emerald-900 mr-3" data-testid={`approve-${o.id}`}>Aprovar</button>}
-                    {o.status !== "rejected" && <button onClick={() => reject(o.id)} className="text-xs font-bold text-red-600 hover:text-red-800" data-testid={`reject-${o.id}`}>Rejeitar</button>}
+                    {o.status !== "approved" && <button onClick={() => approve(o.id)} className="text-xs font-bold text-emerald-700 hover:text-emerald-900 mr-2 px-3 py-2.5" data-testid={`approve-${o.id}`}>Aprovar</button>}
+                    {o.status !== "rejected" && <button onClick={() => reject(o.id)} className="text-xs font-bold text-red-600 hover:text-red-800 px-3 py-2.5" data-testid={`reject-${o.id}`}>Rejeitar</button>}
                   </td>
                 </tr>
               ))}
@@ -993,8 +993,8 @@ function CouponsTab() {
                   <td className="px-4 py-3">{c.is_active ? <span className="text-[10px] font-mono uppercase tracking-wider bg-emerald-100 text-emerald-700 px-2 py-1">Ativo</span> : <span className="text-[10px] font-mono uppercase tracking-wider bg-slate-100 text-slate-600 px-2 py-1">Inativo</span>}</td>
                   <td className="px-4 py-3 text-right">
                     <button onClick={() => openUsage(c)} className="text-slate-700 hover:text-amber-600 mr-3" title="Ver histórico de uso" data-testid={`usage-coupon-${c.id}`}><BarChart3 className="h-4 w-4 inline" /></button>
-                    <button onClick={() => startEdit(c)} className="text-slate-700 hover:text-amber-600 mr-3" data-testid={`edit-coupon-${c.id}`}><Pencil className="h-4 w-4" /></button>
-                    <button onClick={() => remove(c.id)} className="text-slate-700 hover:text-red-600" data-testid={`delete-coupon-${c.id}`}><Trash2 className="h-4 w-4" /></button>
+                    <button onClick={() => startEdit(c)} className="text-slate-700 hover:text-amber-600 h-10 w-10 inline-grid place-items-center" data-testid={`edit-coupon-${c.id}`}><Pencil className="h-4 w-4" /></button>
+                    <button onClick={() => remove(c.id)} className="text-slate-700 hover:text-red-600 h-10 w-10 inline-grid place-items-center" data-testid={`delete-coupon-${c.id}`}><Trash2 className="h-4 w-4" /></button>
                   </td>
                 </tr>
                 {usageOpen === c.id && (
@@ -1003,7 +1003,7 @@ function CouponsTab() {
                       {usageLoading || !usageData ? (
                         <Loader2 className="h-5 w-5 animate-spin text-slate-400" />
                       ) : (
-                        <CouponUsagePanel data={usageData} onClose={() => { setUsageOpen(null); setUsageData(null); }} />
+                        <div className="sticky left-4 max-w-[calc(100vw-4rem)]"><CouponUsagePanel data={usageData} onClose={() => { setUsageOpen(null); setUsageData(null); }} /></div>
                       )}
                     </td>
                   </tr>
@@ -1060,7 +1060,7 @@ function ReviewsTab() {
                   <div className="text-xs font-mono uppercase tracking-wider text-slate-500 mb-2">{apostilas[r.apostila_id] || r.apostila_id}</div>
                   <p className="text-sm text-slate-700">"{r.comment}"</p>
                 </div>
-                <button onClick={() => remove(r.id)} className="text-slate-500 hover:text-red-600 shrink-0" data-testid={`delete-review-${r.id}`} aria-label="Excluir avaliação">
+                <button onClick={() => remove(r.id)} className="text-slate-500 hover:text-red-600 shrink-0 h-10 w-10 grid place-items-center" data-testid={`delete-review-${r.id}`} aria-label="Excluir avaliação">
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
@@ -1331,7 +1331,7 @@ function CouponUsagePanel({ data, onClose }) {
           <div className="font-mono text-xs uppercase tracking-wider text-slate-500">Histórico de uso</div>
           <div className="font-display font-black text-lg text-slate-900">{coupon.code}</div>
         </div>
-        <button onClick={onClose} className="text-slate-400 hover:text-slate-700" data-testid="close-usage-panel"><X className="h-4 w-4" /></button>
+        <button onClick={onClose} className="text-slate-400 hover:text-slate-700 h-10 w-10 grid place-items-center" data-testid="close-usage-panel"><X className="h-4 w-4" /></button>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         <SummaryStat label="Total" value={stats.total_orders} />

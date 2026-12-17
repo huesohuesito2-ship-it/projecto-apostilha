@@ -56,7 +56,7 @@ export function SimuladosTab() {
 
       {loading ? <Loader2 className="h-6 w-6 animate-spin text-slate-400" /> : (
         <div className="bg-white border border-slate-200 overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[820px] text-sm [&_th]:px-3 [&_td]:px-3">
             <thead><tr className="text-left text-[11px] font-mono uppercase tracking-wider text-slate-500 bg-slate-50 border-b border-slate-200"><th className="px-4 py-3">Simulado</th><th>Preço</th><th>Questões</th><th>Tempo</th><th>Feitos</th><th>Status</th><th></th></tr></thead>
             <tbody>
               {list.length === 0 && <tr><td colSpan={7} className="px-4 py-10 text-center text-slate-500">Nenhum simulado cadastrado.</td></tr>}
