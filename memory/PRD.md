@@ -133,3 +133,13 @@ Site de venda de apostilas em PDF para concursos públicos (PM-GO, PF, INSS, PRF
 - Público: GET /api/apostilas/{id}/edital (sem login, só apostilas publicadas). Página do produto mostra "Ler edital" e "Baixar". A apostila paga continua só após pagamento aprovado.
 - Testes: /app/test_reports/iteration_9.json (backend 12/12, frontend 100%).
 - Backlog P2: apagar objeto antigo ao trocar edital; esconder edital_path nas respostas públicas; mostrar tamanho em KB quando < 1 MB; try/catch no remover edital.
+
+
+### Iteração (Dez 2026) — Indicação + Saldo
+- ✅ Link de indicação por usuário (`/?ref=CODE`, capturado em localStorage e enviado no cadastro) — comissão de 20% do valor pago em dinheiro (PIX/cartão) em TODAS as compras do indicado, creditada ao aprovar o pedido (idempotente)
+- ✅ Saldo (não sacável): usado no checkout total ou parcial (`use_balance` em POST /api/orders); pedido 100% coberto é aprovado na hora; falha no MP devolve o saldo; rejeição devolve saldo
+- ✅ Adicionar saldo via PIX/cartão (Mercado Pago): POST /api/wallet/topups (R$10–2000), crédito automático via webhook/polling
+- ✅ Página `/saldo` (saldo, extrato, indicados, link com copiar/WhatsApp) + badge "Saldo" no header
+- Backend: `backend/wallet.py`; coleções `wallet_transactions`, `topups`; campos em `users`: balance, referral_code, referred_by
+- ⚠️ Definir `FRONTEND_URL` (https://seu-dominio) no backend/.env na VPS: usado em links dos e-mails e no webhook do Mercado Pago
+- Testes: iteration_10 (backend 13/14 + fix de float drift aplicado)

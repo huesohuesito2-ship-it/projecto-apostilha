@@ -7,8 +7,8 @@ export function ReferralCard({ wallet }) {
   const link = `${window.location.origin}/?ref=${wallet.referral_code}`;
   const pct = Math.round(wallet.rate * 100);
 
-  const copy = () => {
-    navigator.clipboard.writeText(link);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(link); } catch { document.getElementById("ref-link")?.select(); return; }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };

@@ -1,0 +1,49 @@
+{
+  "summary": "Iteration 10 tested the referral + wallet feature end to end. Backend: a 14-test pytest suite; 13 pass. The one failure is a real money bug: the balance is stored as a float, so it drifts (75-49.99 = 25.009999999999998). The UI shows R$ 25,01, but POST /orders with use_balance=true silently uses R$ 0 because debit() filters on balance >= 25.01. The same drift can make a balance that looks like it covers the order fall back to PIX/card for the full price. Everything else passed: referral linking, the /referrals/{code} lookup, 20% commission paid once even when approve is called twice, no commission for non-referred buyers or for the balance-paid part, full balance purchase (approved, payment_method=balance), partial balance with MP error (order rejected, balance refunded), duplicate purchase block, admin reject refunding once, re-debit when an order is approved after a refund, top-up validation (min/max 400, bad method 422, mp_error record, other user gets 404), 401s without a token, and regression for register/verify/login/me/orders. Frontend: the ?ref link is stored, the register banner 'Você foi indicado por Mariana' shows, registering through the UI with a ref links the referrer (referred_count went up), the header Saldo badge links to /saldo, the wallet page shows the balance, link input, copy, WhatsApp, stats, both tabs and the referral list (masked 'Bruno L.'), and the top-up panel works (presets, PIX/Cartão, client min validation, mp_error message, close). The 'Usar meu saldo' checkbox is hidden when logged out or at zero balance and shows the full/partial breakdown. A full balance purchase goes to /pagamento/{id} with the 'Tudo certo!' screen and the header balance updates. A partial purchase shows the MP error and the balance stays the same.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "POST /api/orders (use_balance) / wallet.debit", "issue": "Float drift in users.balance ($inc with floats). After buying 49.99 from 75.00 the stored balance is 25.009999999999998. GET shows 25.01, but create_order asks for want=money(balance)=25.01 and debit() filters {balance: {$gte: 25.01}}, so no document matches. The order gets balance_used=0 and the user is not told. The same thing can turn a balance that looks like a full cover into a full PIX/card charge. Reproduced in the UI and in test_leftover_balance_usable_after_float_drift.", "priority": "CRITICAL"}
+    ],
+    "minor": [
+      {"endpoint": "backend env FRONTEND_URL", "issue": "FRONTEND_URL is empty in backend/.env. The admin-approve and payment-approved emails fail with 'Email links/assets must be absolute https: /pedidos (G3)' (seen in backend.err.log). MP back_urls and notification_url would also be relative, so webhooks and top-up crediting would never fire in production unless this is set."},
+      {"endpoint": "_apply_payment_status (webhook) / get_order refresh", "issue": "Code review: if a pending partial-balance order was auto-cancelled (balance refunded) because the user started a new order for the same item, and the user then pays the old PIX, the webhook approves it and pays the commission without debiting the balance again. The user keeps both the item and the refunded balance. admin_approve handles this case (balance_refunded check); the webhook path does not."},
+      {"endpoint": "POST /api/orders", "issue": "Duplicate-purchase check is not atomic. Two concurrent use_balance requests for the same item can both be approved and both debited."},
+      {"endpoint": "POST /api/admin/orders/{id}/reject on an approved order", "issue": "No commission reversal and no balance refund when an already-approved order is rejected. Possibly intended, but undocumented."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "ReferralCard copy / TopupPanel PixBox copy", "issue": "navigator.clipboard.writeText() is not awaited or wrapped in try/catch. When clipboard permission is denied or the page is not a secure context, this throws an unhandled rejection (the CRA overlay appears in dev) and the button still says 'Copiado!' even though nothing was copied.", "selector": "[data-testid=referral-copy-button], [data-testid=topup-pix-copy]", "priority": "LOW"},
+      {"component": "PaymentPixPage approved text", "issue": "Gender agreement typo: 'Sua apostila ... foi liberado' should be 'foi liberada'.", "selector": "payment approved screen", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Every JSON POST through the CRA dev server at localhost:3000 (login, register, orders, topups)", "issue": "Preview-environment only: the @emergentbase/visual-edits dev middleware reads the JSON body of every POST (req.on('data')) before the package.json 'proxy' forwards it. The proxied request hangs for over 60s and the UI sticks on 'Processando...'. GET and empty-body POST work. Because REACT_APP_BACKEND_URL is empty, all API calls go through this proxy. In tests I worked around it by routing /api to :8001 in Playwright. The public ingress URL is probably not affected.", "affected_selectors": ["[data-testid=topup-submit]", "[data-testid=buy-button]", "[data-testid=register-submit]"]}
+    ],
+    "design_issues": [
+      {"screen": "Mobile header (390px)", "issues": ["The Saldo badge is hidden in the mobile header; balance is only reachable from the hamburger menu item (mobile-nav-wallet). Acceptable, but showing a compact balance would help."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iteration10_wallet_referral.py", "/app/test_reports/pytest/pytest_iteration10.xml", "/app/scripts/test_wallet_helper.py"],
+  "action_items": [
+    "CRITICAL: make balance arithmetic exact. Either store balances in integer cents, or round after every $inc with a pipeline update ({$set: {balance: {$round: [{$add: ['$balance', amt]}, 2]}}}) and debit with filter balance >= amount - 0.005. Also repair existing drifted balances.",
+    "In create_order, if use_balance=true and debit() fails, return a 400 (or re-read the balance) instead of silently continuing with balance_used=0.",
+    "Set FRONTEND_URL (absolute https) in backend/.env so emails and MP back_urls/notification_url work.",
+    "In _apply_payment_status and get_order, when approving an order with balance_refunded=True, debit the balance again (as admin_approve does), or skip auto-approval of orders that were already rejected.",
+    "Wrap clipboard writes in try/catch and only show 'Copiado!' when the copy succeeds; fix the 'foi liberado' typo.",
+    "Optional: fix the dev-proxy POST hang (set REACT_APP_BACKEND_URL or add a setupProxy that runs before the visual-edits body reader) so localhost:3000 works for UI testing."
+  ],
+  "critical_code_review_comments": [
+    "wallet.py: credit, debit and settle use float $inc. Money should be in integer cents.",
+    "create_order: a failed debit is silently ignored.",
+    "server.py is 1700+ lines; consider splitting orders, admin and auth into routers.",
+    "summary() in wallet.py loops over every commission transaction on each call; use $group aggregation once data grows."
+  ],
+  "updated_files": ["/app/backend/tests/test_iteration10_wallet_referral.py", "/app/scripts/test_wallet_helper.py", "/app/scripts/test_ui_setup.py"],
+  "success_rate": {"backend": "93% (13/14)", "frontend": "95% (all flows work through the API workaround; dev-proxy POST hang is an environment issue)"},
+  "test_credentials": "Admin admin@concursoaprova.com.br / Admin@2026! (from /app/memory/test_credentials.md). Test users were registered with test_*@example.com and verified via set_auth_code.py.",
+  "seed_data_creation": "None kept. All TEST users, orders, wallet_transactions and topups created were deleted by id (test_wallet_helper.py cleanup).",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: cd /app/backend && python3 -m pytest tests/test_iteration10_wallet_referral.py -v. It uses localhost:8001 because REACT_APP_BACKEND_URL is empty. Editing files under /app/backend/tests triggers a backend hot reload, which can hang ('Waiting for connections to close'); if so, run sudo supervisorctl restart backend. For Playwright on localhost:3000, add page.route('**/api/**') forwarding to localhost:8001, because JSON POSTs hang in the CRA proxy. Managed email returns 429 after many registrations; registration still succeeds. Email playbook not fully exercised (no email_id is returned by register; delivered@resend.dev not tested).",
+  "rca of the issue": "Float drift: 75.0 + (-49.99) via $inc gives 25.009999999999998. money() rounds for display and to compute 'want' = 25.01, but debit's $gte 25.01 filter compares against the raw stored float, so the update matches nothing and returns False. create_order ignores the False and continues with balance_used=0. Reproduce: credit 75, buy a 49.99 item with use_balance, then buy another with use_balance; the second order has balance_used=0. Fix: integer cents, or $round in an update pipeline plus a tolerant filter."
+}

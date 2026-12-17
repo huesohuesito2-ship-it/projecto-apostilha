@@ -184,7 +184,7 @@ async def send_email(to: str, subject: str, html: str) -> bool:
 
 def email_template(title: str, body_html: str, cta_label: Optional[str] = None, cta_url: Optional[str] = None) -> str:
     cta_html = ""
-    if cta_label and cta_url:
+    if cta_label and cta_url and cta_url.startswith("https://"):
         cta_html = f"""
         <tr><td align="center" style="padding:24px 0;">
             <a href="{cta_url}" style="background:#fbbf24;color:#0f172a;font-weight:bold;
@@ -385,8 +385,10 @@ async def create_mp_payment(*, ref_id: str, amount: float, title: str, method: s
             payment_data = {
                 "transaction_amount": amount, "description": title, "payment_method_id": "pix",
                 "payer": {"email": user["email"], "first_name": user["name"]},
-                "external_reference": ref_id, "notification_url": f"{front}/api/webhooks/mercadopago",
+                "external_reference": ref_id,
             }
+            if front:
+                payment_data["notification_url"] = f"{front}/api/webhooks/mercadopago"
             res = sdk.payment().create(payment_data, req)
             resp = res.get("response", {})
             if res.get("status") in (200, 201):
@@ -400,9 +402,12 @@ async def create_mp_payment(*, ref_id: str, amount: float, title: str, method: s
             "external_reference": ref_id,
             "back_urls": {"success": f"{front}{back_path}", "failure": f"{front}{back_path}", "pending": f"{front}{back_path}"},
             "auto_return": "approved",
-            "notification_url": f"{front}/api/webhooks/mercadopago",
             "payment_methods": {"excluded_payment_types": [{"id": "ticket"}, {"id": "atm"}], "installments": 12},
         }
+        if front:
+            pref_data["notification_url"] = f"{front}/api/webhooks/mercadopago"
+        else:
+            pref_data.pop("back_urls"), pref_data.pop("auto_return")
         res = sdk.preference().create(pref_data, req)
         resp = res.get("response", {})
         if res.get("status") in (200, 201):

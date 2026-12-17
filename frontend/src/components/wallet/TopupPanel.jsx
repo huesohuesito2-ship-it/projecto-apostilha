@@ -17,8 +17,8 @@ function PixBox({ topup, onPaid }) {
     return () => clearInterval(t);
   }, [topup.id, onPaid]);
 
-  const copy = () => {
-    navigator.clipboard.writeText(topup.pix_copy_paste);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(topup.pix_copy_paste); } catch { return; }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };

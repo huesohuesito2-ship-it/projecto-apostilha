@@ -50,7 +50,7 @@ async def credit(db, now_iso, user_id, amount, kind, description, **extra) -> No
     amount = money(amount)
     if amount <= 0:
         return
-    await db.users.update_one({"id": user_id}, {"$inc": {"balance": amount}})
+    await db.users.update_one({"id": user_id}, [{"$set": {"balance": {"$round": [{"$add": [{"$ifNull": ["$balance", 0]}, amount]}, 2]}}}])
     await _tx(db, now_iso, user_id, kind, amount, description, **extra)
 
 
@@ -58,7 +58,8 @@ async def debit(db, now_iso, user_id, amount, kind, description, **extra) -> boo
     amount = money(amount)
     if amount <= 0:
         return True
-    res = await db.users.update_one({"id": user_id, "balance": {"$gte": amount}}, {"$inc": {"balance": -amount}})
+    res = await db.users.update_one({"id": user_id, "balance": {"$gte": amount - 0.005}},
+                                    [{"$set": {"balance": {"$max": [0, {"$round": [{"$subtract": ["$balance", amount]}, 2]}]}}}])
     if res.modified_count == 0:
         return False
     await _tx(db, now_iso, user_id, kind, -amount, description, **extra)
@@ -70,6 +71,11 @@ async def settle_approved_order(db, now_iso, order: dict) -> None:
     res = await db.orders.update_one({"id": order["id"], "commission_paid": {"$ne": True}}, {"$set": {"commission_paid": True}})
     if res.modified_count == 0:
         return
+    if order.get("balance_refunded") and money(order.get("balance_used", 0)) > 0:
+        re = await db.orders.update_one({"id": order["id"], "balance_refunded": True}, {"$set": {"balance_refunded": False}})
+        if re.modified_count and not await debit(db, now_iso, order["user_id"], order["balance_used"], "purchase",
+                                                 f"Compra com saldo · {order.get('apostila_title', '')}", order_id=order["id"]):
+            await db.orders.update_one({"id": order["id"]}, {"$set": {"balance_shortfall": True}})
     buyer = await db.users.find_one({"id": order["user_id"]}, {"_id": 0, "referred_by": 1, "name": 1})
     referrer_id = (buyer or {}).get("referred_by")
     if not referrer_id or referrer_id == order["user_id"]:
