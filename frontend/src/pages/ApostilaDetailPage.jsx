@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { api, brl, formatApiError } from "@/lib/api";
+import { api, API, brl, formatApiError } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { StarRating } from "@/components/StarRating";
 import {
@@ -316,6 +316,28 @@ export default function ApostilaDetailPage() {
                 <ConcursoFact label="Data prevista da prova" value={apostila.prova_date || "A definir"} />
               </div>
             </section>
+
+            {/* Edital gratuito */}
+            {apostila.edital_path && (
+              <section className="border border-sky-200 bg-sky-50 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4" data-testid="edital-section">
+                <div className="flex items-start gap-4">
+                  <div className="h-12 w-12 bg-sky-600 text-white grid place-items-center shrink-0"><ScrollText className="h-6 w-6" aria-hidden="true" /></div>
+                  <div>
+                    <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-sky-700 font-bold">Edital do concurso · Grátis</div>
+                    <h2 className="font-display text-xl font-black text-slate-900 mt-1">Edital {apostila.organization}{apostila.role_target ? ` · ${apostila.role_target}` : ""}</h2>
+                    <p className="text-sm text-slate-600 mt-1">Leia o edital completo agora, sem precisar comprar. {apostila.edital_size ? `PDF · ${(apostila.edital_size / 1024 / 1024).toFixed(1)} MB` : ""}</p>
+                  </div>
+                </div>
+                <div className="flex gap-2 shrink-0">
+                  <a href={`${API}/apostilas/${apostila.id}/edital`} target="_blank" rel="noreferrer" className="bg-sky-600 hover:bg-sky-700 text-white font-bold px-5 py-3 text-sm inline-flex items-center gap-2 transition-colors" data-testid="edital-view">
+                    <FileText className="h-4 w-4" aria-hidden="true" /> Ler edital
+                  </a>
+                  <a href={`${API}/apostilas/${apostila.id}/edital`} download={apostila.edital_filename || "edital.pdf"} className="bg-white border border-sky-300 hover:bg-sky-100 text-sky-800 font-bold px-4 py-3 text-sm inline-flex items-center gap-2 transition-colors" data-testid="edital-download">
+                    <Download className="h-4 w-4" aria-hidden="true" /> Baixar
+                  </a>
+                </div>
+              </section>
+            )}
 
             {/* Diferenciais */}
             {apostila.differentials?.length > 0 && (

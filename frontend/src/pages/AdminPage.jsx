@@ -392,6 +392,10 @@ function ApostilaForm({ initial, onClose, onSaved, onAddAnother }) {
   const coverRef = useRef();
   const [coverUrl, setCoverUrl] = useState(initial.cover_url);
   const [pdfName, setPdfName] = useState(initial.pdf_filename);
+  const editalRef = useRef();
+  const [editalName, setEditalName] = useState(initial.edital_filename || null);
+  const [editalBusy, setEditalBusy] = useState(false);
+  const [editalError, setEditalError] = useState("");
 
   const set = (k, v) => setForm({ ...form, [k]: v });
 
@@ -464,6 +468,32 @@ function ApostilaForm({ initial, onClose, onSaved, onAddAnother }) {
     const { data } = await api.post(`/admin/apostilas/${savedId}/upload-cover`, fd, { headers: { "Content-Type": "multipart/form-data" } });
     setCoverUrl(data.cover_url);
     setForm({ ...form, cover_url: data.cover_url });
+  };
+
+  const uploadEdital = async (file) => {
+    if (!savedId) { setEditalError("Salve a apostila primeiro."); return; }
+    setEditalError("");
+    if (!file.name.toLowerCase().endsWith(".pdf")) { setEditalError("O edital deve ser um arquivo PDF."); return; }
+    if (file.size > 25 * 1024 * 1024) { setEditalError("Arquivo acima de 25 MB."); return; }
+    setEditalBusy(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const { data } = await api.post(`/admin/apostilas/${savedId}/upload-edital`, fd, { headers: { "Content-Type": "multipart/form-data" } });
+      setEditalName(data.edital_filename);
+    } catch (e) {
+      setEditalError(formatApiError(e.response?.data?.detail) || e.message);
+    } finally {
+      setEditalBusy(false);
+      if (editalRef.current) editalRef.current.value = "";
+    }
+  };
+
+  const removeEdital = async () => {
+    if (!savedId) return;
+    if (!window.confirm("Remover o edital desta página?")) return;
+    await api.delete(`/admin/apostilas/${savedId}/edital`);
+    setEditalName(null);
   };
 
   const removePdf = async () => {
@@ -599,7 +629,24 @@ function ApostilaForm({ initial, onClose, onSaved, onAddAnother }) {
                 </div>
               </div>
             </div>
-            {!savedId && <p className="text-xs text-slate-500 mt-2">Salve a apostila primeiro para enviar capa e PDF.</p>}
+            {!savedId && <p className="text-xs text-slate-500 mt-2">Salve a apostila primeiro para enviar capa, PDF e edital.</p>}
+            <div className="mt-5 border border-sky-200 bg-sky-50/60 p-4" data-testid="edital-section">
+              <div className="text-sm font-bold text-slate-900 mb-1 flex items-center gap-1"><FileText className="h-4 w-4" /> Edital do concurso (PDF) <span className="ml-2 text-[10px] font-mono uppercase tracking-wider bg-sky-600 text-white px-2 py-0.5">Grátis no site</span></div>
+              <p className="text-xs text-slate-600 mb-3">Fica disponível para qualquer visitante na página do produto, sem pagamento. Só a apostila é liberada após a compra.</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className={`flex-1 min-w-[200px] border px-3 py-2 text-xs font-mono break-all ${editalName ? "border-emerald-200 bg-emerald-50 text-emerald-700 font-bold" : "border-slate-200 bg-white text-slate-400"}`} data-testid="edital-name">
+                  {editalName ? `✓ ${editalName}` : "Nenhum edital enviado"}
+                </div>
+                <input ref={editalRef} type="file" accept="application/pdf,.pdf" onChange={(e) => e.target.files?.[0] && uploadEdital(e.target.files[0])} className="hidden" data-testid="edital-input" />
+                <button onClick={() => editalRef.current?.click()} disabled={!savedId || editalBusy} className="bg-slate-900 hover:bg-black disabled:opacity-50 text-white font-bold px-4 py-2 text-xs inline-flex items-center gap-2 transition-colors" data-testid="upload-edital">
+                  {editalBusy ? <><Loader2 className="h-3 w-3 animate-spin" /> Enviando…</> : <><Upload className="h-3 w-3" /> {editalName ? "Trocar edital" : "Enviar edital"}</>}
+                </button>
+                {editalName && (
+                  <button onClick={removeEdital} disabled={editalBusy} className="bg-red-50 hover:bg-red-100 text-red-700 font-bold py-2 px-3 text-xs transition-colors" data-testid="remove-edital" title="Remover edital"><Trash2 className="h-3 w-3" /></button>
+                )}
+              </div>
+              {editalError && <p className="text-xs text-red-600 mt-2" data-testid="edital-error">{editalError}</p>}
+            </div>
           </div>
         </div>
 

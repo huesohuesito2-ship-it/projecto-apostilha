@@ -30,6 +30,8 @@ from simulados import build_router as build_simulados_router
 from simulados_seed import SIMULADOS as SIM_SEED
 from emailer import send_managed_email, managed_email_available
 from catalog_utils import slugify, unique_path, sort_catalog, BADGES
+from storage import APP_NAME, get_object, put_object
+from starlette.concurrency import run_in_threadpool
 from pypdf import PdfReader, PdfWriter
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4
@@ -833,6 +835,56 @@ async def admin_upload_cover(apostila_id: str, file: UploadFile = File(...), _: 
     cover_url = f"/api/files/cover/{filename}"
     await db.apostilas.update_one({"id": apostila_id}, {"$set": {"cover_url": cover_url}})
     return {"ok": True, "cover_url": cover_url}
+
+
+EDITAL_MAX_BYTES = 25 * 1024 * 1024
+
+
+@api_router.post("/admin/apostilas/{apostila_id}/upload-edital")
+async def admin_upload_edital(apostila_id: str, file: UploadFile = File(...), _: dict = Depends(require_admin)):
+    if not await db.apostilas.find_one({"id": apostila_id}, {"_id": 1}):
+        raise HTTPException(status_code=404, detail="Apostila não encontrada")
+    if not (file.filename or "").lower().endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="O edital deve ser um arquivo PDF")
+    data = await file.read()
+    if not data.startswith(b"%PDF"):
+        raise HTTPException(status_code=400, detail="Arquivo inválido: não é um PDF")
+    if len(data) > EDITAL_MAX_BYTES:
+        raise HTTPException(status_code=413, detail="Edital muito grande (máximo 25 MB)")
+    path = f"{APP_NAME}/editais/{apostila_id}/{uuid.uuid4()}.pdf"
+    try:
+        result = await run_in_threadpool(put_object, path, data, "application/pdf")
+    except Exception as e:
+        logger.warning(f"Edital upload failed: {e}")
+        raise HTTPException(status_code=502, detail="Não foi possível salvar o edital agora. Tente novamente.")
+    fields = {"edital_path": result["path"], "edital_filename": file.filename, "edital_size": result.get("size", len(data))}
+    await db.apostilas.update_one({"id": apostila_id}, {"$set": fields})
+    return {"ok": True, **fields}
+
+
+@api_router.delete("/admin/apostilas/{apostila_id}/edital")
+async def admin_delete_edital(apostila_id: str, _: dict = Depends(require_admin)):
+    res = await db.apostilas.update_one(
+        {"id": apostila_id}, {"$unset": {"edital_path": "", "edital_filename": "", "edital_size": ""}})
+    if res.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Apostila não encontrada")
+    return {"ok": True}
+
+
+@api_router.get("/apostilas/{apostila_id}/edital")
+async def download_edital(apostila_id: str):
+    doc = await db.apostilas.find_one({"id": apostila_id, "is_published": True}, {"_id": 0})
+    if not doc or not doc.get("edital_path"):
+        raise HTTPException(status_code=404, detail="Edital não disponível")
+    try:
+        data, _ct = await run_in_threadpool(get_object, doc["edital_path"])
+    except Exception as e:
+        logger.warning(f"Edital download failed: {e}")
+        raise HTTPException(status_code=502, detail="Não foi possível carregar o edital agora.")
+    from urllib.parse import quote
+    name = quote(doc.get("edital_filename") or f"edital-{doc.get('org_slug', 'concurso')}.pdf")
+    return FastResponse(content=data, media_type="application/pdf",
+                        headers={"Content-Disposition": f"inline; filename=edital.pdf; filename*=UTF-8''{name}"})
 
 
 @api_router.delete("/admin/apostilas/{apostila_id}/pdf")
