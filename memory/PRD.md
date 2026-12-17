@@ -127,3 +127,9 @@ Site de venda de apostilas em PDF para concursos públicos (PM-GO, PF, INSS, PRF
 ## Backlog
 - P1: não salvar pedido pendente quando Mercado Pago falha; resetar cupom ao trocar de produto; mostrar de/por e selo na busca do header; "Destaque" só para is_featured.
 - P2: dividir AdminPage.jsx em módulos; decidir se selo inválido / original_price<=price devem ser ignorados (hoje retorna 400).
+
+## Changelog — Edital gratuito
+- Admin: campo "Edital do concurso (PDF)" no formulário da apostila (enviar/trocar/remover; requer apostila salva). Armazenado no Emergent Object Storage (backend/storage.py, prefixo concursoaprova/editais/).
+- Público: GET /api/apostilas/{id}/edital (sem login, só apostilas publicadas). Página do produto mostra "Ler edital" e "Baixar". A apostila paga continua só após pagamento aprovado.
+- Testes: /app/test_reports/iteration_9.json (backend 12/12, frontend 100%).
+- Backlog P2: apagar objeto antigo ao trocar edital; esconder edital_path nas respostas públicas; mostrar tamanho em KB quando < 1 MB; try/catch no remover edital.

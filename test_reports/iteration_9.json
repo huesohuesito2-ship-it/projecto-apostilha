@@ -1,0 +1,35 @@
+{
+  "summary": "Tested the free edital PDF feature end to end. Backend: 12/12 pytest tests pass, plus a separate check that a 26MB upload is rejected with 413. Admin UI: upload-edital is disabled with a 'save first' message until the apostila is created. After creating it, a .txt is refused in the browser, a fake .pdf gets the server's 400 message, and a valid PDF shows its filename in edital-name. 'Salvar alterações' keeps the edital, reopening edit shows the filename, and remove-edital clears it (it stays cleared after reopening, and the public page drops the section). The cover and paid PDF uploads still work. Public product page: logged-out visitors see edital-section with 'Ler edital' (target=_blank) and 'Baixar' (download attr = original filename), and the link returns 200 application/pdf with no auth. Apostilas without an edital (/concurso/pc-go/agente) show no section. The paid /api/files/pdf/{id} still returns 401 with no auth and 403 for a non-buyer. Desktop and mobile layouts look fine.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/admin/apostilas/{id}/upload-edital", "issue": "The 25MB limit is checked only after the whole upload is read into memory. It still returns 413 correctly."},
+      {"endpoint": "POST upload-edital (replace) / DELETE /api/admin/apostilas/{id}/edital / DELETE /api/admin/apostilas/{id}", "issue": "The old object is never deleted from object storage, so replaced or removed editais are left orphaned. Only the DB fields are unset."},
+      {"endpoint": "GET /api/apostilas, /api/apostilas/{id}, by-path", "issue": "Public responses include the internal edital_path (the storage path, not the key). This is harmless but unnecessary; a has_edital flag would do."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Product page edital-section", "issues": ["Small files show 'PDF · 0.0 MB'. Show KB when the file is under 1 MB."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iteration9_edital.py", "/app/test_reports/pytest/pytest_iteration9.xml"],
+  "action_items": [
+    "Optional: show the edital size in KB when it is under 1 MB on ApostilaDetailPage",
+    "Optional: delete the old storage object (or mark it is_deleted) when an edital is replaced or removed",
+    "Optional: stop exposing edital_path in public apostila responses"
+  ],
+  "critical_code_review_comments": [
+    "admin_duplicate_apostila copies edital_path/edital_filename to the copy. This is probably desired, but the copy then points to the same storage object.",
+    "removeEdital in AdminPage has no try/catch, so a failed delete fails silently with no edital-error shown.",
+    "AdminPage.jsx is well over 700 lines; consider splitting ApostilaForm into its own file."
+  ],
+  "updated_files": ["/app/backend/tests/test_iteration9_edital.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "None kept. TEST_Edital* apostilas and the test_edital_*@example.com user were created and deleted by id; verified 0 left.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Edital: POST /api/admin/apostilas/{id}/upload-edital (multipart 'file'), DELETE /api/admin/apostilas/{id}/edital, public GET /api/apostilas/{id}/edital (published only). Storage path prefix: concursoaprova/editais/. Admin password: ADMIN_PASSWORD from backend/.env via dotenv. In headless Chromium, clicking 'Ler edital' opens a new tab that never fires its load event (PDF viewer), so check the href with page.request instead."
+}
