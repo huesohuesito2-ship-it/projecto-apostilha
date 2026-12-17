@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { formatApiError } from "@/lib/api";
+import { api, formatApiError } from "@/lib/api";
 import { Loader2 } from "lucide-react";
 import { AuthShell, FormError, inputCls, labelCls } from "@/components/auth/AuthShell";
 import { PasswordField } from "@/components/auth/PasswordField";
@@ -16,6 +16,13 @@ export default function RegisterPage() {
   const [accepted, setAccepted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [referrer, setReferrer] = useState("");
+  const ref = localStorage.getItem("ref_code") || "";
+
+  useEffect(() => {
+    if (!ref) return;
+    api.get(`/referrals/${ref}`).then((r) => setReferrer(r.data.referrer_first_name)).catch(() => localStorage.removeItem("ref_code"));
+  }, [ref]);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -27,7 +34,8 @@ export default function RegisterPage() {
     if (!accepted) { setError("Aceite os termos de uso para continuar."); return; }
     setLoading(true);
     try {
-      const res = await register(name, email, password);
+      const res = await register(name, email, password, ref);
+      localStorage.removeItem("ref_code");
       navigate(`/verificar-email?email=${encodeURIComponent(res.email)}`);
     } catch (err) {
       setError(formatApiError(err.response?.data?.detail) || err.message);
@@ -48,6 +56,11 @@ export default function RegisterPage() {
         <h1 className="font-display text-3xl lg:text-4xl font-black tracking-tighter text-slate-900">Criar conta</h1>
         <p className="text-slate-600 mt-2 text-sm">Já tem conta? <Link to="/login" className="font-bold text-slate-900 hover:text-amber-600" data-testid="goto-login">Entrar</Link></p>
 
+        {referrer && (
+          <div className="mt-4 bg-amber-50 border border-amber-200 text-amber-900 text-sm px-4 py-3" data-testid="register-referral-banner">
+            Você foi indicado por <strong>{referrer}</strong>. Boa sorte nos estudos!
+          </div>
+        )}
         <FormError testid="register-error">{error}</FormError>
 
         <div className="mt-6 space-y-4">

@@ -92,7 +92,7 @@ export default function PaymentPixPage() {
 
             <div>
               <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500">Valor a pagar</div>
-              <div className="font-display font-black text-4xl text-slate-900 leading-tight" data-testid="pix-amount">{brl(order.amount)}</div>
+              <div className="font-display font-black text-4xl text-slate-900 leading-tight" data-testid="pix-amount">{brl(order.cash_amount ?? order.amount)}</div>
               <div className="inline-flex items-center gap-2 mt-3 bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold px-3 py-1.5" data-testid="pix-waiting">
                 <Clock className="h-3.5 w-3.5" aria-hidden="true" /> Aguardando pagamento
                 <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
@@ -122,7 +122,8 @@ export default function PaymentPixPage() {
           <div className="bg-white border border-slate-200 p-6" data-testid="order-summary">
             <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500 mb-3">Resumo do pedido</div>
             <div className="font-display font-bold text-slate-900">{order.apostila_title}</div>
-            <div className="mt-3 pt-3 border-t border-slate-100 flex justify-between text-sm"><span className="text-slate-500">Total</span><span className="font-bold text-slate-900">{brl(order.amount)}</span></div>
+            {order.balance_used > 0 && <div className="mt-3 pt-3 border-t border-slate-100 flex justify-between text-sm" data-testid="order-balance-used"><span className="text-slate-500">Pago com saldo</span><span className="font-bold text-emerald-600">−{brl(order.balance_used)}</span></div>}
+            <div className="mt-3 pt-3 border-t border-slate-100 flex justify-between text-sm"><span className="text-slate-500">{order.balance_used > 0 ? "Restante no PIX" : "Total"}</span><span className="font-bold text-slate-900">{brl(order.cash_amount ?? order.amount)}</span></div>
           </div>
 
           <div className="bg-white border border-slate-200 p-6">

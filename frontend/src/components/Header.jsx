@@ -1,12 +1,34 @@
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
+import { api, brl } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
-import { User as UserIcon, LogOut, LayoutDashboard, Menu, X, ShieldCheck, Lock, BadgeCheck, Search } from "lucide-react";
+import { User as UserIcon, LogOut, LayoutDashboard, Menu, X, ShieldCheck, Lock, BadgeCheck, Search, Wallet } from "lucide-react";
 import { SiteSearch } from "@/components/SiteSearch";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Logo } from "@/components/Logo";
 
 const navCls = ({ isActive }) =>
   `relative text-sm font-semibold py-2 transition-colors ${isActive ? "text-slate-900 after:absolute after:left-0 after:right-0 after:-bottom-0.5 after:h-0.5 after:bg-amber-400" : "text-slate-600 hover:text-slate-900"}`;
+
+function WalletBadge() {
+  const { user } = useAuth();
+  const { pathname } = useLocation();
+  const [balance, setBalance] = useState(null);
+
+  useEffect(() => {
+    if (!user) { setBalance(null); return undefined; }
+    const load = () => api.get("/wallet/summary").then((r) => setBalance(r.data.balance)).catch(() => {});
+    load();
+    window.addEventListener("wallet-updated", load);
+    return () => window.removeEventListener("wallet-updated", load);
+  }, [user, pathname]);
+
+  if (!user || balance === null) return null;
+  return (
+    <Link to="/saldo" className="text-sm font-bold text-slate-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-3 py-1.5 flex items-center gap-1.5 transition-colors" data-testid="header-balance-button">
+      <Wallet className="h-4 w-4" aria-hidden="true" /> Saldo: <span data-testid="header-balance-value">{brl(balance)}</span>
+    </Link>
+  );
+}
 
 export function Header() {
   const { user, logout } = useAuth();
@@ -58,6 +80,7 @@ export function Header() {
             <div className="hidden md:flex items-center gap-4 shrink-0">
               {user ? (
                 <>
+                  <WalletBadge />
                   <span className="text-sm text-slate-700 flex items-center gap-2 max-w-[150px] truncate" data-testid="header-user-name">
                     <span className="h-8 w-8 bg-slate-900 text-amber-400 grid place-items-center shrink-0"><UserIcon className="h-4 w-4" /></span>
                     <span className="truncate">{user.name}</span>
@@ -102,6 +125,7 @@ export function Header() {
               <Link to="/bancas" onClick={() => setOpen(false)} className="text-sm font-semibold" data-testid="mobile-nav-bancas">Bancas</Link>
               <Link to="/faq" onClick={() => setOpen(false)} className="text-sm font-semibold">FAQ</Link>
               {user && <Link to="/pedidos" onClick={() => setOpen(false)} className="text-sm font-semibold">Meus pedidos</Link>}
+              {user && <Link to="/saldo" onClick={() => setOpen(false)} className="text-sm font-semibold text-amber-700" data-testid="mobile-nav-wallet">Saldo e indicações</Link>}
               {user?.role === "admin" && <Link to="/donaspainel" onClick={() => setOpen(false)} className="text-sm font-semibold text-amber-700">Admin</Link>}
               {user ? (
                 <button onClick={() => { handleLogout(); setOpen(false); }} className="text-left text-sm font-semibold text-red-600">Sair</button>

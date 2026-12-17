@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
+import { BalanceToggle } from "@/components/wallet/BalanceToggle";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { api, brl, formatApiError } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
@@ -15,6 +16,7 @@ export default function SimuladoDetailPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [method, setMethod] = useState("pix");
+  const [useBalance, setUseBalance] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -47,9 +49,9 @@ export default function SimuladoDetailPage() {
     setBusy(true);
     setError("");
     try {
-      const { data } = await api.post("/orders", { simulado_id: id, payment_method: method });
+      const { data } = await api.post("/orders", { simulado_id: id, payment_method: method, use_balance: useBalance });
       if (data.mp_error) { setError(`Não foi possível processar agora: ${data.mp_error}`); setBusy(false); return; }
-      if (method === "card" && data.checkout_url) { window.location.href = data.checkout_url; return; }
+      if (method === "card" && data.checkout_url && data.status === "pending") { window.location.href = data.checkout_url; return; }
       navigate(`/pagamento/${data.id}`);
     } catch (e) {
       setError(formatApiError(e.response?.data?.detail) || e.message);
@@ -133,7 +135,8 @@ export default function SimuladoDetailPage() {
                 </>
               ) : (
                 <>
-                  <div className="grid grid-cols-2 gap-2 mt-5">
+                  <div className="mt-5"><BalanceToggle price={sim.price} useBalance={useBalance} setUseBalance={setUseBalance} /></div>
+                  <div className="grid grid-cols-2 gap-2">
                     {[["pix", "PIX", "Liberação imediata"], ["card", "Cartão", "Em até 12x"]].map(([v, t, d]) => (
                       <button key={v} onClick={() => setMethod(v)} className={`text-left p-3 border ${method === v ? "border-slate-900 bg-slate-50" : "border-slate-200"}`} data-testid={`simulado-method-${v}`}>
                         <div className="font-bold text-sm text-slate-900">{t}</div><div className="text-xs text-slate-500">{d}</div>

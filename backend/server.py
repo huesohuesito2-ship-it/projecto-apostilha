@@ -29,6 +29,7 @@ from pydantic import BaseModel, Field, EmailStr
 from simulados import build_router as build_simulados_router
 from simulados_seed import SIMULADOS as SIM_SEED
 from emailer import send_managed_email, managed_email_available
+import wallet as wallet_mod
 from catalog_utils import slugify, unique_path, sort_catalog, BADGES
 from storage import APP_NAME, get_object, put_object
 from starlette.concurrency import run_in_threadpool
@@ -264,6 +265,7 @@ class RegisterIn(BaseModel):
     name: str
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
+    ref: Optional[str] = None
 
 
 class LoginIn(BaseModel):
@@ -323,6 +325,7 @@ class OrderCreateIn(BaseModel):
     simulado_id: Optional[str] = None
     payment_method: Literal["pix", "card"]
     coupon_code: Optional[str] = None
+    use_balance: bool = False
 
 
 class CouponIn(BaseModel):
@@ -368,6 +371,46 @@ async def get_mp_sdk() -> Optional[mercadopago.SDK]:
     if not cfg or not cfg.get("access_token"):
         return None
     return mercadopago.SDK(cfg["access_token"])
+
+
+async def create_mp_payment(*, ref_id: str, amount: float, title: str, method: str, user: dict, back_path: str) -> dict:
+    sdk = await get_mp_sdk()
+    if not sdk:
+        return {"mp_error": "Mercado Pago não configurado pelo administrador"}
+    try:
+        front = os.environ.get("FRONTEND_URL", "")
+        req = mercadopago.config.RequestOptions()
+        req.custom_headers = {"x-idempotency-key": ref_id}
+        if method == "pix":
+            payment_data = {
+                "transaction_amount": amount, "description": title, "payment_method_id": "pix",
+                "payer": {"email": user["email"], "first_name": user["name"]},
+                "external_reference": ref_id, "notification_url": f"{front}/api/webhooks/mercadopago",
+            }
+            res = sdk.payment().create(payment_data, req)
+            resp = res.get("response", {})
+            if res.get("status") in (200, 201):
+                td = (resp.get("point_of_interaction", {}) or {}).get("transaction_data", {}) or {}
+                return {"mp_payment_id": str(resp.get("id")), "pix_qr_code": td.get("qr_code"),
+                        "pix_qr_code_base64": td.get("qr_code_base64"), "pix_copy_paste": td.get("qr_code")}
+            return {"mp_error": resp.get("message", "Erro ao gerar PIX")}
+        pref_data = {
+            "items": [{"title": title, "quantity": 1, "currency_id": "BRL", "unit_price": amount}],
+            "payer": {"email": user["email"], "name": user["name"]},
+            "external_reference": ref_id,
+            "back_urls": {"success": f"{front}{back_path}", "failure": f"{front}{back_path}", "pending": f"{front}{back_path}"},
+            "auto_return": "approved",
+            "notification_url": f"{front}/api/webhooks/mercadopago",
+            "payment_methods": {"excluded_payment_types": [{"id": "ticket"}, {"id": "atm"}], "installments": 12},
+        }
+        res = sdk.preference().create(pref_data, req)
+        resp = res.get("response", {})
+        if res.get("status") in (200, 201):
+            return {"mp_preference_id": resp.get("id"), "checkout_url": resp.get("init_point")}
+        return {"mp_error": resp.get("message", "Erro ao criar checkout")}
+    except Exception as e:
+        logger.exception("MP failed")
+        return {"mp_error": str(e)}
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -481,7 +524,7 @@ async def consume_code(email: str, purpose: str, code: str) -> None:
 
 
 def public_user(user: dict) -> dict:
-    return {k: user[k] for k in ("id", "name", "email", "role", "created_at")}
+    return {**{k: user[k] for k in ("id", "name", "email", "role", "created_at")}, "balance": user.get("balance", 0)}
 
 
 @api_router.post("/auth/register")
@@ -496,11 +539,15 @@ async def register(payload: RegisterIn, background_tasks: BackgroundTasks):
     if existing:
         name = existing["name"]
     else:
+        referrer = await db.users.find_one({"referral_code": wallet_mod.normalize_ref(payload.ref)}, {"_id": 0, "id": 1}) if payload.ref else None
+        new_id = str(uuid.uuid4())
         await db.users.insert_one({
-            "id": str(uuid.uuid4()), "name": name, "email": email,
+            "id": new_id, "name": name, "email": email,
             "password_hash": hash_password(payload.password), "role": "user", "email_verified": False,
+            "balance": 0.0, "referred_by": referrer["id"] if referrer else None,
             "created_at": now_iso(),
         })
+        await wallet_mod.ensure_referral_code(db, new_id)
     await issue_code(email, "verify", name, background_tasks)
     return {"ok": True, "verification_required": True, "email": email}
 
@@ -1099,9 +1146,24 @@ async def create_order(payload: OrderCreateIn, user: dict = Depends(get_current_
                 final_price = apply_coupon_discount(base_price, coupon)
                 discount_amount = round(base_price - final_price, 2)
                 coupon_used = coupon["code"]
-                await db.coupons.update_one({"code": coupon["code"]}, {"$inc": {"used_count": 1}})
 
+    # Cancel older unpaid orders for the same item so their reserved balance returns
+    item_key = "apostila_id" if item_type == "apostila" else "simulado_id"
+    async for old in db.orders.find({"user_id": user["id"], item_key: apostila["id"], "status": "pending", "balance_used": {"$gt": 0}}, {"_id": 0}):
+        await db.orders.update_one({"id": old["id"], "status": "pending"}, {"$set": {"status": "rejected", "updated_at": now_iso()}})
+        await wallet_mod.refund_balance_for_order(db, now_iso, old)
+
+    final_price = wallet_mod.money(final_price)
+    balance_used = 0.0
     order_id = str(uuid.uuid4())
+    if payload.use_balance and final_price > 0:
+        fresh = await db.users.find_one({"id": user["id"]}, {"_id": 0, "balance": 1})
+        want = min(wallet_mod.money((fresh or {}).get("balance", 0)), final_price)
+        if want > 0 and await wallet_mod.debit(db, now_iso, user["id"], want, "purchase", f"Compra com saldo · {apostila['title']}", order_id=order_id):
+            balance_used = want
+    cash_amount = wallet_mod.money(final_price - balance_used)
+    paid_by_balance = balance_used > 0 and cash_amount <= 0
+
     order_doc = {
         "id": order_id, "user_id": user["id"], "user_email": user["email"], "user_name": user["name"],
         "item_type": item_type,
@@ -1109,67 +1171,28 @@ async def create_order(payload: OrderCreateIn, user: dict = Depends(get_current_
         "simulado_id": apostila["id"] if item_type == "simulado" else None,
         "apostila_title": apostila["title"],
         "amount": final_price, "original_amount": base_price,
+        "balance_used": balance_used, "cash_amount": cash_amount,
         "coupon_code": coupon_used, "discount_amount": discount_amount,
-        "payment_method": payload.payment_method,
-        "status": "pending", "mp_payment_id": None, "mp_preference_id": None,
+        "payment_method": "balance" if paid_by_balance else payload.payment_method,
+        "status": "approved" if paid_by_balance else "pending", "mp_payment_id": None, "mp_preference_id": None,
         "pix_qr_code": None, "pix_qr_code_base64": None, "pix_copy_paste": None, "checkout_url": None,
         "created_at": now_iso(), "updated_at": now_iso(),
     }
     await db.orders.insert_one(order_doc.copy())
+    if coupon_used:
+        await db.coupons.update_one({"code": coupon_used}, {"$inc": {"used_count": 1}})
 
-    sdk = await get_mp_sdk()
-    payment_info = {}
-    if sdk:
-        try:
-            front = os.environ.get("FRONTEND_URL", "")
-            if payload.payment_method == "pix":
-                payment_data = {
-                    "transaction_amount": final_price,
-                    "description": f"{item_label}: {apostila['title']}",
-                    "payment_method_id": "pix",
-                    "payer": {"email": user["email"], "first_name": user["name"]},
-                    "external_reference": order_id,
-                    "notification_url": f"{front}/api/webhooks/mercadopago",
-                }
-                req = mercadopago.config.RequestOptions()
-                req.custom_headers = {"x-idempotency-key": order_id}
-                res = sdk.payment().create(payment_data, req)
-                resp = res.get("response", {})
-                if res.get("status") in (200, 201):
-                    poi = resp.get("point_of_interaction", {}) or {}
-                    td = poi.get("transaction_data", {}) or {}
-                    payment_info = {
-                        "mp_payment_id": str(resp.get("id")),
-                        "pix_qr_code": td.get("qr_code"),
-                        "pix_qr_code_base64": td.get("qr_code_base64"),
-                        "pix_copy_paste": td.get("qr_code"),
-                    }
-                else:
-                    payment_info = {"mp_error": resp.get("message", "Erro ao gerar PIX")}
-            else:
-                pref_data = {
-                    "items": [{"title": apostila["title"], "quantity": 1, "currency_id": "BRL", "unit_price": final_price}],
-                    "payer": {"email": user["email"], "name": user["name"]},
-                    "external_reference": order_id,
-                    "back_urls": {"success": f"{front}/pedidos", "failure": f"{front}/pedidos", "pending": f"{front}/pedidos"},
-                    "auto_return": "approved",
-                    "notification_url": f"{front}/api/webhooks/mercadopago",
-                    "payment_methods": {"excluded_payment_types": [{"id": "ticket"}, {"id": "atm"}], "installments": 12},
-                }
-                req = mercadopago.config.RequestOptions()
-                req.custom_headers = {"x-idempotency-key": order_id}
-                res = sdk.preference().create(pref_data, req)
-                resp = res.get("response", {})
-                if res.get("status") in (200, 201):
-                    payment_info = {"mp_preference_id": resp.get("id"), "checkout_url": resp.get("init_point")}
-                else:
-                    payment_info = {"mp_error": resp.get("message", "Erro ao criar checkout")}
-        except Exception as e:
-            logger.exception("MP failed")
-            payment_info = {"mp_error": str(e)}
-    else:
-        payment_info = {"mp_error": "Mercado Pago não configurado pelo administrador"}
+    if paid_by_balance:
+        await wallet_mod.settle_approved_order(db, now_iso, order_doc)
+        return clean_doc(order_doc)
 
+    payment_info = await create_mp_payment(ref_id=order_id, amount=cash_amount, title=f"{item_label}: {apostila['title']}",
+                                           method=payload.payment_method, user=user, back_path="/pedidos")
+    if payment_info.get("mp_error") and balance_used > 0:
+        await db.orders.update_one({"id": order_id}, {"$set": {"status": "rejected", "updated_at": now_iso()}})
+        await wallet_mod.refund_balance_for_order(db, now_iso, order_doc)
+        payment_info["balance_refunded"] = True
+        order_doc["status"] = "rejected"
     if payment_info:
         await db.orders.update_one({"id": order_id}, {"$set": {**payment_info, "updated_at": now_iso()}})
         order_doc.update(payment_info)
@@ -1200,6 +1223,10 @@ async def get_order(order_id: str, user: dict = Depends(get_current_user)):
                     if new_status != doc["status"]:
                         await db.orders.update_one({"id": order_id}, {"$set": {"status": new_status, "updated_at": now_iso()}})
                         doc["status"] = new_status
+                        if new_status == "approved":
+                            await wallet_mod.settle_approved_order(db, now_iso, doc)
+                        elif new_status == "rejected":
+                            await wallet_mod.refund_balance_for_order(db, now_iso, doc)
             except Exception:
                 logger.exception("Refresh MP failed")
     return doc
@@ -1258,7 +1285,17 @@ async def _apply_payment_status(sdk: mercadopago.SDK, payment_id: str):
     new_status = _map_mp_status(ms)
     order = await db.orders.find_one({"id": external_ref}, {"_id": 0})
     if not order:
+        topup = await db.topups.find_one({"id": external_ref}, {"_id": 0})
+        if topup:
+            if new_status == "approved":
+                await wallet_mod.credit_topup(db, now_iso, topup["id"])
+            elif topup["status"] != new_status and not topup.get("credited"):
+                await db.topups.update_one({"id": topup["id"]}, {"$set": {"status": new_status, "mp_payment_id": str(payment_id), "updated_at": now_iso()}})
         return
+    if new_status == "approved":
+        await wallet_mod.settle_approved_order(db, now_iso, order)
+    elif new_status == "rejected":
+        await wallet_mod.refund_balance_for_order(db, now_iso, order)
     if order["status"] != new_status:
         await db.orders.update_one({"id": external_ref},
             {"$set": {"status": new_status, "mp_payment_id": str(payment_id), "updated_at": now_iso()}})
@@ -1288,7 +1325,12 @@ async def admin_approve(order_id: str, background_tasks: BackgroundTasks, _: dic
     order = await db.orders.find_one({"id": order_id}, {"_id": 0})
     if not order:
         raise HTTPException(status_code=404, detail="Pedido não encontrado")
+    if order.get("balance_refunded"):
+        if not await wallet_mod.debit(db, now_iso, order["user_id"], order["balance_used"], "purchase", f"Compra com saldo · {order['apostila_title']}", order_id=order_id):
+            raise HTTPException(status_code=400, detail="O saldo usado neste pedido já foi devolvido e o cliente não tem mais saldo suficiente.")
+        await db.orders.update_one({"id": order_id}, {"$set": {"balance_refunded": False}})
     await db.orders.update_one({"id": order_id}, {"$set": {"status": "approved", "updated_at": now_iso()}})
+    await wallet_mod.settle_approved_order(db, now_iso, order)
     if order["status"] != "approved":
         front = os.environ.get("FRONTEND_URL", "")
         body = f"""
@@ -1303,9 +1345,12 @@ async def admin_approve(order_id: str, background_tasks: BackgroundTasks, _: dic
 
 @api_router.post("/admin/orders/{order_id}/reject")
 async def admin_reject(order_id: str, _: dict = Depends(require_admin)):
-    res = await db.orders.update_one({"id": order_id}, {"$set": {"status": "rejected", "updated_at": now_iso()}})
-    if res.matched_count == 0:
+    order = await db.orders.find_one({"id": order_id}, {"_id": 0})
+    if not order:
         raise HTTPException(status_code=404, detail="Pedido não encontrado")
+    await db.orders.update_one({"id": order_id}, {"$set": {"status": "rejected", "updated_at": now_iso()}})
+    if order["status"] != "approved":
+        await wallet_mod.refund_balance_for_order(db, now_iso, order)
     return {"ok": True}
 
 
@@ -1649,6 +1694,7 @@ async def on_shutdown():
     client.close()
 
 
+api_router.include_router(wallet_mod.build_router(db, get_current_user, now_iso, create_mp_payment, get_mp_sdk, _map_mp_status))
 api_router.include_router(build_simulados_router(db, get_current_user, require_admin, now_iso, get_jwt_secret))
 app.include_router(api_router)
 app.add_middleware(

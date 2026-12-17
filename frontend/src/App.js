@@ -26,12 +26,22 @@ import SimuladoDetailPage from "@/pages/SimuladoDetailPage";
 import SimuladoExamPage from "@/pages/SimuladoExamPage";
 import SimuladoResultPage from "@/pages/SimuladoResultPage";
 import MySimuladosPage from "@/pages/MySimuladosPage";
+import WalletPage from "@/pages/WalletPage";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [pathname]);
+  return null;
+}
+
+function RefCapture() {
+  const { search } = useLocation();
+  useEffect(() => {
+    const ref = new URLSearchParams(search).get("ref");
+    if (ref) localStorage.setItem("ref_code", ref.toUpperCase().slice(0, 16));
+  }, [search]);
   return null;
 }
 
@@ -54,6 +64,7 @@ function App() {
       <AuthProvider>
         <BrowserRouter>
           <ScrollToTop />
+          <RefCapture />
           <Routes>
             <Route element={<PublicLayout />}>
               <Route path="/" element={<LandingPage />} />
@@ -73,6 +84,7 @@ function App() {
               <Route path="/verificar-email" element={<VerifyEmailPage />} />
               <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
               <Route path="/pagamento/:orderId" element={<ProtectedRoute><PaymentPixPage /></ProtectedRoute>} />
+              <Route path="/saldo" element={<ProtectedRoute><WalletPage /></ProtectedRoute>} />
               <Route path="/pedidos" element={<ProtectedRoute><MyOrdersPage /></ProtectedRoute>} />
               <Route path="/ler/:apostilaId" element={<ProtectedRoute><PdfReaderPage /></ProtectedRoute>} />
               <Route path="/donaspainel" element={<AdminGate />} />

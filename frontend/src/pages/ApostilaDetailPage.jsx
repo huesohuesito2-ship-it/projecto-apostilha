@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { BalanceToggle } from "@/components/wallet/BalanceToggle";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { api, API, brl, formatApiError } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
@@ -33,6 +34,7 @@ export default function ApostilaDetailPage() {
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState("pix");
+  const [useBalance, setUseBalance] = useState(false);
   const [error, setError] = useState("");
   const [couponCode, setCouponCode] = useState("");
   const [coupon, setCoupon] = useState(null);
@@ -98,7 +100,7 @@ export default function ApostilaDetailPage() {
     if (!user) { navigate(`/login?redirect=${encodeURIComponent(apostilaPath(apostila))}`); return; }
     setCreating(true);
     try {
-      const body = { apostila_id: id, payment_method: paymentMethod };
+      const body = { apostila_id: id, payment_method: paymentMethod, use_balance: useBalance };
       if (coupon) body.coupon_code = coupon.code;
       const { data } = await api.post("/orders", body);
       if (data.mp_error) {
@@ -106,7 +108,7 @@ export default function ApostilaDetailPage() {
         setCreating(false);
         return;
       }
-      if (paymentMethod === "card" && data.checkout_url) {
+      if (paymentMethod === "card" && data.checkout_url && data.status === "pending") {
         window.location.href = data.checkout_url;
         return;
       }
@@ -263,6 +265,8 @@ export default function ApostilaDetailPage() {
                     </div>
                   )}
                 </div>
+
+                <BalanceToggle price={finalPrice} useBalance={useBalance} setUseBalance={setUseBalance} />
 
                 <div className="space-y-3 mb-5">
                   <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500">Forma de pagamento</div>
