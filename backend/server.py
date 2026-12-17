@@ -624,8 +624,14 @@ async def list_apostilas(organization: Optional[str] = None, featured: Optional[
     if pinned is True:
         query["is_pinned"] = True
     docs = sort_catalog(await db.apostilas.find(query, {"_id": 0}).to_list(500))
+    ratings = {r["_id"]: r async for r in db.reviews.aggregate([
+        {"$match": {"apostila_id": {"$in": [d["id"] for d in docs]}}},
+        {"$group": {"_id": "$apostila_id", "avg": {"$avg": "$rating"}, "count": {"$sum": 1}}},
+    ])}
     for d in docs:
-        await _attach_rating(d)
+        r = ratings.get(d["id"])
+        d["rating_avg"] = round(r["avg"], 1) if r else 0
+        d["rating_count"] = r["count"] if r else 0
     return docs
 
 
@@ -652,7 +658,7 @@ async def global_search(q: str = ""):
         return all(t in hay or slugify(t) in hay for t in terms)
 
     aps = [d for d in sort_catalog(await db.apostilas.find({"is_published": True}, {"_id": 0}).to_list(1000)) if match(d)]
-    sims = [d for d in await db.simulados.find({"is_published": True, "is_deleted": {"$ne": True}}, {"_id": 0}).to_list(500) if match(d)]
+    sims = [d for d in await db.simulados.find({"is_published": True, "deleted": {"$ne": True}}, {"_id": 0}).to_list(500) if match(d)]
     pick = lambda d, extra: {k: d.get(k) for k in ("id", "title", "organization", "role_target", "banca", *extra)}
     return {
         "apostilas": [pick(d, ("price", "original_price", "org_slug", "role_slug", "badge")) for d in aps[:8]],
@@ -1647,7 +1653,8 @@ api_router.include_router(build_simulados_router(db, get_current_user, require_a
 app.include_router(api_router)
 app.add_middleware(
     CORSMiddleware,
-    allow_origin_regex=r"https?://(localhost|127\.0\.0\.1|.*\.preview\.emergentagent\.com|.*\.emergentagent\.com)(:\d+)?",
+    allow_origins=[o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip() and o.strip() != "*"],
+    allow_origin_regex=r"https?://(localhost|127\.0\.0\.1|.*\.preview\.emergentagent\.com|.*\.emergentagent\.com|.*\.emergent\.host)(:\d+)?",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
