@@ -36,7 +36,7 @@ export default function ConcursoPage() {
   return (
     <div className="bg-slate-50 min-h-screen" data-testid="concurso-page">
       <section className="relative overflow-hidden bg-slate-950 text-white border-b-4 border-amber-400">
-        <BannerBackdrop concurso={concurso} />
+        <BannerBackdrop concurso={concurso} fanClassName="hidden sm:block" />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/70 to-slate-950/30" />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-10 pb-12 sm:pt-16 sm:pb-16">
           <Link to="/apostilas" className="text-sm text-slate-300 hover:text-white inline-flex items-center gap-1 mb-8" data-testid="concurso-back"><ArrowLeft className="h-4 w-4" /> Todas as apostilas</Link>

@@ -31,7 +31,15 @@ def build_router(db, require_admin, now_iso, cover_dir: Path):
                 stats[row["_id"]] = row
         return stats
 
-    def shape(doc, stat):
+    async def sample_covers():
+        out = {}
+        async for a in db.apostilas.find({"is_published": True}, {"_id": 0, "organization": 1, "role_target": 1, "title": 1, "cover_url": 1}).sort("created_at", -1):
+            lst = out.setdefault(a.get("organization"), [])
+            if len(lst) < 3:
+                lst.append({"organization": a.get("organization"), "role_target": a.get("role_target", ""), "title": a.get("title", ""), "cover_url": a.get("cover_url")})
+        return out
+
+    def shape(doc, stat, samples=None):
         stat = stat or {}
         slug = doc.get("slug") or slugify(doc["name"])
         return {
@@ -39,18 +47,20 @@ def build_router(db, require_admin, now_iso, cover_dir: Path):
             "description": doc.get("description", ""), "banca": doc.get("banca", ""),
             "banner_url": doc.get("banner_url"), "is_published": doc.get("is_published", True),
             "apostila_count": stat.get("count", 0), "min_price": stat.get("min_price"),
+            "samples": samples or [],
         }
 
     async def merged(published_only: bool):
         stats = await apostila_stats(published_only)
+        covers = await sample_covers()
         docs = await db.concursos.find({}, {"_id": 0}).sort("created_at", 1).to_list(500)
         out, seen = [], set()
         for d in docs:
             seen.add(d["name"])
-            out.append(shape(d, stats.get(d["name"])))
+            out.append(shape(d, stats.get(d["name"]), covers.get(d["name"])))
         for name, stat in stats.items():
             if name not in seen:
-                out.append(shape({"name": name, "slug": stat.get("slug") or slugify(name), "is_published": True}, stat))
+                out.append(shape({"name": name, "slug": stat.get("slug") or slugify(name), "is_published": True}, stat, covers.get(name)))
         return out
 
     @router.get("/concursos")

@@ -1,18 +1,38 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Layers } from "lucide-react";
-import { paletteFor } from "@/components/CoverArt";
+import { paletteFor, CoverArt } from "@/components/CoverArt";
 import { brl } from "@/lib/api";
 
-export function BannerBackdrop({ concurso, className = "" }) {
+const TILT = [-7, 0, 7];
+
+function CoverFan({ samples, name }) {
+  const list = (samples && samples.length ? samples : [{ organization: name, role_target: "" }]).slice(0, 3);
+  const tilts = list.length === 1 ? [0] : list.length === 2 ? [-5, 5] : TILT;
+  return (
+    <div className="absolute right-4 sm:right-6 top-4 bottom-[4.5rem] flex items-center justify-end pointer-events-none" data-testid="concurso-cover-fan" aria-hidden="true">
+      {list.map((a, i) => (
+        <div key={i} className={`h-full aspect-[3/4] shrink-0 overflow-hidden shadow-[0_18px_40px_-10px_rgba(0,0,0,0.7)] border border-white/10 ${i > 0 ? "-ml-[22%]" : ""}`} style={{ transform: `rotate(${tilts[i]}deg)`, zIndex: i === 1 ? 2 : 1 }}>
+          {a.cover_url
+            ? <img src={`${process.env.REACT_APP_BACKEND_URL}${a.cover_url}`} alt="" className="w-full h-full object-cover" />
+            : <CoverArt apostila={a} />}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function BannerBackdrop({ concurso, className = "", fanClassName = "" }) {
   const p = paletteFor(concurso.name);
   if (concurso.banner_url) {
     return <img src={`${process.env.REACT_APP_BACKEND_URL}${concurso.banner_url}`} alt="" className={`absolute inset-0 w-full h-full object-cover ${className}`} />;
   }
   return (
-    <div className={`absolute inset-0 ${className}`} style={{ background: `linear-gradient(135deg, ${p.from}, ${p.to})` }}>
-      <div className="absolute inset-0 bg-grid-dark opacity-40" />
-      <div className="absolute -right-6 -bottom-8 font-display font-black text-white/5 text-[8rem] leading-none select-none" aria-hidden="true">{concurso.name.slice(0, 3).toUpperCase()}</div>
-    </div>
+    <>
+      <div className={`absolute inset-0 ${className}`} style={{ background: `radial-gradient(110% 90% at 25% 15%, ${p.to} 0%, ${p.from} 72%)` }}>
+        <div className="absolute inset-0 opacity-60" style={{ backgroundImage: `repeating-linear-gradient(135deg, ${p.accent}1f 0, ${p.accent}1f 1px, transparent 1px, transparent 14px)` }} />
+      </div>
+      <div className={fanClassName}><CoverFan samples={concurso.samples} name={concurso.name} /></div>
+    </>
   );
 }
 
@@ -20,8 +40,8 @@ export function ConcursoBanner({ c }) {
   const n = c.apostila_count;
   return (
     <Link to={`/concurso/${c.slug}`} className="group relative block aspect-[16/10] overflow-hidden bg-slate-900 border-b-4 border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-300" data-testid={`concurso-banner-${c.slug}`}>
-      <BannerBackdrop concurso={c} className="transition-transform duration-500 group-hover:scale-105" />
-      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent" />
+      <BannerBackdrop concurso={c} />
+      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 p-5">
         <div className="font-display font-black text-white text-xl sm:text-2xl leading-tight tracking-tight">{c.name}</div>
         <div className="mt-2 flex items-center justify-between gap-3 text-[11px] font-mono uppercase tracking-wider text-slate-200">
