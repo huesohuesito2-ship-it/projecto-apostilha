@@ -43,6 +43,7 @@ export function Footer() {
           <div className="md:col-span-4">
             <h4 className="text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-amber-400 mb-5">Suporte e políticas</h4>
             <ul className="space-y-3 text-sm">
+              <li><Link to="/bancas" className={linkCls} data-testid="footer-bancas">Guia das bancas</Link></li>
               <li><Link to="/faq" className={linkCls} data-testid="footer-faq">Perguntas frequentes</Link></li>
               <li className="text-slate-400 flex items-center gap-2"><FileText className="h-4 w-4 text-slate-500" /> Termos de uso e privacidade</li>
               <li className="text-slate-400 flex items-center gap-2"><Mail className="h-4 w-4 text-slate-500" /> Atendimento por e-mail</li>

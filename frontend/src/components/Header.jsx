@@ -45,6 +45,7 @@ export function Header() {
               <NavLink to="/" end className={navCls} data-testid="nav-home">Início</NavLink>
               <NavLink to="/apostilas" className={navCls} data-testid="nav-catalog">Apostilas</NavLink>
               <NavLink to="/simulados" className={navCls} data-testid="nav-simulados">Simulados</NavLink>
+              <NavLink to="/bancas" className={navCls} data-testid="nav-bancas">Bancas</NavLink>
               <NavLink to="/faq" className={navCls} data-testid="nav-faq">FAQ</NavLink>
               {user && <NavLink to="/pedidos" className={navCls} data-testid="nav-orders">Meus pedidos</NavLink>}
               {user?.role === "admin" && (
@@ -98,6 +99,7 @@ export function Header() {
               <Link to="/" onClick={() => setOpen(false)} className="text-sm font-semibold">Início</Link>
               <Link to="/apostilas" onClick={() => setOpen(false)} className="text-sm font-semibold">Apostilas</Link>
               <Link to="/simulados" onClick={() => setOpen(false)} className="text-sm font-semibold" data-testid="mobile-nav-simulados">Simulados</Link>
+              <Link to="/bancas" onClick={() => setOpen(false)} className="text-sm font-semibold" data-testid="mobile-nav-bancas">Bancas</Link>
               <Link to="/faq" onClick={() => setOpen(false)} className="text-sm font-semibold">FAQ</Link>
               {user && <Link to="/pedidos" onClick={() => setOpen(false)} className="text-sm font-semibold">Meus pedidos</Link>}
               {user?.role === "admin" && <Link to="/donaspainel" onClick={() => setOpen(false)} className="text-sm font-semibold text-amber-700">Admin</Link>}
