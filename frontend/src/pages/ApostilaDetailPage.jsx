@@ -57,6 +57,11 @@ export default function ApostilaDetailPage() {
   }, [routeId, org, role]);
 
   useEffect(() => {
+    document.body.classList.add("has-buy-bar");
+    return () => document.body.classList.remove("has-buy-bar");
+  }, []);
+
+  useEffect(() => {
     if (!id) return;
     api.get(`/apostilas/${id}/reviews`).then((r) => setReviews(r.data)).catch(() => {});
   }, [id]);
@@ -255,8 +260,8 @@ export default function ApostilaDetailPage() {
                   ) : (
                     <div>
                       <div className="flex gap-2">
-                        <input type="text" placeholder="Ex: PRIMEIRO10" value={couponCode} onChange={(e) => setCouponCode(e.target.value.toUpperCase())} className="flex-1 px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm font-mono uppercase" data-testid="coupon-input" />
-                        <button onClick={applyCoupon} disabled={couponLoading || !couponCode} className="bg-slate-900 hover:bg-black disabled:opacity-50 text-white font-bold px-4 py-2 text-xs uppercase tracking-wider transition-colors" data-testid="coupon-apply">
+                        <input type="text" placeholder="Ex: PRIMEIRO10" value={couponCode} onChange={(e) => setCouponCode(e.target.value.toUpperCase())} className="flex-1 min-w-0 px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm font-mono uppercase" data-testid="coupon-input" />
+                        <button onClick={applyCoupon} disabled={couponLoading || !couponCode} className="shrink-0 bg-slate-900 hover:bg-black disabled:opacity-50 text-white font-bold px-4 py-2 text-xs uppercase tracking-wider transition-colors" data-testid="coupon-apply">
                           {couponLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Aplicar"}
                         </button>
                       </div>

@@ -40,10 +40,10 @@ export function ReferralCard({ wallet }) {
       <div className="text-xs text-slate-500 mt-2 font-mono">Código: <strong className="text-slate-900" data-testid="referral-code">{wallet.referral_code}</strong></div>
 
       <dl className="grid grid-cols-3 gap-3 mt-6">
-        {[["Cadastros", wallet.referred_count, "referral-stat-signups"], ["Compraram", wallet.buyers_count, "referral-stat-buyers"], ["Ganho total", brl(wallet.total_earned), "referral-stat-earned"]].map(([t, v, id]) => (
+        {[["Cadastros", wallet.referred_count, "referral-stat-signups"], ["Compraram", wallet.buyers_count, "referral-stat-buyers"], ["Ganho", brl(wallet.total_earned), "referral-stat-earned"]].map(([t, v, id]) => (
           <div key={t} className="border border-slate-200 p-3 sm:p-4">
             <dt className="text-[10px] font-mono uppercase tracking-wider text-slate-500 min-h-[2.2em] flex items-end">{t}</dt>
-            <dd className="font-display font-black text-lg sm:text-2xl text-slate-900 mt-1 break-words" data-testid={id}>{v}</dd>
+            <dd className="font-display font-black text-lg sm:text-2xl text-slate-900 mt-1 whitespace-nowrap" data-testid={id}>{v}</dd>
           </div>
         ))}
       </dl>

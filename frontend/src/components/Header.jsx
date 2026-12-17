@@ -25,7 +25,7 @@ function WalletBadge({ compact = false, onClick }) {
   if (!user || balance === null) return null;
   return (
     <Link to="/saldo" onClick={onClick} className={`font-bold text-slate-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 flex items-center gap-1.5 transition-colors ${compact ? "text-xs px-2 py-1.5" : "text-sm px-3 py-1.5"}`} data-testid={compact ? "header-balance-compact" : "header-balance-button"}>
-      <Wallet className="h-4 w-4" aria-hidden="true" /> {!compact && "Saldo:"} <span data-testid={compact ? "header-balance-compact-value" : "header-balance-value"}>{brl(balance)}</span>
+      {!compact && <Wallet className="h-4 w-4" aria-hidden="true" />} {!compact && "Saldo:"} <span data-testid={compact ? "header-balance-compact-value" : "header-balance-value"}>{brl(balance)}</span>
     </Link>
   );
 }
@@ -101,11 +101,11 @@ export function Header() {
             </div>
 
             <div className="flex items-center gap-1 lg:hidden">
-              <WalletBadge compact />
-              <button className="p-2.5" onClick={() => { setSearchOpen(!searchOpen); setOpen(false); }} aria-label="Buscar" data-testid="mobile-search-toggle">
+              <span className="max-[379px]:hidden"><WalletBadge compact /></span>
+              <button className="p-2" onClick={() => { setSearchOpen(!searchOpen); setOpen(false); }} aria-label="Buscar" data-testid="mobile-search-toggle">
                 {searchOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
               </button>
-              <button className="md:hidden p-2.5" onClick={() => { setOpen(!open); setSearchOpen(false); }} aria-label="Abrir menu" data-testid="mobile-menu-toggle">
+              <button className="md:hidden p-2" onClick={() => { setOpen(!open); setSearchOpen(false); }} aria-label="Abrir menu" data-testid="mobile-menu-toggle">
                 {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
               </button>
             </div>
@@ -121,6 +121,7 @@ export function Header() {
         {open && (
           <div className="md:hidden border-t border-slate-200 bg-white" data-testid="mobile-menu">
             <div className="px-4 py-2 flex flex-col [&>a]:py-3 [&>a]:border-b [&>a]:border-slate-100 [&>button]:py-3">
+              {user && <div className="py-3 border-b border-slate-100 flex"><WalletBadge onClick={() => setOpen(false)} /></div>}
               <Link to="/" onClick={() => setOpen(false)} className="text-sm font-semibold">Início</Link>
               <Link to="/apostilas" onClick={() => setOpen(false)} className="text-sm font-semibold">Apostilas</Link>
               <Link to="/simulados" onClick={() => setOpen(false)} className="text-sm font-semibold" data-testid="mobile-nav-simulados">Simulados</Link>

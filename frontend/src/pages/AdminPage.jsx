@@ -991,8 +991,8 @@ function CouponsTab() {
                   <td className="px-4 py-3 text-slate-500 text-xs">{c.valid_until ? new Date(c.valid_until).toLocaleDateString("pt-BR") : "—"}</td>
                   <td className="px-4 py-3 text-slate-700">{c.used_count}{c.max_uses > 0 ? ` / ${c.max_uses}` : ""}</td>
                   <td className="px-4 py-3">{c.is_active ? <span className="text-[10px] font-mono uppercase tracking-wider bg-emerald-100 text-emerald-700 px-2 py-1">Ativo</span> : <span className="text-[10px] font-mono uppercase tracking-wider bg-slate-100 text-slate-600 px-2 py-1">Inativo</span>}</td>
-                  <td className="px-4 py-3 text-right">
-                    <button onClick={() => openUsage(c)} className="text-slate-700 hover:text-amber-600 mr-3" title="Ver histórico de uso" data-testid={`usage-coupon-${c.id}`}><BarChart3 className="h-4 w-4 inline" /></button>
+                  <td className="px-4 py-3 text-right whitespace-nowrap">
+                    <button onClick={() => openUsage(c)} className="text-slate-700 hover:text-amber-600 h-10 w-10 inline-grid place-items-center" title="Ver histórico de uso" data-testid={`usage-coupon-${c.id}`}><BarChart3 className="h-4 w-4 inline" /></button>
                     <button onClick={() => startEdit(c)} className="text-slate-700 hover:text-amber-600 h-10 w-10 inline-grid place-items-center" data-testid={`edit-coupon-${c.id}`}><Pencil className="h-4 w-4" /></button>
                     <button onClick={() => remove(c.id)} className="text-slate-700 hover:text-red-600 h-10 w-10 inline-grid place-items-center" data-testid={`delete-coupon-${c.id}`}><Trash2 className="h-4 w-4" /></button>
                   </td>

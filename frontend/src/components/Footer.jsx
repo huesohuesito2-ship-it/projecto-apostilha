@@ -16,7 +16,7 @@ export function Footer() {
   const { user } = useAuth();
   return (
     <footer className="bg-slate-950 text-slate-300 mt-0 border-t-4 border-amber-400" data-testid="site-footer">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-16 pb-8 max-lg:pb-28">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-16 pb-8">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12">
           <div className="md:col-span-5">
             <Logo variant="full" theme="dark" showTagline={false} className="mb-5" />

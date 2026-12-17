@@ -112,3 +112,6 @@ html { scroll-behavior: smooth; }
 @media (max-width: 767px) {
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea { font-size: 16px; }
 }
+
+body.has-buy-bar [data-testid="site-footer"] > div { padding-bottom: 7rem; }
+@media (min-width: 1024px) { body.has-buy-bar [data-testid="site-footer"] > div { padding-bottom: 2rem; } }

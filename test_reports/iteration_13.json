@@ -1,0 +1,32 @@
+{
+  "summary": "Mobile regression re-check of iteration_12 fixes (frontend only). Devices: iPhone 14 (390x844, DPR3, iOS UA), Pixel 7 (412x915, Android UA), 360x640. Pages: /, /apostilas, /concurso/cbm-go/soldado, /simulados, 2 simulado details, /bancas, /faq, /login, /cadastro, /esqueci-senha, logged-in /saldo (+TopupPanel), /pedidos, /meus-simulados, admin /donaspainel tabs Simulados/Pedidos/Cupons/Avaliações. FIXED and verified: no horizontal overflow on every page except one (below); footer no longer covered by the buy bar (bar top 589, last footer text bottom 546 at 360x640); simulado detail aside now comes before 'Sobre'; mobile menu rows 44-45px with dividers and include Meus pedidos/Meus simulados/Indique e ganhe 20%/Sair; search and menu close each other; compact balance chip shows (R$ 60,00); footer hides Entrar/Criar conta when logged in and shows them when logged out; ReferralCard gift box is 40x40; TopupPanel submit is full width; AdminSimulados table has 12px cell padding, min-width 820, and scrolls inside its card; coupon usage panel and close X stay inside the scroller at scrollLeft 0 and max; edit/delete coupon and delete-review are 40x40; Aprovar/Rejeitar are 73-77x36. 4 problems remain (below).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Header logo when logged in (Header.jsx brand-link + Logo.jsx)", "issue": "The brand link has 'min-w-0 shrink', but the 'ConcursoAprova' text is whitespace-nowrap, so it runs under the balance chip and is hidden. Text right edge is 195px. Chip left edge is 190px at 390 (the last 'a' is cut) and 160px at 360 (only 'ConcursoAp' is visible). Fine at 412 and when logged out. The row needs about 403px at 360. Fix: make the brand link shrink-0 and save about 45px, e.g. hide the Wallet icon in the compact chip, use p-2 instead of p-2.5 on the search and menu buttons, use h-8 w-8 for the logo image below sm, or hide the logo text below 400px when logged in.", "selector": "[data-testid=brand-link], [data-testid=header-balance-compact]", "priority": "HIGH"},
+      {"component": "Coupon row on the apostila detail page (ApostilaDetailPage.jsx line 258-259)", "issue": "STILL OVERFLOWS at 360px. [coupon-apply] spans L280 to R370, so the layout viewport widens to 370 (innerWidth 370 vs clientWidth 360) and the page scrolls sideways. Cause: the input is 'flex-1' without 'min-w-0', and its intrinsic width (size=20 at 16px font) will not shrink. Fix: add 'min-w-0' to [data-testid=coupon-input] and 'shrink-0' to [data-testid=coupon-apply].", "selector": "[data-testid=coupon-input], [data-testid=coupon-apply]", "priority": "HIGH"},
+      {"component": "Admin Coupons usage icon (AdminPage.jsx line 995)", "issue": "NOT FIXED. [usage-coupon-*] is still 16x20px (no h-10 w-10, only mr-3), while edit and delete are 40x40. It also wraps onto its own line above edit/delete in the Ações cell. Fix: use the same 'h-10 w-10 inline-grid place-items-center' and remove mr-3. Consider whitespace-nowrap on the Ações td so the 3 icons stay in one row.", "selector": "[data-testid^=usage-coupon-]", "priority": "MEDIUM"},
+      {"component": "/saldo referral stat cards (ReferralCard.jsx)", "issue": "The 'GANHO TOTAL' label wraps to 2 lines, so its value sits 8px lower than the 'Cadastros' and 'Compraram' values (dd top 897/897/905 at 390). At 360 the value 'R$ 0,00' also breaks into 2 lines ('R$ 0,0' / '0', height 56). Fix: whitespace-nowrap on the value with a smaller font on mobile (text-base), and flex-col justify-between on the cards, or a shorter label ('Ganho').", "selector": "ReferralCard dl dt/dd", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Minor tap targets (not blocking)", "issues": ["[admin-logout-mobile] is 49x20.", "[topup-close] is 47x20.", "Aprovar/Rejeitar are 36px tall (below 40).", "[forgot-password-link] is 144x15.", "[register-terms] checkbox is 13x16.", "[manage-questions-*] is 96x30."]},
+      {"screen": "Footer on mobile pages without a buy bar", "issues": ["'max-lg:pb-28' is applied to the footer on every page, so pages without the mobile buy bar (/saldo, /pedidos, /faq ...) have about 80px of extra empty dark space at the bottom. Apply the extra padding only when the buy bar is mounted."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/mobile_audit_lib.py", "/app/tests/mobile_audit_metrics.js", "/app/tests/mobile_shots/"],
+  "action_items": [
+    "Header: stop the logo text running under the balance chip when logged in at 360-390px (brand-link shrink-0 + slimmer chip/icons)",
+    "ApostilaDetailPage coupon row: add min-w-0 to the input and shrink-0 to the button (360px overflow of 10px)",
+    "AdminPage line 995: make usage-coupon a 40x40 inline-grid like edit/delete; keep the actions in one row",
+    "ReferralCard stats: keep values on one line and aligned",
+    "Optional: make the remaining small tap targets bigger; apply the footer bottom padding only when the buy bar is shown"
+  ],
+  "critical_code_review_comments": ["AdminPage.jsx is 1387 lines; split it into per-tab components.", "Header brand-link 'min-w-0 shrink' together with a whitespace-nowrap child gives visual overlap instead of truncation."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "~85% (all 13 requested fix checks pass except coupon-row overflow at 360 and the usage icon; new issue: logged-in logo clipped)"},
+  "seed_data_creation": "Created test user test_mob13_1797542073@example.com (id 2a8b4ce7-6344-4a8c-9855-a6f14e7200a1), credited R$60 via wallet.credit. A stale /tmp/credit.py left by a previous agent also credited +R$60 to the earlier test user 04ace858-7521-4505-b6b6-13f1be0cebb1 (a test account, not seed data). No records were deleted.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Load the lib with G={'page':page}; exec(open('/app/tests/mobile_audit_lib.py').read(), G), then use G['make_ctx'] and G['audit']. A plain exec does not export its names inside the async wrapper. On is_mobile contexts, overflow shows up as innerWidth > clientWidth, not as scrollWidth > innerWidth, so compare against clientWidth. Admin mobile tabs: [data-testid=mobile-tab-<id>]."
+}
