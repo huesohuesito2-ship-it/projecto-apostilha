@@ -70,6 +70,11 @@ export default function MyOrdersPage() {
           <SummaryCard icon={ShoppingBag} label="Total de pedidos" value={orders.length} tone="text-slate-900" testid="summary-total" />
         </div>
 
+        <Link to="/saldo" className="flex items-center justify-between gap-4 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-5 py-4 mb-8 transition-colors" data-testid="orders-referral-banner">
+          <span className="text-sm text-slate-900"><strong>Indique e ganhe 20%</strong> de cada compra dos seus indicados em saldo. Pegue seu link de indicação.</span>
+          <span className="text-sm font-bold text-slate-900 whitespace-nowrap">Ver meu link →</span>
+        </Link>
+
         {orders.length > 0 && (
           <div className="flex flex-wrap gap-2 mb-5" role="tablist" aria-label="Filtrar pedidos">
             {FILTERS.map((f) => (

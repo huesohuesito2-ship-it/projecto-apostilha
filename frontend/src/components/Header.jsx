@@ -70,6 +70,7 @@ export function Header() {
               <NavLink to="/bancas" className={navCls} data-testid="nav-bancas">Bancas</NavLink>
               <NavLink to="/faq" className={navCls} data-testid="nav-faq">FAQ</NavLink>
               {user && <NavLink to="/pedidos" className={navCls} data-testid="nav-orders">Meus pedidos</NavLink>}
+              <NavLink to="/saldo" className={navCls} data-testid="nav-referral">Indique e ganhe</NavLink>
               {user?.role === "admin" && (
                 <Link to="/donaspainel" className="text-sm font-semibold text-amber-700 hover:text-amber-800 flex items-center gap-1" data-testid="nav-admin">
                   <LayoutDashboard className="h-4 w-4" /> Admin
@@ -125,7 +126,7 @@ export function Header() {
               <Link to="/bancas" onClick={() => setOpen(false)} className="text-sm font-semibold" data-testid="mobile-nav-bancas">Bancas</Link>
               <Link to="/faq" onClick={() => setOpen(false)} className="text-sm font-semibold">FAQ</Link>
               {user && <Link to="/pedidos" onClick={() => setOpen(false)} className="text-sm font-semibold">Meus pedidos</Link>}
-              {user && <Link to="/saldo" onClick={() => setOpen(false)} className="text-sm font-semibold text-amber-700" data-testid="mobile-nav-wallet">Saldo e indicações</Link>}
+              <Link to="/saldo" onClick={() => setOpen(false)} className="text-sm font-semibold text-amber-700" data-testid="mobile-nav-wallet">Indique e ganhe 20%</Link>
               {user?.role === "admin" && <Link to="/donaspainel" onClick={() => setOpen(false)} className="text-sm font-semibold text-amber-700">Admin</Link>}
               {user ? (
                 <button onClick={() => { handleLogout(); setOpen(false); }} className="text-left text-sm font-semibold text-red-600">Sair</button>
