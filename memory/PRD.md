@@ -143,3 +143,9 @@ Site de venda de apostilas em PDF para concursos públicos (PM-GO, PF, INSS, PRF
 - Backend: `backend/wallet.py`; coleções `wallet_transactions`, `topups`; campos em `users`: balance, referral_code, referred_by
 - ⚠️ Definir `FRONTEND_URL` (https://seu-dominio) no backend/.env na VPS: usado em links dos e-mails e no webhook do Mercado Pago
 - Testes: iteration_10 (backend 13/14 + fix de float drift aplicado)
+
+### Iteração (Dez 2026) — Concursos (banner → várias apostilas)
+- ✅ Entidade Concurso (`backend/concursos.py`, coleção `concursos`): nome, banca, descrição, banner, publicado. Concursos derivados das apostilas existentes aparecem automaticamente (virtuais, banner gerado).
+- ✅ Site: seção "Escolha seu concurso" na home (banners) → `/concurso/:slug` lista todas as apostilas (cargos) do concurso, vendidas individualmente
+- ✅ Admin: aba "Concursos" (criar/editar, enviar banner, "Adicionar apostila" com concurso pré-preenchido; "Salvar e adicionar outra" já existente no form)
+- Testes: iteration_14 (9/9 backend + UI desktop/mobile)

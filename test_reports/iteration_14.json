@@ -1,0 +1,38 @@
+{
+  "summary": "Tested the Concursos feature (banner per concurso, several apostilas per concurso) end to end, both the API and the UI. Backend: 9 of 9 pytest tests pass (auth guard on all 6 admin routes; create; duplicate name 400; short name 400; a concurso with 0 apostilas is hidden and its page returns 404; uploading a .txt banner returns 400; a PNG banner uploads and is served as image/png; 3 published apostilas plus 1 unpublished give a public count of 3 and min_price 49.90, while the admin count is 4; each apostila detail resolves via by-path; is_published=false hides the concurso; removing the banner works; the legacy /concurso/pm-go/soldado route still works). UI on desktop: the admin Concursos tab lists all 6 virtual orgs plus the existing Pernambuco concurso. Creating a concurso in the modal with a 1600x1000 PNG shows the banner on its card (naturalWidth 1600). A duplicate name shows the error 'Já existe um concurso com esse nome'. 'Adicionar apostila' opens the Apostilas form with Concurso already filled in. I created 3 apostilas (Escrivão 59.90, Delegado 79.90, Agente 49.90) using 'Salvar e adicionar outra' twice and then 'Criar apostila'. The Concurso field stayed filled each time and the flash message showed. The datalist has 8 options. On the landing page, 'Escolha seu concurso' shows the banner with the text '3 APOSTILAS · A PARTIR DE R$ 49,90'. Clicking it opens /concurso/<slug> with the hero (name, banca, description) and 3 cards, each linking to /concurso/<slug>/<role>. The detail page shows its price and buy buttons. POST /api/orders accepts each apostila_id separately (2 pending orders; MP not configured, so mp_error is expected). Pernambuco (0 apostilas) is not on the landing page and its page shows 'Concurso não encontrado'. Editing PM-GO ('Banner e descrição'): the name field is read-only, the heading reads 'Configurar concurso', a config doc is created, and the public /concurso/pm-go still lists 1 apostila with the new description. Mobile 390px: no horizontal overflow on /, /concurso/<slug> or the admin tab. No page errors.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "PUT /api/admin/concursos/virtual:<slug>", "issue": "The public slug changes when an admin configures a virtual concurso whose apostilas use a custom org_slug. _ensure_doc builds the new doc's slug with _unique_slug(name), i.e. slugify(name), instead of reusing the virtual slug (the apostilas' org_slug). Reproduced: apostila org 'TEST_Virt Org' with org_slug 'tvo' gives virtual slug 'tvo'; after saving 'Banner e descrição' the slug becomes 'test-virt-org' and /concurso/tvo returns 404, which breaks shared links. The seed orgs are not affected today because their org_slug equals slugify(name). Fix: pass the virtual slug (concurso_id[len('virtual:'):]) into _ensure_doc and use it."},
+      {"endpoint": "PUT /api/admin/concursos/virtual:<anything>", "issue": "Any 'virtual:xyz' id combined with any name creates a new real concurso doc, even when no apostila has that org (e.g. a 'TEST_Ghost' doc was created). _ensure_doc should check that the virtual slug matches an existing apostila org, and that name_hint equals that org name."},
+      {"endpoint": "POST /api/admin/concursos/virtual:<slug>/upload-banner", "issue": "_ensure_doc runs before the file-extension check, so uploading a .txt to a virtual concurso returns 400 but still leaves behind a new config doc (the virtual concurso becomes a real one). Validate the extension and size before calling _ensure_doc."},
+      {"endpoint": "DELETE /api/admin/concursos/{id}, DELETE /api/admin/concursos/{id}/banner, re-upload", "issue": "Old banner files are never removed from COVER_DIR, so orphan files pile up."},
+      {"endpoint": "PUT /api/admin/concursos/{id} (rename)", "issue": "Renaming updates apostilas.organization but leaves the concurso slug and the apostilas' org_slug unchanged. URLs stay stable, so this is arguably fine, but the public slug no longer matches the name. Document it or offer an optional slug update."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Landing concurso banner / ConcursoPage hero / admin card", "issues": ["The concurso name, count and price are overlaid on the bottom third of the uploaded banner. If the owner's banner art has its own text in that area (common for concurso banners), the two collide. Suggest a help note in the form ('deixe o terço inferior livre') or show the text below the image when banner_url is set.", "Configuring a virtual concurso (e.g. PM-GO) moves it to the front of the landing list, because docs are ordered by created_at and virtual ones come after them. Consider sorting by apostila_count or a sort_order field."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iteration14_concursos.py", "/app/backend/tests/probe_iter14_edges.py", "/app/test_reports/pytest/pytest_iter14.xml"],
+  "action_items": [
+    "concursos.py _ensure_doc: reuse the virtual slug (and verify the org exists) when converting a virtual concurso into a doc, so public URLs don't change for orgs with a custom org_slug",
+    "upload-banner: validate the extension and size before _ensure_doc, so a rejected upload doesn't create a doc",
+    "Delete old banner files when replacing the banner, removing it, or deleting the concurso",
+    "Optional UX: guidance on banner composition, because the overlaid text can cover banner art"
+  ],
+  "critical_code_review_comments": [
+    "apostila_stats uses $first org_slug per organization. If apostilas in one org have different org_slugs, the virtual slug is not deterministic. Sort before grouping, or pick the most common value.",
+    "Concurso-to-apostila linking is by exact, case-sensitive name (apostilas.organization == concurso.name). The datalist helps, but typing 'pm-go' instead of 'PM-GO' silently creates a separate virtual concurso.",
+    "AdminConcursos load() has no try/catch or error state. If the request fails, the spinner never stops."
+  ],
+  "updated_files": ["/app/backend/tests/test_iteration14_concursos.py", "/app/backend/tests/probe_iter14_edges.py"],
+  "success_rate": {"backend": "100% (9/9 pytest); 3 minor edge-case defects found by probing", "frontend": "100% of the requested flows"},
+  "seed_data_creation": "Everything was created with the TEST_ prefix and cleaned up by id: the concurso 'TEST_Concurso Teste Banner' and its 3 apostilas were deleted, and the PM-GO config doc made during the virtual-edit test was deleted (PM-GO is virtual again, public 200). Two leftovers: 2 pending orders (admin user, TEST_ apostilas) were created to check that each apostila can be ordered on its own; there is no delete endpoint, so they were set to rejected via /api/admin/orders/{id}/reject. The orphan PNG banner files stay on disk. 'Polícia Civil de Pernambuco' (created by E1) was left untouched.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run the regression with: REACT_APP_BACKEND_URL=... pytest tests/test_iteration14_concursos.py -p no:xdist (it cleans up after itself). probe_iter14_edges.py is a standalone script that reproduces the minor slug and ghost-doc issues and cleans up after itself. Admin UI login uses admin-username-input, admin-password-input and admin-login-submit; the Concursos tab is tab-concursos (mobile-tab-concursos on mobile). The apostila form uses form-title, form-role, form-price, form-description, form-organization, save-and-add-another and save-apostila. Email endpoints were not tested, because no email routes are in scope for this feature."
+}

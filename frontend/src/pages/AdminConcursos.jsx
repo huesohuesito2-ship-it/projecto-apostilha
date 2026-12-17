@@ -27,7 +27,7 @@ function ConcursoForm({ initial, onClose, onSaved }) {
       if (pendingFile) {
         const fd = new FormData();
         fd.append("file", pendingFile);
-        await api.post(`/admin/concursos/${saved.id}/upload-banner`, fd, { params: { name: saved.name } });
+        await api.post(`/admin/concursos/${saved.id}/upload-banner`, fd, {});
       }
       onSaved();
     } catch (err) {
@@ -48,7 +48,7 @@ function ConcursoForm({ initial, onClose, onSaved }) {
         <div><label className={lbl} htmlFor="c-banca">Banca (opcional)</label><input id="c-banca" className={inp} value={form.banca} onChange={(e) => setForm({ ...form, banca: e.target.value })} data-testid="concurso-form-banca" /></div>
         <div><label className={lbl} htmlFor="c-desc">Descrição (opcional)</label><textarea id="c-desc" rows={3} className={inp} placeholder="Ex: Vagas para Escrivão, Delegado e Agente de Polícia." value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} data-testid="concurso-form-description" /></div>
         <div>
-          <label className={lbl}>Banner (JPG, PNG ou WEBP · até 6 MB · sugestão 1600×1000)</label>
+          <label className={lbl}>Banner (JPG, PNG ou WEBP · até 6 MB · sugestão 1600×1000 · deixe o terço inferior livre: o nome do concurso aparece ali)</label>
           <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => setPendingFile(e.target.files?.[0] || null)} data-testid="concurso-form-banner-input" />
           <button type="button" onClick={() => fileRef.current.click()} className="border border-slate-300 hover:border-slate-900 px-4 py-2.5 text-sm font-bold inline-flex items-center gap-2"><Upload className="h-4 w-4" /> {pendingFile ? pendingFile.name : initial.banner_url ? "Trocar banner" : "Enviar banner"}</button>
           {!pendingFile && !initial.banner_url && <p className="text-xs text-slate-500 mt-1">Sem banner, o site gera um visual automático com o nome do concurso.</p>}

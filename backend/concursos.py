@@ -94,22 +94,33 @@ def build_router(db, require_admin, now_iso, cover_dir: Path):
         return shape(doc, None)
 
     async def _ensure_doc(concurso_id: str, name_hint: str | None = None):
-        """Virtual (apostila-derived) concursos have no doc yet: id is the slug prefixed with 'virtual:'."""
+        """Virtual (apostila-derived) concursos have no doc yet: id is 'virtual:<slug>'."""
         doc = await db.concursos.find_one({"id": concurso_id}, {"_id": 0})
         if doc:
             return doc
-        if concurso_id.startswith("virtual:") and name_hint:
-            doc = {"id": str(uuid.uuid4()), "name": name_hint, "slug": await _unique_slug(name_hint), "description": "",
-                   "banca": "", "banner_url": None, "is_published": True, "created_at": now_iso()}
-            await db.concursos.insert_one(doc.copy())
-            doc.pop("_id", None)
-            return doc
+        if concurso_id.startswith("virtual:"):
+            slug = concurso_id[len("virtual:"):]
+            stats = await apostila_stats(False)
+            for org, stat in stats.items():
+                if (stat.get("slug") or slugify(org)) == slug:
+                    existing = await db.concursos.find_one({"name": org}, {"_id": 0})
+                    if existing:
+                        return existing
+                    doc = {"id": str(uuid.uuid4()), "name": org, "slug": slug, "description": "", "banca": "",
+                           "banner_url": None, "is_published": True, "created_at": now_iso()}
+                    await db.concursos.insert_one(doc.copy())
+                    doc.pop("_id", None)
+                    return doc
         raise HTTPException(status_code=404, detail="Concurso não encontrado")
+
+    def _remove_banner_file(url: str | None):
+        if url and url.startswith("/api/files/cover/concurso-"):
+            (cover_dir / url.rsplit("/", 1)[-1]).unlink(missing_ok=True)
 
     @router.put("/admin/concursos/{concurso_id}")
     async def admin_update(concurso_id: str, payload: ConcursoIn, _: dict = Depends(require_admin)):
-        name = " ".join(payload.name.split())
-        doc = await _ensure_doc(concurso_id, name)
+        doc = await _ensure_doc(concurso_id)
+        name = doc["name"] if concurso_id.startswith("virtual:") else " ".join(payload.name.split())
         if len(name) < 2:
             raise HTTPException(status_code=400, detail="Informe o nome do concurso")
         if name != doc["name"]:
@@ -124,14 +135,15 @@ def build_router(db, require_admin, now_iso, cover_dir: Path):
         return shape(fresh, stats.get(name))
 
     @router.post("/admin/concursos/{concurso_id}/upload-banner")
-    async def admin_upload_banner(concurso_id: str, name: str = "", file: UploadFile = File(...), _: dict = Depends(require_admin)):
-        doc = await _ensure_doc(concurso_id, name or None)
+    async def admin_upload_banner(concurso_id: str, file: UploadFile = File(...), _: dict = Depends(require_admin)):
         ext = file.filename.split(".")[-1].lower() if file.filename and "." in file.filename else ""
         if ext not in BANNER_EXTS:
             raise HTTPException(status_code=400, detail="Imagem deve ser JPG, PNG ou WEBP")
         data = await file.read()
         if len(data) > BANNER_MAX_BYTES:
             raise HTTPException(status_code=400, detail="Imagem muito grande (máx. 6 MB)")
+        doc = await _ensure_doc(concurso_id)
+        _remove_banner_file(doc.get("banner_url"))
         filename = f"concurso-{doc['id']}-{uuid.uuid4().hex[:6]}.{ext}"
         (cover_dir / filename).write_bytes(data)
         url = f"/api/files/cover/{filename}"
@@ -143,14 +155,17 @@ def build_router(db, require_admin, now_iso, cover_dir: Path):
         doc = await db.concursos.find_one({"id": concurso_id}, {"_id": 0})
         if not doc:
             raise HTTPException(status_code=404, detail="Concurso não encontrado")
+        _remove_banner_file(doc.get("banner_url"))
         await db.concursos.update_one({"id": concurso_id}, {"$set": {"banner_url": None}})
         return {"ok": True}
 
     @router.delete("/admin/concursos/{concurso_id}")
     async def admin_delete(concurso_id: str, _: dict = Depends(require_admin)):
-        res = await db.concursos.delete_one({"id": concurso_id})
-        if res.deleted_count == 0:
+        doc = await db.concursos.find_one({"id": concurso_id}, {"_id": 0})
+        if not doc:
             raise HTTPException(status_code=404, detail="Concurso não encontrado")
+        _remove_banner_file(doc.get("banner_url"))
+        await db.concursos.delete_one({"id": concurso_id})
         return {"ok": True}
 
     return router
