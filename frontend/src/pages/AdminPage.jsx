@@ -72,7 +72,7 @@ export default function AdminPage() {
       {/* MOBILE TABS */}
       <div className="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-white/10 flex z-30">
         {TABS.map((t) => (
-          <button key={t.id} onClick={() => setTab(t.id)} className={`flex-1 py-3 grid place-items-center ${tab === t.id ? "text-amber-400" : "text-slate-400"}`}>
+          <button key={t.id} onClick={() => setTab(t.id)} aria-label={t.label} data-testid={`mobile-tab-${t.id}`} className={`flex-1 py-3 grid place-items-center ${tab === t.id ? "text-amber-400" : "text-slate-400"}`}>
             <t.icon className="h-5 w-5" />
           </button>
         ))}
@@ -80,11 +80,14 @@ export default function AdminPage() {
 
       {/* MAIN */}
       <main className="flex-1 overflow-auto pb-20 md:pb-0">
-        <header className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
+        <header className="bg-white border-b border-slate-200 px-4 sm:px-6 py-4 flex items-center justify-between">
           <h1 className="font-display font-black text-2xl tracking-tight text-slate-900 capitalize">{TABS.find(t => t.id === tab)?.label}</h1>
           <div className="hidden md:block text-xs font-mono uppercase tracking-wider text-slate-500">{user?.email}</div>
+          <button onClick={handleLogout} className="md:hidden inline-flex items-center gap-1.5 text-sm font-bold text-red-600" data-testid="admin-logout-mobile">
+            <LogOut className="h-4 w-4" /> Sair
+          </button>
         </header>
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
           {tab === "dashboard" && <DashboardTab />}
           {tab === "apostilas" && <ApostilasTab />}
           {tab === "simulados" && <SimuladosTab />}
@@ -266,7 +269,41 @@ function ApostilasTab() {
       )}
 
       {loading ? <Loader2 className="h-6 w-6 animate-spin text-slate-400" /> : (
-        <div className="bg-white border border-slate-200 overflow-x-auto">
+        <>
+        <div className="md:hidden space-y-3" data-testid="apostilas-cards">
+          {filtered.map((a) => {
+            const p = paletteFor(a.organization);
+            return (
+              <div key={a.id} className="bg-white border border-slate-200 p-4" style={{ borderLeft: `4px solid ${p.from}` }} data-testid={`card-${a.id}`}>
+                <div className="font-bold text-slate-900 leading-snug">{a.title}</div>
+                <div className="flex flex-wrap items-center gap-2 mt-2">
+                  <span className="text-slate-700 font-mono text-xs uppercase tracking-wider">{a.organization}</span>
+                  <ProductBadge badge={a.badge} />
+                  {a.is_published
+                    ? <span className="text-[10px] font-mono uppercase tracking-wider bg-emerald-100 text-emerald-700 px-2 py-1">Publicada</span>
+                    : <span className="text-[10px] font-mono uppercase tracking-wider bg-slate-100 text-slate-600 px-2 py-1">Rascunho</span>}
+                  {a.pdf_filename ? <span className="inline-flex items-center gap-1 text-[10px] font-mono text-emerald-700"><CheckCircle2 className="h-3 w-3" /> PDF</span> : <span className="inline-flex items-center gap-1 text-[10px] font-mono text-slate-400"><XCircle className="h-3 w-3" /> sem PDF</span>}
+                </div>
+                {a.org_slug && <div className="text-[11px] font-mono text-slate-500 mt-2 break-all">{apostilaPath(a)}</div>}
+                <div className="flex items-end justify-between mt-3">
+                  <div>
+                    {a.original_price > a.price && <div className="text-xs text-slate-400 line-through">{brl(a.original_price)}</div>}
+                    <div className="font-black text-slate-900 text-lg leading-none">{brl(a.price)}</div>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <button onClick={() => togglePinned(a.id)} className={`h-10 w-10 grid place-items-center ${a.is_pinned ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-500"}`} aria-label={a.is_pinned ? "Desafixar" : "Fixar no topo"} data-testid={`m-toggle-pinned-${a.id}`}><Pin className="h-4 w-4" /></button>
+                    <button onClick={async () => { await api.post(`/admin/apostilas/${a.id}/toggle-featured`); load(); }} className={`h-10 w-10 grid place-items-center ${a.is_featured ? "bg-amber-400 text-slate-900" : "bg-slate-100 text-slate-500"}`} aria-label="Destacar" data-testid={`m-toggle-featured-${a.id}`}>★</button>
+                    <button onClick={() => duplicate(a.id)} className="h-10 w-10 grid place-items-center bg-slate-100 text-slate-700" aria-label="Duplicar" data-testid={`m-duplicate-${a.id}`}><Copy className="h-4 w-4" /></button>
+                    <button onClick={() => setEditing(a)} className="h-10 w-10 grid place-items-center bg-slate-100 text-slate-700" aria-label="Editar" data-testid={`m-edit-${a.id}`}><Pencil className="h-4 w-4" /></button>
+                    <button onClick={() => remove(a.id)} className="h-10 w-10 grid place-items-center bg-red-50 text-red-600" aria-label="Excluir" data-testid={`m-delete-${a.id}`}><Trash2 className="h-4 w-4" /></button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+          {filtered.length === 0 && <div className="text-center py-10 text-slate-500 bg-white border border-slate-200">Nenhuma apostila encontrada.</div>}
+        </div>
+        <div className="hidden md:block bg-white border border-slate-200 overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 border-b border-slate-200">
               <tr>
@@ -356,6 +393,7 @@ function ApostilasTab() {
             </tbody>
           </table>
         </div>
+        </>
       )}
 
       {(showNew || editing) && (
@@ -514,28 +552,28 @@ function ApostilaForm({ initial, onClose, onSaved, onAddAnother }) {
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 grid place-items-center p-4 overflow-auto" data-testid="apostila-form">
-      <div className="bg-white max-w-3xl w-full max-h-[90vh] overflow-auto">
+      <div className="bg-white max-w-3xl w-full max-h-[90vh] overflow-auto pb-0">
         <div className="border-b border-slate-200 px-6 py-4 flex items-center justify-between sticky top-0 bg-white z-10">
           <h2 className="font-display font-black text-xl text-slate-900">{savedId ? "Editar apostila" : "Nova apostila"}</h2>
           <button onClick={onClose} className="text-slate-500 hover:text-slate-900" data-testid="close-form"><X className="h-5 w-5" /></button>
         </div>
 
-        <div className="p-6 space-y-4">
+        <div className="p-4 sm:p-6 space-y-4">
           {error && <div className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3" data-testid="form-error">{error}</div>}
 
           <Field label="Título"><input type="text" value={form.title} onChange={(e) => set("title", e.target.value)} className="input" data-testid="form-title" /></Field>
           <Field label="Subtítulo (opcional)"><input type="text" value={form.subtitle} onChange={(e) => set("subtitle", e.target.value)} className="input" data-testid="form-subtitle" /></Field>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Field label="Concurso (Ex: PM-GO)"><input type="text" value={form.organization} onChange={(e) => set("organization", e.target.value)} className="input" data-testid="form-organization" /></Field>
             <Field label="Cargo (Ex: Soldado)"><input type="text" value={form.role_target} onChange={(e) => set("role_target", e.target.value)} className="input" data-testid="form-role" /></Field>
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Field label="Páginas"><input type="number" value={form.pages} onChange={(e) => set("pages", e.target.value)} className="input" data-testid="form-pages" /></Field>
             <Field label="Preço (R$)"><input type="number" step="0.01" value={form.price} onChange={(e) => set("price", e.target.value)} className="input" data-testid="form-price" /></Field>
           </div>
           <div className="border border-amber-200 bg-amber-50/50 p-4 space-y-4" data-testid="merch-section">
             <div className="text-xs font-mono uppercase tracking-[0.2em] text-slate-600">Vitrine e promoção</div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Field label="Preço “de” (riscado, opcional)"><input type="number" step="0.01" value={form.original_price ?? ""} onChange={(e) => set("original_price", e.target.value)} placeholder="Deve ser maior que o preço" className="input" data-testid="form-original-price" /></Field>
               <Field label="Selo">
                 <select value={form.badge || ""} onChange={(e) => set("badge", e.target.value)} className="input" data-testid="form-badge">
@@ -546,7 +584,7 @@ function ApostilaForm({ initial, onClose, onSaved, onAddAnother }) {
             {parseFloat(form.original_price) > 0 && parseFloat(form.original_price) <= parseFloat(form.price) && (
               <p className="text-xs text-red-600" data-testid="original-price-warning">O preço “de” precisa ser maior que o preço atual; caso contrário será ignorado.</p>
             )}
-            <div className="grid grid-cols-2 gap-4 items-end">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
               <label className="flex items-center gap-2 text-sm text-slate-800 font-semibold">
                 <input type="checkbox" checked={!!form.is_pinned} onChange={(e) => set("is_pinned", e.target.checked)} data-testid="form-pinned" />
                 Fixar no topo da página inicial
@@ -557,7 +595,7 @@ function ApostilaForm({ initial, onClose, onSaved, onAddAnother }) {
               <input type="checkbox" checked={!!form.is_featured} onChange={(e) => set("is_featured", e.target.checked)} data-testid="form-featured" />
               Destaque (aparece na seção de destaques)
             </label>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Field label="Endereço: concurso"><input type="text" value={form.org_slug || ""} onChange={(e) => set("org_slug", slugify(e.target.value))} placeholder={slugify(form.organization) || "pm-go"} className="input font-mono" data-testid="form-org-slug" /></Field>
               <Field label="Endereço: cargo"><input type="text" value={form.role_slug || ""} onChange={(e) => set("role_slug", slugify(e.target.value))} placeholder={slugify(form.role_target) || "soldado"} className="input font-mono" data-testid="form-role-slug" /></Field>
             </div>
@@ -578,7 +616,7 @@ function ApostilaForm({ initial, onClose, onSaved, onAddAnother }) {
           {/* ── Concurso info ── */}
           <div className="border-t border-slate-200 pt-4">
             <div className="text-xs font-mono uppercase tracking-[0.2em] text-slate-500 mb-3">Informações do concurso</div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Field label="Banca (Ex: CEBRASPE)"><input type="text" value={form.banca || ""} onChange={(e) => set("banca", e.target.value)} className="input" data-testid="form-banca" /></Field>
               <Field label="Status do edital"><input type="text" value={form.edital_status || ""} onChange={(e) => set("edital_status", e.target.value)} placeholder="Ex: Previsto 2026 / Edital publicado" className="input" data-testid="form-edital-status" /></Field>
               <Field label="Salário inicial (R$)"><input type="number" step="0.01" value={form.salary || ""} onChange={(e) => set("salary", e.target.value)} className="input" data-testid="form-salary" /></Field>
@@ -595,7 +633,7 @@ function ApostilaForm({ initial, onClose, onSaved, onAddAnother }) {
 
           <div className="border-t border-slate-200 pt-4">
             <div className="text-xs font-mono uppercase tracking-[0.2em] text-slate-500 mb-3">Mídia</div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <div className="text-sm font-bold text-slate-900 mb-2 flex items-center gap-1"><ImageIcon className="h-4 w-4" /> Capa</div>
                 {coverUrl ? <img src={`${process.env.REACT_APP_BACKEND_URL}${coverUrl}`} alt="cover" className="w-full aspect-[3/2] object-cover border border-slate-200 mb-2" /> : <div className="aspect-[3/2] bg-slate-100 grid place-items-center text-slate-400 text-xs mb-2">Sem capa</div>}
@@ -650,14 +688,14 @@ function ApostilaForm({ initial, onClose, onSaved, onAddAnother }) {
           </div>
         </div>
 
-        <div className="border-t border-slate-200 px-6 py-4 flex justify-end gap-3 sticky bottom-0 bg-white">
+        <div className="border-t border-slate-200 px-4 sm:px-6 py-3 sm:py-4 flex flex-wrap justify-end gap-2 sm:gap-3 sticky bottom-0 bg-white">
           <button onClick={onClose} className="px-4 py-2 text-sm font-bold text-slate-700 hover:text-slate-900" data-testid="cancel-form">Cancelar</button>
           {!initial.id && (
-            <button onClick={() => save(true)} disabled={saving || !!savedId} className="border border-slate-900 hover:bg-slate-100 disabled:opacity-40 text-slate-900 font-bold px-4 py-2 text-sm inline-flex items-center gap-2 transition-colors" data-testid="save-and-add-another">
+            <button onClick={() => save(true)} disabled={saving || !!savedId} className="border border-slate-900 hover:bg-slate-100 disabled:opacity-40 text-slate-900 font-bold px-3 sm:px-4 py-2 text-sm inline-flex items-center gap-2 transition-colors whitespace-nowrap" data-testid="save-and-add-another">
               <Plus className="h-4 w-4" /> Salvar e adicionar outra
             </button>
           )}
-          <button onClick={() => save(false)} disabled={saving} className="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-6 py-2 text-sm inline-flex items-center gap-2 transition-colors" data-testid="save-apostila">
+          <button onClick={() => save(false)} disabled={saving} className="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-4 sm:px-6 py-2 text-sm inline-flex items-center gap-2 transition-colors whitespace-nowrap" data-testid="save-apostila">
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
             {savedId ? "Salvar alterações" : "Criar apostila"}
           </button>
@@ -1122,7 +1160,7 @@ function ConfigTab() {
       </div>
 
       <div className="bg-amber-50 border border-amber-200 p-5 mt-6 text-sm text-amber-900">
-        <strong>💡 Dica:</strong> Para configurar webhooks no Mercado Pago, use a URL <code className="bg-white px-2 py-0.5 font-mono text-xs">{process.env.REACT_APP_BACKEND_URL}/api/webhooks/mercadopago</code> no painel de notificações da sua aplicação MP.
+        <strong>💡 Dica:</strong> Para configurar webhooks no Mercado Pago, use a URL <code className="bg-white px-2 py-0.5 font-mono text-xs break-all">{process.env.REACT_APP_BACKEND_URL}/api/webhooks/mercadopago</code> no painel de notificações da sua aplicação MP.
       </div>
     </div>
   );
