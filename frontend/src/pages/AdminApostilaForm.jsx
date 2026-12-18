@@ -87,7 +87,7 @@ export default function ApostilaForm({ initial, onClose, onSaved, onAddAnother }
 
   useEffect(() => {
     api.get("/admin/concursos").then((r) => setConcursos(r.data)).catch(() => {});
-    if (initial.bonus_items === undefined) {
+    if (!initial.id && initial.bonus_items === undefined) {
       api.get("/admin/settings/apostila-defaults").then((r) => {
         setForm((f) => ({
           ...f,

@@ -342,7 +342,7 @@ export default function ApostilaDetailPage() {
                     <li key={ed.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-sky-200 p-4" data-testid={`edital-item-${ed.id}`}>
                       <div className="min-w-0">
                         <div className="font-bold text-slate-900 break-words" data-testid="edital-title">{ed.name}</div>
-                        <div className="text-xs font-mono text-slate-500">PDF{ed.size ? ` · ${(ed.size / 1024 / 1024).toFixed(1)} MB` : ""}</div>
+                        <div className="text-xs font-mono text-slate-500">PDF{ed.size ? ` · ${ed.size >= 1024 * 1024 ? `${(ed.size / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(ed.size / 1024))} KB`}` : ""}</div>
                       </div>
                       <div className="flex gap-2 shrink-0">
                         <a href={`${API}${ed.url}`} target="_blank" rel="noreferrer" className="bg-sky-600 hover:bg-sky-700 text-white font-bold px-5 py-3 text-sm inline-flex items-center gap-2 transition-colors" data-testid="edital-view">

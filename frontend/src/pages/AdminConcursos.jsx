@@ -18,12 +18,13 @@ function ConcursoForm({ initial, onClose, onSaved }) {
   const [editais, setEditais] = useState(initial.editais || []);
   const [pendingEditais, setPendingEditais] = useState([]);
 
-  const addPending = (files) => {
+  const addPending = (fileList) => {
+    const files = [...fileList]; // copy now: resetting input.value below empties the live FileList before the lazy state updater runs
+    if (editalRef.current) editalRef.current.value = "";
     const bad = [...files].find((f) => !f.name.toLowerCase().endsWith(".pdf") || f.size > 25 * 1024 * 1024);
     if (bad) { setError(`“${bad.name}”: o edital deve ser um PDF de até 25 MB.`); return; }
     setError("");
-    setPendingEditais((p) => [...p, ...[...files].map((f) => ({ key: `${f.name}-${f.size}-${Math.random()}`, file: f, name: f.name.replace(/\.pdf$/i, "") }))]);
-    if (editalRef.current) editalRef.current.value = "";
+    setPendingEditais((p) => [...p, ...files.map((f) => ({ key: `${f.name}-${f.size}-${Math.random()}`, file: f, name: f.name.replace(/\.pdf$/i, "") }))]);
   };
   const removeEdital = async (e) => {
     if (!window.confirm(`Remover o edital “${e.name}” do site?`)) return;
@@ -184,7 +185,7 @@ export function ConcursosTab({ onAddApostila }) {
         </div>
       )}
 
-      {form && <ConcursoForm initial={form} onClose={() => setForm(null)} onSaved={() => { setForm(null); load(); }} />}
+      {form && <ConcursoForm initial={form} onClose={() => { setForm(null); load(); }} onSaved={() => { setForm(null); load(); }} />}
     </div>
   );
 }

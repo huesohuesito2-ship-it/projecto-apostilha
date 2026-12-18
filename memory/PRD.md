@@ -154,3 +154,9 @@ Site de venda de apostilas em PDF para concursos públicos (PM-GO, PF, INSS, PRF
 - Criados backend/.env e frontend/.env (gitignored); dependências Python/yarn instaladas; backend, frontend e MongoDB rodando.
 - E-mail (Emergent managed) e Object Storage (EMERGENT_STORAGE_KEY) provisionados; envio real de e-mail testado com sucesso.
 - Mercado Pago continua sem credenciais (configurar em /donaspainel). Chave Resend própria do usuário: adicionar em /donaspainel -> E-mail quando o projeto estiver pronto.
+
+## 2026-12 — Formulário de apostila simplificado + editais no concurso
+- Concurso agora guarda Banca, Status do edital, Data da prova, Escolaridade e vários editais (PDF com nome). Apostilas herdam (info_custom=false) ou personalizam (info_custom=true); editar o concurso propaga às não personalizadas.
+- Migração idempotente no startup (concursos.migrate_catalog): copia info/editais legados das apostilas para o concurso (dedup por sha256); apostilas só ganham metadados info_custom/edital_sha256.
+- Form (AdminApostilaForm.jsx): select de concurso, campos automáticos (páginas do PDF, módulos = linhas do sumário, última atualização mês/ano) com "Editar manualmente", seção Avançado recolhida, capa/PDF antes de salvar, defaults de bônus/diferenciais em Configurações, obrigatórios: Título, Concurso, Cargo, Preço. "Duplicar" abre o form preenchido.
+- Público: apostila retorna `editais` (concurso + edital legado diferente); GET /api/concursos/{slug}/editais/{id}. Testes: test_reports/iteration_15.json.

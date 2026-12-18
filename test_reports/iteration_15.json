@@ -1,0 +1,61 @@
+{
+  "summary": "Tested the simplified 'Nova apostila' form, inheritance from the concurso and propagation, auto fields, Duplicar, default texts, concurso editais and the migration, on both backend and frontend. Backend: 13/13 pytest pass (new file test_iteration15_apostila_form.py). The migration test ran on a scratch DB with mocked storage: it is idempotent, identical PDFs are deduplicated by sha256, different PDFs are both shown, and apostilas are only given info_custom/edital_sha256. UI at 1920x800 and 390x844: almost every requested flow works. Found 1 frontend bug, which I fixed: after one rejected file, the next edital PDFs picked were silently dropped. Found 1 frontend bug I did not fix: editing an existing seeded apostila prefills the default bônus/diferenciais texts. Also found 2 backend side-effect issues and a few minor UI issues. All test data was deleted. The 'Teste X' apostila and 'Concurso Teste' were deleted as allowed. Default texts were reset to empty. The 6 seeded apostilas and concursos are intact (still virtual, no info changed).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST/PUT /api/admin/apostilas (_normalize_apostila -> concursos.ensure_concurso)", "issue": "All 6 seeded concursos are still 'virtual' (no concursos doc). The first apostila saved in one of them creates the concurso doc with THAT apostila's banca/edital_status/prova_date/education_level, even when info_custom=true. Reproduced: a custom apostila with banca 'LEAKED' turned the concurso's banca into 'LEAKED'. One apostila's custom values become the defaults for the whole concurso. Fix: pass the info to ensure_concurso only when info_custom is false, or create virtual concursos with empty info."},
+      {"endpoint": "POST /api/admin/apostilas", "issue": "ensure_concurso runs before the badge/original_price validation. A request that fails with 400 (e.g. original_price <= price) with a new organization name still leaves a new empty concurso behind (reproduced with 'TEST_OrphanOrg'). Fix: validate first, then call ensure_concurso."},
+      {"endpoint": "GET /api/apostilas/by-path, GET /api/apostilas/{id}", "issue": "The public response still includes the internal 'edital_sha256' and 'manual_fields' fields (edital_path is removed). Cosmetic, nothing sensitive."},
+      {"endpoint": "DELETE /api/admin/apostilas/{id}, DELETE /api/admin/concursos/{id}", "issue": "Deleting does not remove the uploaded PDF/cover files or the concurso edital storage objects, so orphan files pile up."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "AdminConcursos ConcursoForm addPending", "issue": "FIXED by testing agent. After one rejected selection (e.g. a .txt file), every later valid PDF selection was silently dropped: 0 pending editais and no error. RCA: the state updater read the live FileList lazily. React queues the updater (no eager compute) because setError('') had already scheduled an update, and by then input.value='' had emptied the FileList. Fix: copy [...fileList] first, then reset the input.", "selector": "[data-testid=concurso-edital-input]", "priority": "HIGH"},
+      {"component": "AdminApostilaForm defaults prefill", "issue": "NOT FIXED. The defaults are fetched when initial.bonus_items === undefined. The 6 seeded/legacy apostilas have no bonus_items/differentials field, so opening them in 'Editar' prefills the default texts. Reproduced: PM-GO edit showed 'TEST_Bonus A/B'. Saving would add defaults to an existing apostila, which breaks the 'existing apostila not altered' requirement. Fix: prefill only when !initial.id (new form or duplicate).", "selector": "[data-testid=form-bonus], [data-testid=form-differentials]", "priority": "MEDIUM"},
+      {"component": "ConcursosTab edit modal", "issue": "Edital rename (on blur) and removal are saved on the server, but closing the modal with X does not reload the list. Reopening 'Editar' shows the old names or the removed editais until the page is refreshed (verified: server had 'Edital de Abertura v2', the reopened modal showed 'Edital de Abertura'). Fix: call load() in onClose, or after rename/remove.", "selector": "[data-testid^=edital-name-]", "priority": "LOW"},
+      {"component": "AdminApostilaForm required Preço", "issue": "EMPTY_APOSTILA.price = 0, so the form opens with '0'. Submitting a blank form lists only 'Título, Concurso, Cargo', and an apostila can be created at R$ 0,00 without touching Preço. Suggest an empty initial price.", "selector": "[data-testid=form-price]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Apostila form > Mídia", "issues": ["The PDF box shows the internal uuid file name ('f6b5...pdf') instead of the original file name"]},
+      {"screen": "Apostilas tab", "issues": ["The Duplicar flash message ('Formulário preenchido com os dados de …') stays after the duplicate is saved and the form is closed"]},
+      {"screen": "Public apostila page edital list", "issues": ["Small editais show 'PDF · 0.0 MB'; show KB for files under 1 MB"]},
+      {"screen": "Apostila form > Última atualização", "issues": ["In auto mode the field always shows the current month, even for an existing apostila whose saved last_update is older (it only becomes true after the next save)"]}
+    ]
+  },
+  "passed_tests": [
+    "Required-field error names the missing fields (form-error); Concurso select lists the existing concursos plus '＋ Criar novo concurso…'",
+    "Inline new concurso (name + 4 info fields), staged PDF (7 pages) and staged cover: after 'Criar apostila' the concurso exists with those values, pages=7, cover uploaded, modules=4 (live count of Sumário lines), last_update='Dezembro/2026'",
+    "Defaults card in Configurações saves; a new apostila form is prefilled; existing 'Teste X' (bonus_items=[]) is not altered; Mercado Pago fields still present",
+    "Advanced <details> closed by default and contains all 7 fields; original_price <= price shows both the inline warning and the API error",
+    "Duplicar (desktop and mobile 390px): form titled 'Nova apostila' with concurso, price, sumário, bônus and diferenciais prefilled; title/cargo empty, pages 0, no pdf/cover; no record created until save; saving creates a new apostila and the source is unchanged",
+    "customize-info / inherit-info toggle; custom values saved with info_custom=true",
+    "Manual pages 321 kept after a later PDF upload (UI and API)",
+    "Editing a concurso propagates banca/status/data/escolaridade to the non-custom apostila only (custom one kept DUPCUSTOM)",
+    "Concurso editais: multiple upload with names, non-PDF and fake .pdf rejected (UI and API), rename API, remove UI; public page edital-section lists both with view/download links (application/pdf, 200); seeded PM-GO page has no edital-section; no edital field in the apostila form",
+    "Public regression: home, /concurso/pm-go, /concurso/pm-go/soldado render; inherited facts appear on the detail page",
+    "migrate_catalog run twice on a scratch DB: same edital ids (idempotent), sha dedup, differing apostila set to info_custom=true, org with no info skipped"
+  ],
+  "test_report_links": ["/app/backend/tests/test_iteration15_apostila_form.py", "/app/test_reports/pytest/pytest_iter15.xml"],
+  "action_items": [
+    "AdminApostilaForm: fetch and prefill default bônus/diferenciais only for new forms (!initial.id), not when editing legacy apostilas that have no bonus_items",
+    "Backend _normalize_apostila: do not pass info_custom values to ensure_concurso when creating the concurso doc for a virtual concurso; run validation before ensure_concurso to avoid orphan concursos",
+    "ConcursosTab: reload the list when the concurso modal is closed (rename/remove of editais are already saved)",
+    "Optional: empty initial price, show the original PDF file name, clear the duplicate flash message, KB size for small editais, strip edital_sha256/manual_fields from public responses, delete files and storage objects on delete"
+  ],
+  "critical_code_review_comments": [
+    "concursos.ensure_concurso is called inside _normalize_apostila before validation, which causes the side effects above",
+    "ConcursoForm.save: if the concurso POST succeeds but an edital upload fails, retrying POSTs again and fails with 'Já existe um concurso com esse nome' (initial.id is still empty). Switch to PUT on retry using the saved id",
+    "AdminPage.jsx is 1148 lines; split ConfigTab/ApostilaDefaultsCard/ApostilasTab into modules",
+    "The POST /admin/apostilas/{id}/duplicate endpoint is now unused by the UI; remove it or keep it documented"
+  ],
+  "updated_files": ["/app/frontend/src/pages/AdminConcursos.jsx (addPending FileList copy fix)", "/app/backend/tests/test_iteration15_apostila_form.py"],
+  "success_rate": {"backend": "100% (13/13 pytest); 2 minor side-effect issues found by an extra probe", "frontend": "~90% (1 bug fixed, 1 medium and 2 low open)"},
+  "test_credentials": "admin@concursoaprova.com.br / Admin@2026! (from /app/memory/test_credentials.md)",
+  "seed_data_creation": "None left. Created and deleted TEST_UI Concurso Novo, TEST_UI Apostila Nova, TEST_UI Dup, the pytest TEST_ apostilas/concurso and 2 directly inserted TEST_ docs (by id). Also deleted 'Teste X' and 'Concurso Teste' as the main agent allowed. Defaults reset to []. The migration test used a scratch DB TEST_scratch_<run> that was dropped.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Seeded concursos are virtual (ids 'virtual:<slug>'). Saving any apostila in them creates the concurso doc, so avoid PM-GO and the other seeded concursos for write tests. Use a TEST_ concurso from POST /api/admin/concursos. Login in Playwright: wait for login-email, then wait for tab-* (it redirects to /donaspainel). Test PDFs are generated in /tmp with reportlab (test7.pdf has 7 pages).",
+  "rca of the issue": "Edital picker: e.target.files is a live FileList. addPending called setError('') (schedules an update), then setPendingEditais(updater that spreads files), then input.value=''. Because the fiber already had a pending update, React deferred the updater to render time, and by then the FileList was empty. On a fresh modal the error was already '' and React computed the updater eagerly, so it worked. Repro: open Editar concurso, pick a .txt, then pick 2 PDFs: 0 pending items. Fix applied: copy the files to an array first. Verified: the reject-then-add flow now shows 2 pending items and saves both."
+}

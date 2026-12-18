@@ -671,7 +671,8 @@ async def _attach_rating(d: dict) -> dict:
     d["rating_avg"] = round(agg[0]["avg"], 1) if agg else 0
     d["rating_count"] = agg[0]["count"] if agg else 0
     d["editais"] = await concursos_mod.concurso_editais_for(db, d)
-    d.pop("edital_path", None)
+    for k in ("edital_path", "edital_sha256", "manual_fields"):
+        d.pop(k, None)
     return d
 
 
@@ -805,12 +806,6 @@ async def _normalize_apostila(doc: dict, exclude_id: Optional[str] = None) -> di
             raise HTTPException(status_code=400, detail=f"Informe o campo obrigatório: {label}")
     doc["description"] = doc.get("description") or ""
     doc["manual_fields"] = [f for f in doc.get("manual_fields", []) if f in ("pages", "modules_count", "last_update")]
-    concurso = await concursos_mod.ensure_concurso(
-        db, doc["organization"], now_iso, doc.get("org_slug") or "",
-        **{f: doc.get(f) for f in concursos_mod.INFO_FIELDS})
-    if not doc.get("info_custom"):
-        for f in concursos_mod.INFO_FIELDS:
-            doc[f] = concurso.get(f, "") or ""
     doc["summary"] = [x.strip() for x in doc.get("summary", []) if str(x).strip()]
     if "modules_count" not in doc["manual_fields"]:
         doc["modules_count"] = len(doc["summary"])
@@ -829,6 +824,12 @@ async def _normalize_apostila(doc: dict, exclude_id: Optional[str] = None) -> di
     doc["target_audience"] = [x.strip() for x in doc.get("target_audience", []) if str(x).strip()]
     doc["faq"] = [{"q": str(f.get("q", "")).strip(), "a": str(f.get("a", "")).strip()}
                   for f in doc.get("faq", []) if isinstance(f, dict) and str(f.get("q", "")).strip()]
+    concurso = await concursos_mod.ensure_concurso(
+        db, doc["organization"], now_iso, doc.get("org_slug") or "",
+        **({} if doc.get("info_custom") else {f: doc.get(f) for f in concursos_mod.INFO_FIELDS}))
+    if not doc.get("info_custom"):
+        for f in concursos_mod.INFO_FIELDS:
+            doc[f] = concurso.get(f, "") or ""
     org = doc.get("org_slug") or doc["organization"]
     role = doc.get("role_slug") or doc["role_target"]
     doc["org_slug"], doc["role_slug"] = await unique_path(db, org, role, exclude_id)

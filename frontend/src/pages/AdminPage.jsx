@@ -181,7 +181,7 @@ function DashboardTab() {
 // ── APOSTILAS CRUD ────────────────────────────────────────────────────────
 const EMPTY_APOSTILA = {
   title: "", subtitle: "", organization: "", role_target: "", description: "",
-  summary: [], pages: 0, price: 0, original_price: "", badge: "", is_pinned: false, pin_order: 0, org_slug: "", role_slug: "", is_published: true, is_featured: false, cover_url: null, pdf_filename: null,
+  summary: [], pages: 0, price: "", original_price: "", badge: "", is_pinned: false, pin_order: 0, org_slug: "", role_slug: "", is_published: true, is_featured: false, cover_url: null, pdf_filename: null,
 };
 
 function ApostilasTab({ prefillOrg, onPrefillUsed }) {
@@ -416,7 +416,7 @@ function ApostilasTab({ prefillOrg, onPrefillUsed }) {
         <ApostilaForm
           key={formKey}
           initial={editing || { ...EMPTY_APOSTILA, ...carry }}
-          onClose={() => { setShowNew(false); setEditing(null); setCarry({}); load(); }}
+          onClose={() => { setShowNew(false); setEditing(null); setCarry({}); setFlash(""); load(); }}
           onSaved={() => load()}
           onAddAnother={(saved) => {
             setCarry({ organization: saved.organization });
