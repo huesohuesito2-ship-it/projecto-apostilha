@@ -327,24 +327,34 @@ export default function ApostilaDetailPage() {
             </section>
 
             {/* Edital gratuito */}
-            {apostila.edital_path && (
-              <section className="border border-sky-200 bg-sky-50 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4" data-testid="edital-section">
+            {apostila.editais?.length > 0 && (
+              <section className="border border-sky-200 bg-sky-50 p-6 space-y-5" data-testid="edital-section">
                 <div className="flex items-start gap-4">
                   <div className="h-12 w-12 bg-sky-600 text-white grid place-items-center shrink-0"><ScrollText className="h-6 w-6" aria-hidden="true" /></div>
                   <div>
                     <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-sky-700 font-bold">Edital do concurso · Grátis</div>
-                    <h2 className="font-display text-xl font-black text-slate-900 mt-1">Edital {apostila.organization}{apostila.role_target ? ` · ${apostila.role_target}` : ""}</h2>
-                    <p className="text-sm text-slate-600 mt-1">Leia o edital completo agora, sem precisar comprar. {apostila.edital_size ? `PDF · ${(apostila.edital_size / 1024 / 1024).toFixed(1)} MB` : ""}</p>
+                    <h2 className="font-display text-xl font-black text-slate-900 mt-1">{apostila.editais.length > 1 ? "Editais" : "Edital"} {apostila.organization}{apostila.role_target ? ` · ${apostila.role_target}` : ""}</h2>
+                    <p className="text-sm text-slate-600 mt-1">Leia {apostila.editais.length > 1 ? "os editais completos" : "o edital completo"} agora, sem precisar comprar.</p>
                   </div>
                 </div>
-                <div className="flex gap-2 shrink-0">
-                  <a href={`${API}/apostilas/${apostila.id}/edital`} target="_blank" rel="noreferrer" className="bg-sky-600 hover:bg-sky-700 text-white font-bold px-5 py-3 text-sm inline-flex items-center gap-2 transition-colors" data-testid="edital-view">
-                    <FileText className="h-4 w-4" aria-hidden="true" /> Ler edital
-                  </a>
-                  <a href={`${API}/apostilas/${apostila.id}/edital`} download={apostila.edital_filename || "edital.pdf"} className="bg-white border border-sky-300 hover:bg-sky-100 text-sky-800 font-bold px-4 py-3 text-sm inline-flex items-center gap-2 transition-colors" data-testid="edital-download">
-                    <Download className="h-4 w-4" aria-hidden="true" /> Baixar
-                  </a>
-                </div>
+                <ul className="space-y-3">
+                  {apostila.editais.map((ed) => (
+                    <li key={ed.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-sky-200 p-4" data-testid={`edital-item-${ed.id}`}>
+                      <div className="min-w-0">
+                        <div className="font-bold text-slate-900 break-words" data-testid="edital-title">{ed.name}</div>
+                        <div className="text-xs font-mono text-slate-500">PDF{ed.size ? ` · ${(ed.size / 1024 / 1024).toFixed(1)} MB` : ""}</div>
+                      </div>
+                      <div className="flex gap-2 shrink-0">
+                        <a href={`${API}${ed.url}`} target="_blank" rel="noreferrer" className="bg-sky-600 hover:bg-sky-700 text-white font-bold px-5 py-3 text-sm inline-flex items-center gap-2 transition-colors" data-testid="edital-view">
+                          <FileText className="h-4 w-4" aria-hidden="true" /> Ler edital
+                        </a>
+                        <a href={`${API}${ed.url}`} download={ed.filename || "edital.pdf"} className="bg-white border border-sky-300 hover:bg-sky-100 text-sky-800 font-bold px-4 py-3 text-sm inline-flex items-center gap-2 transition-colors" data-testid="edital-download">
+                          <Download className="h-4 w-4" aria-hidden="true" /> Baixar
+                        </a>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
               </section>
             )}
 

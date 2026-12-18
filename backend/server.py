@@ -289,7 +289,7 @@ class ApostilaIn(BaseModel):
     subtitle: Optional[str] = ""
     organization: str
     role_target: str
-    description: str
+    description: Optional[str] = ""
     summary: List[str] = []
     pages: int = 0
     price: float
@@ -319,6 +319,13 @@ class ApostilaIn(BaseModel):
     syllabus: List[str] = []               # conteúdo programático / sumário por disciplina
     target_audience: List[str] = []        # para quem é
     faq: List[dict] = []                   # [{q, a}]
+    info_custom: bool = False              # True = banca/edital/prova/escolaridade próprios (não herda do concurso)
+    manual_fields: List[str] = []          # campos automáticos sobrescritos à mão: pages, modules_count, last_update
+
+
+class ApostilaDefaultsIn(BaseModel):
+    bonus_items: List[str] = []
+    differentials: List[str] = []
 
 
 class OrderCreateIn(BaseModel):
@@ -663,6 +670,8 @@ async def _attach_rating(d: dict) -> dict:
     ]).to_list(1)
     d["rating_avg"] = round(agg[0]["avg"], 1) if agg else 0
     d["rating_count"] = agg[0]["count"] if agg else 0
+    d["editais"] = await concursos_mod.concurso_editais_for(db, d)
+    d.pop("edital_path", None)
     return d
 
 
@@ -785,7 +794,29 @@ async def admin_list_apostilas(_: dict = Depends(require_admin)):
     return sort_catalog(docs)
 
 
+MESES_PT = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro",
+            "Outubro", "Novembro", "Dezembro"]
+
+
 async def _normalize_apostila(doc: dict, exclude_id: Optional[str] = None) -> dict:
+    for key, label in (("title", "Título"), ("organization", "Concurso"), ("role_target", "Cargo")):
+        doc[key] = " ".join(str(doc.get(key) or "").split())
+        if not doc[key]:
+            raise HTTPException(status_code=400, detail=f"Informe o campo obrigatório: {label}")
+    doc["description"] = doc.get("description") or ""
+    doc["manual_fields"] = [f for f in doc.get("manual_fields", []) if f in ("pages", "modules_count", "last_update")]
+    concurso = await concursos_mod.ensure_concurso(
+        db, doc["organization"], now_iso, doc.get("org_slug") or "",
+        **{f: doc.get(f) for f in concursos_mod.INFO_FIELDS})
+    if not doc.get("info_custom"):
+        for f in concursos_mod.INFO_FIELDS:
+            doc[f] = concurso.get(f, "") or ""
+    doc["summary"] = [x.strip() for x in doc.get("summary", []) if str(x).strip()]
+    if "modules_count" not in doc["manual_fields"]:
+        doc["modules_count"] = len(doc["summary"])
+    if "last_update" not in doc["manual_fields"]:
+        n = datetime.now(timezone.utc)
+        doc["last_update"] = f"{MESES_PT[n.month - 1]}/{n.year}"
     if doc.get("badge") not in BADGES:
         raise HTTPException(status_code=400, detail="Selo inválido")
     op = doc.get("original_price")
@@ -808,6 +839,8 @@ async def _normalize_apostila(doc: dict, exclude_id: Optional[str] = None) -> di
 async def admin_create_apostila(payload: ApostilaIn, _: dict = Depends(require_admin)):
     apostila_id = str(uuid.uuid4())
     doc = await _normalize_apostila(payload.model_dump())
+    if "pages" not in doc["manual_fields"]:
+        doc["pages"] = 0
     doc["id"] = apostila_id
     doc["created_at"] = now_iso()
     await db.apostilas.insert_one(doc.copy())
@@ -819,6 +852,8 @@ async def admin_update_apostila(apostila_id: str, payload: ApostilaIn, _: dict =
     if not await db.apostilas.find_one({"id": apostila_id}, {"_id": 1}):
         raise HTTPException(status_code=404, detail="Apostila não encontrada")
     update = await _normalize_apostila(payload.model_dump(), exclude_id=apostila_id)
+    if "pages" not in update["manual_fields"]:
+        update.pop("pages", None)
     update["updated_at"] = now_iso()
     await db.apostilas.update_one({"id": apostila_id}, {"$set": update})
     return await db.apostilas.find_one({"id": apostila_id}, {"_id": 0})
@@ -840,6 +875,20 @@ async def admin_duplicate_apostila(apostila_id: str, _: dict = Depends(require_a
                                                           f"{src.get('role_slug') or src['role_target']}-copia")
     await db.apostilas.insert_one(doc.copy())
     return clean_doc(doc)
+
+
+@api_router.get("/admin/settings/apostila-defaults")
+async def get_apostila_defaults(_: dict = Depends(require_admin)):
+    doc = await db.app_settings.find_one({"id": "apostila_defaults"}, {"_id": 0}) or {}
+    return {"bonus_items": doc.get("bonus_items", []), "differentials": doc.get("differentials", [])}
+
+
+@api_router.put("/admin/settings/apostila-defaults")
+async def put_apostila_defaults(payload: ApostilaDefaultsIn, _: dict = Depends(require_admin)):
+    clean = lambda xs: [x.strip() for x in xs if x.strip()]
+    data = {"bonus_items": clean(payload.bonus_items), "differentials": clean(payload.differentials)}
+    await db.app_settings.update_one({"id": "apostila_defaults"}, {"$set": data}, upsert=True)
+    return data
 
 
 @api_router.post("/admin/apostilas/{apostila_id}/toggle-pinned")
@@ -877,9 +926,19 @@ async def admin_upload_pdf(apostila_id: str, file: UploadFile = File(...), _: di
     if not file.filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Arquivo deve ser PDF")
     filename = f"{apostila_id}.pdf"
-    (PDF_DIR / filename).write_bytes(await file.read())
-    await db.apostilas.update_one({"id": apostila_id}, {"$set": {"pdf_filename": filename}})
-    return {"ok": True, "pdf_filename": filename}
+    data = await file.read()
+    (PDF_DIR / filename).write_bytes(data)
+    fields = {"pdf_filename": filename}
+    try:
+        total = len(PdfReader(BytesIO(data)).pages)
+    except Exception as e:
+        logger.warning(f"Could not read page count for {apostila_id}: {e}")
+        total = 0
+    current = await db.apostilas.find_one({"id": apostila_id}, {"_id": 0, "manual_fields": 1}) or {}
+    if total and "pages" not in (current.get("manual_fields") or []):
+        fields["pages"] = total
+    await db.apostilas.update_one({"id": apostila_id}, {"$set": fields})
+    return {"ok": True, "pdf_filename": filename, "pages": fields.get("pages")}
 
 
 @api_router.post("/admin/apostilas/{apostila_id}/upload-cover")
@@ -894,40 +953,6 @@ async def admin_upload_cover(apostila_id: str, file: UploadFile = File(...), _: 
     cover_url = f"/api/files/cover/{filename}"
     await db.apostilas.update_one({"id": apostila_id}, {"$set": {"cover_url": cover_url}})
     return {"ok": True, "cover_url": cover_url}
-
-
-EDITAL_MAX_BYTES = 25 * 1024 * 1024
-
-
-@api_router.post("/admin/apostilas/{apostila_id}/upload-edital")
-async def admin_upload_edital(apostila_id: str, file: UploadFile = File(...), _: dict = Depends(require_admin)):
-    if not await db.apostilas.find_one({"id": apostila_id}, {"_id": 1}):
-        raise HTTPException(status_code=404, detail="Apostila não encontrada")
-    if not (file.filename or "").lower().endswith(".pdf"):
-        raise HTTPException(status_code=400, detail="O edital deve ser um arquivo PDF")
-    data = await file.read()
-    if not data.startswith(b"%PDF"):
-        raise HTTPException(status_code=400, detail="Arquivo inválido: não é um PDF")
-    if len(data) > EDITAL_MAX_BYTES:
-        raise HTTPException(status_code=413, detail="Edital muito grande (máximo 25 MB)")
-    path = f"{APP_NAME}/editais/{apostila_id}/{uuid.uuid4()}.pdf"
-    try:
-        result = await run_in_threadpool(put_object, path, data, "application/pdf")
-    except Exception as e:
-        logger.warning(f"Edital upload failed: {e}")
-        raise HTTPException(status_code=502, detail="Não foi possível salvar o edital agora. Tente novamente.")
-    fields = {"edital_path": result["path"], "edital_filename": file.filename, "edital_size": result.get("size", len(data))}
-    await db.apostilas.update_one({"id": apostila_id}, {"$set": fields})
-    return {"ok": True, **fields}
-
-
-@api_router.delete("/admin/apostilas/{apostila_id}/edital")
-async def admin_delete_edital(apostila_id: str, _: dict = Depends(require_admin)):
-    res = await db.apostilas.update_one(
-        {"id": apostila_id}, {"$unset": {"edital_path": "", "edital_filename": "", "edital_size": ""}})
-    if res.matched_count == 0:
-        raise HTTPException(status_code=404, detail="Apostila não encontrada")
-    return {"ok": True}
 
 
 @api_router.get("/apostilas/{apostila_id}/edital")
@@ -1657,6 +1682,10 @@ async def on_startup():
         o, r = await unique_path(db, a.get("organization", ""), a.get("role_target", "") or a.get("title", ""), a["id"])
         await db.apostilas.update_one({"id": a["id"]}, {"$set": {"org_slug": o, "role_slug": r}})
     await db.apostilas.create_index([("org_slug", 1), ("role_slug", 1)])
+    try:
+        await concursos_mod.migrate_catalog(db, now_iso)
+    except Exception:
+        logger.exception("Catalog migration failed")
 
     # Seed default coupons
     if await db.coupons.count_documents({}) == 0:

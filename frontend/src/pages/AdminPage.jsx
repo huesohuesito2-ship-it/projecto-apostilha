@@ -13,6 +13,7 @@ import { ConcursosTab } from "@/pages/AdminConcursos";
 import { ListChecks, Copy, Pin, ExternalLink, Layers } from "lucide-react";
 import { BADGE_OPTIONS, apostilaPath, slugify } from "@/lib/catalog";
 import { ProductBadge } from "@/components/ProductBadge";
+import ApostilaForm from "@/pages/AdminApostilaForm";
 
 const TABS = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -23,7 +24,7 @@ const TABS = [
   { id: "coupons", label: "Cupons", icon: Tag },
   { id: "reviews", label: "Avaliações", icon: Star },
   { id: "users", label: "Usuários", icon: Users },
-  { id: "config", label: "Mercado Pago", icon: Settings },
+  { id: "config", label: "Configurações", icon: Settings },
   { id: "email", label: "Email", icon: Mail },
 ];
 
@@ -217,15 +218,16 @@ function ApostilasTab({ prefillOrg, onPrefillUsed }) {
     load();
   };
 
-  const duplicate = async (id) => {
-    try {
-      const { data } = await api.post(`/admin/apostilas/${id}/duplicate`);
-      await load();
-      setFlash("Cópia criada como rascunho. Ajuste os dados e publique.");
-      setEditing(data);
-    } catch (e) {
-      setFlash(formatApiError(e.response?.data?.detail) || "Erro ao duplicar");
-    }
+  const duplicate = (a) => {
+    const drop = ["id", "title", "role_target", "pages", "pdf_filename", "cover_url", "created_at", "updated_at", "role_slug",
+      "rating_avg", "rating_count", "manual_fields", "edital_path", "edital_filename", "edital_size", "edital_sha256",
+      "is_pinned", "pin_order", "is_featured", "is_published"];
+    const copy = Object.fromEntries(Object.entries(a).filter(([k]) => !drop.includes(k)));
+    setCarry({ ...copy, is_published: false });
+    setEditing(null);
+    setShowNew(true);
+    setFormKey((k) => k + 1);
+    setFlash(`Formulário preenchido com os dados de “${a.title}”. Troque título, cargo e envie o PDF e a capa.`);
   };
 
   const togglePinned = async (id) => {
@@ -307,7 +309,7 @@ function ApostilasTab({ prefillOrg, onPrefillUsed }) {
                   <div className="flex items-center gap-1">
                     <button onClick={() => togglePinned(a.id)} className={`h-10 w-10 grid place-items-center ${a.is_pinned ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-500"}`} aria-label={a.is_pinned ? "Desafixar" : "Fixar no topo"} data-testid={`m-toggle-pinned-${a.id}`}><Pin className="h-4 w-4" /></button>
                     <button onClick={async () => { await api.post(`/admin/apostilas/${a.id}/toggle-featured`); load(); }} className={`h-10 w-10 grid place-items-center ${a.is_featured ? "bg-amber-400 text-slate-900" : "bg-slate-100 text-slate-500"}`} aria-label="Destacar" data-testid={`m-toggle-featured-${a.id}`}>★</button>
-                    <button onClick={() => duplicate(a.id)} className="h-10 w-10 grid place-items-center bg-slate-100 text-slate-700" aria-label="Duplicar" data-testid={`m-duplicate-${a.id}`}><Copy className="h-4 w-4" /></button>
+                    <button onClick={() => duplicate(a)} className="h-10 px-3 inline-flex items-center gap-1 bg-slate-100 text-slate-700 text-xs font-bold" aria-label="Duplicar" data-testid={`m-duplicate-${a.id}`}><Copy className="h-4 w-4" /> Duplicar</button>
                     <button onClick={() => setEditing(a)} className="h-10 w-10 grid place-items-center bg-slate-100 text-slate-700" aria-label="Editar" data-testid={`m-edit-${a.id}`}><Pencil className="h-4 w-4" /></button>
                     <button onClick={() => remove(a.id)} className="h-10 w-10 grid place-items-center bg-red-50 text-red-600" aria-label="Excluir" data-testid={`m-delete-${a.id}`}><Trash2 className="h-4 w-4" /></button>
                   </div>
@@ -387,7 +389,7 @@ function ApostilasTab({ prefillOrg, onPrefillUsed }) {
                     {a.pdf_filename ? <CheckCircle2 className="h-4 w-4 text-emerald-600" /> : <XCircle className="h-4 w-4 text-slate-300" />}
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <button onClick={() => duplicate(a.id)} className="text-slate-700 hover:text-amber-600 h-10 w-10 inline-grid place-items-center" title="Duplicar apostila" aria-label="Duplicar apostila" data-testid={`duplicate-${a.id}`}><Copy className="h-4 w-4" /></button>
+                    <button onClick={() => duplicate(a)} className="text-slate-700 hover:text-amber-600 h-10 px-2 mr-1 inline-flex items-center gap-1 text-xs font-bold" title="Duplicar apostila" aria-label="Duplicar apostila" data-testid={`duplicate-${a.id}`}><Copy className="h-4 w-4" /> Duplicar</button>
                     <button onClick={() => setEditing(a)} className="text-slate-700 hover:text-amber-600 mr-3" data-testid={`edit-${a.id}`}><Pencil className="h-4 w-4" /></button>
                     <button onClick={() => remove(a.id)} className="text-slate-700 hover:text-red-600" data-testid={`delete-${a.id}`}><Trash2 className="h-4 w-4" /></button>
                   </td>
@@ -417,7 +419,7 @@ function ApostilasTab({ prefillOrg, onPrefillUsed }) {
           onClose={() => { setShowNew(false); setEditing(null); setCarry({}); load(); }}
           onSaved={() => load()}
           onAddAnother={(saved) => {
-            setCarry({ organization: saved.organization, banca: saved.banca || "", education_level: saved.education_level || "", edital_status: saved.edital_status || "", prova_date: saved.prova_date || "", last_update: saved.last_update || "" });
+            setCarry({ organization: saved.organization });
             setEditing(null);
             setShowNew(true);
             setFormKey((k) => k + 1);
@@ -426,302 +428,6 @@ function ApostilasTab({ prefillOrg, onPrefillUsed }) {
           }}
         />
       )}
-    </div>
-  );
-}
-
-function ApostilaForm({ initial, onClose, onSaved, onAddAnother }) {
-  const [form, setForm] = useState({
-    ...initial,
-    summary_text: (initial.summary || []).join("\n"),
-    bonus_items_text: (initial.bonus_items || []).join("\n"),
-    differentials_text: (initial.differentials || []).join("\n"),
-  });
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  const [savedId, setSavedId] = useState(initial.id || null);
-  const pdfRef = useRef();
-  const coverRef = useRef();
-  const [concursoNames, setConcursoNames] = useState([]);
-  useEffect(() => { api.get("/admin/concursos").then((r) => setConcursoNames(r.data.map((c) => c.name))).catch(() => {}); }, []);
-  const [coverUrl, setCoverUrl] = useState(initial.cover_url);
-  const [pdfName, setPdfName] = useState(initial.pdf_filename);
-  const editalRef = useRef();
-  const [editalName, setEditalName] = useState(initial.edital_filename || null);
-  const [editalBusy, setEditalBusy] = useState(false);
-  const [editalError, setEditalError] = useState("");
-
-  const set = (k, v) => setForm({ ...form, [k]: v });
-
-  const save = async (another = false) => {
-    setSaving(true);
-    setError("");
-    try {
-      const payload = {
-        title: form.title,
-        subtitle: form.subtitle || "",
-        organization: form.organization,
-        role_target: form.role_target,
-        description: form.description,
-        summary: (form.summary_text || "").split("\n").map(s => s.trim()).filter(Boolean),
-        pages: parseInt(form.pages) || 0,
-        price: parseFloat(form.price) || 0,
-        is_published: !!form.is_published,
-        is_featured: !!form.is_featured,
-        is_pinned: !!form.is_pinned,
-        pin_order: parseInt(form.pin_order) || 0,
-        badge: form.badge || "",
-        original_price: form.original_price === "" || form.original_price == null ? null : parseFloat(form.original_price),
-        org_slug: form.org_slug || "",
-        role_slug: form.role_slug || "",
-        cover_url: form.cover_url,
-        pdf_filename: form.pdf_filename,
-        // Concurso info
-        banca: form.banca || "",
-        salary: parseFloat(form.salary) || 0,
-        vacancies: parseInt(form.vacancies) || 0,
-        education_level: form.education_level || "",
-        edital_status: form.edital_status || "",
-        prova_date: form.prova_date || "",
-        workload_hours: parseInt(form.workload_hours) || 0,
-        modules_count: parseInt(form.modules_count) || 0,
-        bonus_items: (form.bonus_items_text || "").split("\n").map(s => s.trim()).filter(Boolean),
-        differentials: (form.differentials_text || "").split("\n").map(s => s.trim()).filter(Boolean),
-        last_update: form.last_update || "",
-      };
-      let res;
-      if (savedId) {
-        res = await api.put(`/admin/apostilas/${savedId}`, payload);
-      } else {
-        res = await api.post("/admin/apostilas", payload);
-        setSavedId(res.data.id);
-      }
-      setForm((f) => ({ ...f, org_slug: res.data.org_slug, role_slug: res.data.role_slug }));
-      onSaved?.(res.data);
-      if (another) onAddAnother?.(res.data);
-    } catch (e) {
-      setError(formatApiError(e.response?.data?.detail) || e.message);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const uploadPdf = async (file) => {
-    if (!savedId) { alert("Salve a apostila primeiro."); return; }
-    const fd = new FormData();
-    fd.append("file", file);
-    const { data } = await api.post(`/admin/apostilas/${savedId}/upload-pdf`, fd, { headers: { "Content-Type": "multipart/form-data" } });
-    setPdfName(data.pdf_filename);
-    setForm({ ...form, pdf_filename: data.pdf_filename });
-  };
-
-  const uploadCover = async (file) => {
-    if (!savedId) { alert("Salve a apostila primeiro."); return; }
-    const fd = new FormData();
-    fd.append("file", file);
-    const { data } = await api.post(`/admin/apostilas/${savedId}/upload-cover`, fd, { headers: { "Content-Type": "multipart/form-data" } });
-    setCoverUrl(data.cover_url);
-    setForm({ ...form, cover_url: data.cover_url });
-  };
-
-  const uploadEdital = async (file) => {
-    if (!savedId) { setEditalError("Salve a apostila primeiro."); return; }
-    setEditalError("");
-    if (!file.name.toLowerCase().endsWith(".pdf")) { setEditalError("O edital deve ser um arquivo PDF."); return; }
-    if (file.size > 25 * 1024 * 1024) { setEditalError("Arquivo acima de 25 MB."); return; }
-    setEditalBusy(true);
-    try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const { data } = await api.post(`/admin/apostilas/${savedId}/upload-edital`, fd, { headers: { "Content-Type": "multipart/form-data" } });
-      setEditalName(data.edital_filename);
-    } catch (e) {
-      setEditalError(formatApiError(e.response?.data?.detail) || e.message);
-    } finally {
-      setEditalBusy(false);
-      if (editalRef.current) editalRef.current.value = "";
-    }
-  };
-
-  const removeEdital = async () => {
-    if (!savedId) return;
-    if (!window.confirm("Remover o edital desta página?")) return;
-    await api.delete(`/admin/apostilas/${savedId}/edital`);
-    setEditalName(null);
-  };
-
-  const removePdf = async () => {
-    if (!savedId) return;
-    if (!window.confirm("Remover o PDF desta apostila? Os clientes deixam de poder baixar até você subir um novo.")) return;
-    await api.delete(`/admin/apostilas/${savedId}/pdf`);
-    setPdfName(null);
-    setForm({ ...form, pdf_filename: null });
-  };
-
-  const removeCover = async () => {
-    if (!savedId) return;
-    if (!window.confirm("Remover a capa desta apostila? Voltará a usar a capa gerada automaticamente.")) return;
-    await api.delete(`/admin/apostilas/${savedId}/cover`);
-    setCoverUrl(null);
-    setForm({ ...form, cover_url: null });
-  };
-
-  return (
-    <div className="fixed inset-0 bg-black/50 z-50 grid place-items-center p-4 overflow-auto" data-testid="apostila-form">
-      <div className="bg-white max-w-3xl w-full max-h-[90vh] overflow-auto pb-0">
-        <div className="border-b border-slate-200 px-6 py-4 flex items-center justify-between sticky top-0 bg-white z-10">
-          <h2 className="font-display font-black text-xl text-slate-900">{savedId ? "Editar apostila" : "Nova apostila"}</h2>
-          <button onClick={onClose} className="text-slate-500 hover:text-slate-900" data-testid="close-form"><X className="h-5 w-5" /></button>
-        </div>
-
-        <div className="p-4 sm:p-6 space-y-4">
-          {error && <div className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3" data-testid="form-error">{error}</div>}
-
-          <Field label="Título"><input type="text" value={form.title} onChange={(e) => set("title", e.target.value)} className="input" data-testid="form-title" /></Field>
-          <Field label="Subtítulo (opcional)"><input type="text" value={form.subtitle} onChange={(e) => set("subtitle", e.target.value)} className="input" data-testid="form-subtitle" /></Field>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field label="Concurso (Ex: PM-GO)"><input type="text" list="concurso-names" value={form.organization} onChange={(e) => set("organization", e.target.value)} className="input" data-testid="form-organization" /><datalist id="concurso-names">{concursoNames.map((n) => <option key={n} value={n} />)}</datalist></Field>
-            <Field label="Cargo (Ex: Soldado)"><input type="text" value={form.role_target} onChange={(e) => set("role_target", e.target.value)} className="input" data-testid="form-role" /></Field>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field label="Páginas"><input type="number" value={form.pages} onChange={(e) => set("pages", e.target.value)} className="input" data-testid="form-pages" /></Field>
-            <Field label="Preço (R$)"><input type="number" step="0.01" value={form.price} onChange={(e) => set("price", e.target.value)} className="input" data-testid="form-price" /></Field>
-          </div>
-          <div className="border border-amber-200 bg-amber-50/50 p-4 space-y-4" data-testid="merch-section">
-            <div className="text-xs font-mono uppercase tracking-[0.2em] text-slate-600">Vitrine e promoção</div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Field label="Preço “de” (riscado, opcional)"><input type="number" step="0.01" value={form.original_price ?? ""} onChange={(e) => set("original_price", e.target.value)} placeholder="Deve ser maior que o preço" className="input" data-testid="form-original-price" /></Field>
-              <Field label="Selo">
-                <select value={form.badge || ""} onChange={(e) => set("badge", e.target.value)} className="input" data-testid="form-badge">
-                  {BADGE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                </select>
-              </Field>
-            </div>
-            {parseFloat(form.original_price) > 0 && parseFloat(form.original_price) <= parseFloat(form.price) && (
-              <p className="text-xs text-red-600" data-testid="original-price-warning">O preço “de” precisa ser maior que o preço atual; caso contrário será ignorado.</p>
-            )}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
-              <label className="flex items-center gap-2 text-sm text-slate-800 font-semibold">
-                <input type="checkbox" checked={!!form.is_pinned} onChange={(e) => set("is_pinned", e.target.checked)} data-testid="form-pinned" />
-                Fixar no topo da página inicial
-              </label>
-              <Field label="Posição entre as fixadas (1 = primeira)"><input type="number" min="0" value={form.pin_order || ""} onChange={(e) => set("pin_order", e.target.value)} disabled={!form.is_pinned} className="input" data-testid="form-pin-order" /></Field>
-            </div>
-            <label className="flex items-center gap-2 text-sm text-slate-700">
-              <input type="checkbox" checked={!!form.is_featured} onChange={(e) => set("is_featured", e.target.checked)} data-testid="form-featured" />
-              Destaque (aparece na seção de destaques)
-            </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Field label="Endereço: concurso"><input type="text" value={form.org_slug || ""} onChange={(e) => set("org_slug", slugify(e.target.value))} placeholder={slugify(form.organization) || "pm-go"} className="input font-mono" data-testid="form-org-slug" /></Field>
-              <Field label="Endereço: cargo"><input type="text" value={form.role_slug || ""} onChange={(e) => set("role_slug", slugify(e.target.value))} placeholder={slugify(form.role_target) || "soldado"} className="input font-mono" data-testid="form-role-slug" /></Field>
-            </div>
-            <p className="text-xs text-slate-600" data-testid="form-url-preview">
-              Endereço do produto: <span className="font-mono font-bold">/concurso/{form.org_slug || slugify(form.organization) || "…"}/{form.role_slug || slugify(form.role_target) || "…"}</span>
-              {" "}— gerado automaticamente ao salvar; deixe em branco para o automático.
-            </p>
-          </div>
-
-          <Field label="Descrição"><textarea rows={4} value={form.description} onChange={(e) => set("description", e.target.value)} className="input" data-testid="form-description" /></Field>
-          <Field label="Sumário (1 tópico por linha)"><textarea rows={6} value={form.summary_text} onChange={(e) => set("summary_text", e.target.value)} className="input font-mono text-xs" data-testid="form-summary" /></Field>
-
-          <label className="flex items-center gap-2 text-sm text-slate-700" data-testid="form-published-label">
-            <input type="checkbox" checked={form.is_published} onChange={(e) => set("is_published", e.target.checked)} data-testid="form-published" />
-            Publicada (visível no catálogo)
-          </label>
-
-          {/* ── Concurso info ── */}
-          <div className="border-t border-slate-200 pt-4">
-            <div className="text-xs font-mono uppercase tracking-[0.2em] text-slate-500 mb-3">Informações do concurso</div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Field label="Banca (Ex: CEBRASPE)"><input type="text" value={form.banca || ""} onChange={(e) => set("banca", e.target.value)} className="input" data-testid="form-banca" /></Field>
-              <Field label="Status do edital"><input type="text" value={form.edital_status || ""} onChange={(e) => set("edital_status", e.target.value)} placeholder="Ex: Previsto 2026 / Edital publicado" className="input" data-testid="form-edital-status" /></Field>
-              <Field label="Salário inicial (R$)"><input type="number" step="0.01" value={form.salary || ""} onChange={(e) => set("salary", e.target.value)} className="input" data-testid="form-salary" /></Field>
-              <Field label="Vagas previstas"><input type="number" value={form.vacancies || ""} onChange={(e) => set("vacancies", e.target.value)} className="input" data-testid="form-vacancies" /></Field>
-              <Field label="Escolaridade"><input type="text" value={form.education_level || ""} onChange={(e) => set("education_level", e.target.value)} placeholder="Ex: Médio / Superior / Médio/Superior" className="input" data-testid="form-education" /></Field>
-              <Field label="Data prevista da prova"><input type="text" value={form.prova_date || ""} onChange={(e) => set("prova_date", e.target.value)} placeholder="Ex: Agosto/2026" className="input" data-testid="form-prova-date" /></Field>
-              <Field label="Carga horária estudo (h)"><input type="number" value={form.workload_hours || ""} onChange={(e) => set("workload_hours", e.target.value)} className="input" data-testid="form-workload" /></Field>
-              <Field label="Nº de módulos"><input type="number" value={form.modules_count || ""} onChange={(e) => set("modules_count", e.target.value)} className="input" data-testid="form-modules" /></Field>
-            </div>
-            <Field label="Última atualização da apostila"><input type="text" value={form.last_update || ""} onChange={(e) => set("last_update", e.target.value)} placeholder="Ex: Janeiro/2026" className="input" data-testid="form-last-update" /></Field>
-            <Field label="Bônus inclusos (1 por linha)"><textarea rows={4} value={form.bonus_items_text || ""} onChange={(e) => set("bonus_items_text", e.target.value)} placeholder="Mapas mentais&#10;Simulados completos&#10;Plano de estudos" className="input font-mono text-xs" data-testid="form-bonus" /></Field>
-            <Field label="Diferenciais (1 por linha)"><textarea rows={4} value={form.differentials_text || ""} onChange={(e) => set("differentials_text", e.target.value)} placeholder="Conteúdo alinhado ao edital&#10;Revisado por aprovados&#10;Linguagem direta" className="input font-mono text-xs" data-testid="form-differentials" /></Field>
-          </div>
-
-          <div className="border-t border-slate-200 pt-4">
-            <div className="text-xs font-mono uppercase tracking-[0.2em] text-slate-500 mb-3">Mídia</div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <div className="text-sm font-bold text-slate-900 mb-2 flex items-center gap-1"><ImageIcon className="h-4 w-4" /> Capa</div>
-                {coverUrl ? <img src={`${process.env.REACT_APP_BACKEND_URL}${coverUrl}`} alt="cover" className="w-full aspect-[3/2] object-cover border border-slate-200 mb-2" /> : <div className="aspect-[3/2] bg-slate-100 grid place-items-center text-slate-400 text-xs mb-2">Sem capa</div>}
-                <input ref={coverRef} type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && uploadCover(e.target.files[0])} className="hidden" data-testid="cover-input" />
-                <div className="flex gap-2">
-                  <button onClick={() => coverRef.current?.click()} disabled={!savedId} className="flex-1 bg-slate-100 hover:bg-slate-200 disabled:opacity-50 text-slate-900 font-bold py-2 text-xs inline-flex items-center justify-center gap-2 transition-colors" data-testid="upload-cover">
-                    <Upload className="h-3 w-3" /> {coverUrl ? "Trocar capa" : "Enviar capa"}
-                  </button>
-                  {coverUrl && (
-                    <button onClick={removeCover} disabled={!savedId} className="bg-red-50 hover:bg-red-100 text-red-700 font-bold py-2 px-3 text-xs inline-flex items-center justify-center gap-1 transition-colors" data-testid="remove-cover" title="Remover capa">
-                      <Trash2 className="h-3 w-3" />
-                    </button>
-                  )}
-                </div>
-              </div>
-              <div>
-                <div className="text-sm font-bold text-slate-900 mb-2 flex items-center gap-1"><FileText className="h-4 w-4" /> PDF</div>
-                <div className={`aspect-[3/2] border ${pdfName ? "border-emerald-200 bg-emerald-50" : "bg-slate-100 border-slate-200"} grid place-items-center text-xs mb-2 px-3 text-center`}>
-                  {pdfName ? <span className="text-emerald-700 font-bold font-mono break-all">✓ {pdfName}</span> : <span className="text-slate-400">Nenhum PDF</span>}
-                </div>
-                <input ref={pdfRef} type="file" accept="application/pdf" onChange={(e) => e.target.files?.[0] && uploadPdf(e.target.files[0])} className="hidden" data-testid="pdf-input" />
-                <div className="flex gap-2">
-                  <button onClick={() => pdfRef.current?.click()} disabled={!savedId} className="flex-1 bg-slate-100 hover:bg-slate-200 disabled:opacity-50 text-slate-900 font-bold py-2 text-xs inline-flex items-center justify-center gap-2 transition-colors" data-testid="upload-pdf">
-                    <Upload className="h-3 w-3" /> {pdfName ? "Trocar PDF" : "Enviar PDF"}
-                  </button>
-                  {pdfName && (
-                    <button onClick={removePdf} disabled={!savedId} className="bg-red-50 hover:bg-red-100 text-red-700 font-bold py-2 px-3 text-xs inline-flex items-center justify-center gap-1 transition-colors" data-testid="remove-pdf" title="Remover PDF">
-                      <Trash2 className="h-3 w-3" />
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-            {!savedId && <p className="text-xs text-slate-500 mt-2">Salve a apostila primeiro para enviar capa, PDF e edital.</p>}
-            <div className="mt-5 border border-sky-200 bg-sky-50/60 p-4" data-testid="edital-section">
-              <div className="text-sm font-bold text-slate-900 mb-1 flex items-center gap-1"><FileText className="h-4 w-4" /> Edital do concurso (PDF) <span className="ml-2 text-[10px] font-mono uppercase tracking-wider bg-sky-600 text-white px-2 py-0.5">Grátis no site</span></div>
-              <p className="text-xs text-slate-600 mb-3">Fica disponível para qualquer visitante na página do produto, sem pagamento. Só a apostila é liberada após a compra.</p>
-              <div className="flex flex-wrap items-center gap-2">
-                <div className={`flex-1 min-w-[200px] border px-3 py-2 text-xs font-mono break-all ${editalName ? "border-emerald-200 bg-emerald-50 text-emerald-700 font-bold" : "border-slate-200 bg-white text-slate-400"}`} data-testid="edital-name">
-                  {editalName ? `✓ ${editalName}` : "Nenhum edital enviado"}
-                </div>
-                <input ref={editalRef} type="file" accept="application/pdf,.pdf" onChange={(e) => e.target.files?.[0] && uploadEdital(e.target.files[0])} className="hidden" data-testid="edital-input" />
-                <button onClick={() => editalRef.current?.click()} disabled={!savedId || editalBusy} className="bg-slate-900 hover:bg-black disabled:opacity-50 text-white font-bold px-4 py-2 text-xs inline-flex items-center gap-2 transition-colors" data-testid="upload-edital">
-                  {editalBusy ? <><Loader2 className="h-3 w-3 animate-spin" /> Enviando…</> : <><Upload className="h-3 w-3" /> {editalName ? "Trocar edital" : "Enviar edital"}</>}
-                </button>
-                {editalName && (
-                  <button onClick={removeEdital} disabled={editalBusy} className="bg-red-50 hover:bg-red-100 text-red-700 font-bold py-2 px-3 text-xs transition-colors" data-testid="remove-edital" title="Remover edital"><Trash2 className="h-3 w-3" /></button>
-                )}
-              </div>
-              {editalError && <p className="text-xs text-red-600 mt-2" data-testid="edital-error">{editalError}</p>}
-            </div>
-          </div>
-        </div>
-
-        <div className="border-t border-slate-200 px-4 sm:px-6 py-3 sm:py-4 flex flex-wrap justify-end gap-2 sm:gap-3 sticky bottom-0 bg-white">
-          <button onClick={onClose} className="px-4 py-2 text-sm font-bold text-slate-700 hover:text-slate-900" data-testid="cancel-form">Cancelar</button>
-          {!initial.id && (
-            <button onClick={() => save(true)} disabled={saving || !!savedId} className="border border-slate-900 hover:bg-slate-100 disabled:opacity-40 text-slate-900 font-bold px-3 sm:px-4 py-2 text-sm inline-flex items-center gap-2 transition-colors whitespace-nowrap" data-testid="save-and-add-another">
-              <Plus className="h-4 w-4" /> Salvar e adicionar outra
-            </button>
-          )}
-          <button onClick={() => save(false)} disabled={saving} className="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-4 sm:px-6 py-2 text-sm inline-flex items-center gap-2 transition-colors whitespace-nowrap" data-testid="save-apostila">
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-            {savedId ? "Salvar alterações" : "Criar apostila"}
-          </button>
-        </div>
-      </div>
-
-      <style jsx>{`
-        .input { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; font-size: 14px; }
-        .input:focus { outline: none; border-color: #0f172a; }
-      `}</style>
     </div>
   );
 }
@@ -1175,9 +881,49 @@ function ConfigTab() {
         </button>
       </div>
 
+      <ApostilaDefaultsCard />
+
       <div className="bg-amber-50 border border-amber-200 p-5 mt-6 text-sm text-amber-900">
         <strong>💡 Dica:</strong> Para configurar webhooks no Mercado Pago, use a URL <code className="bg-white px-2 py-0.5 font-mono text-xs break-all">{process.env.REACT_APP_BACKEND_URL}/api/webhooks/mercadopago</code> no painel de notificações da sua aplicação MP.
       </div>
+    </div>
+  );
+}
+
+function ApostilaDefaultsCard() {
+  const [bonus, setBonus] = useState("");
+  const [diffs, setDiffs] = useState("");
+  const [msg, setMsg] = useState("");
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    api.get("/admin/settings/apostila-defaults").then((r) => {
+      setBonus((r.data.bonus_items || []).join("\n"));
+      setDiffs((r.data.differentials || []).join("\n"));
+    });
+  }, []);
+  const lines = (t) => t.split("\n").map((x) => x.trim()).filter(Boolean);
+  const save = async () => {
+    setSaving(true);
+    setMsg("");
+    try {
+      await api.put("/admin/settings/apostila-defaults", { bonus_items: lines(bonus), differentials: lines(diffs) });
+      setMsg("✓ Textos padrão salvos. Valem para as próximas apostilas criadas.");
+    } catch (e) {
+      setMsg("Erro: " + formatApiError(e.response?.data?.detail));
+    } finally { setSaving(false); }
+  };
+  return (
+    <div className="bg-white border border-slate-200 p-6 mt-6" data-testid="apostila-defaults-card">
+      <h3 className="font-display font-bold text-xl text-slate-900">Textos padrão das apostilas</h3>
+      <p className="text-sm text-slate-600 mt-2">Preenchem automaticamente “Bônus incluídos” e “Diferenciais” em cada nova apostila. Você só edita na apostila se quiser. Não altera apostilas já cadastradas.</p>
+      <div className="space-y-4 mt-5">
+        <Field label="Bônus incluídos (1 por linha)"><textarea rows={4} value={bonus} onChange={(e) => setBonus(e.target.value)} className="w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm font-mono" data-testid="defaults-bonus" /></Field>
+        <Field label="Diferenciais (1 por linha)"><textarea rows={4} value={diffs} onChange={(e) => setDiffs(e.target.value)} className="w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm font-mono" data-testid="defaults-differentials" /></Field>
+      </div>
+      {msg && <div className="mt-4 text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 px-4 py-3" data-testid="defaults-msg">{msg}</div>}
+      <button onClick={save} disabled={saving} className="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-6 py-3 mt-5 inline-flex items-center gap-2 transition-colors" data-testid="save-defaults">
+        {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Salvar textos padrão
+      </button>
     </div>
   );
 }
