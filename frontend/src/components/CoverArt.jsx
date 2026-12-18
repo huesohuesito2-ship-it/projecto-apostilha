@@ -1,6 +1,8 @@
 // Editorial book-cover art used when an apostila has no uploaded cover.
 // Palette is chosen by category (military, police, courts, tax, city hall...) for consistency.
 
+import { fitText, displayName } from "@/lib/fitText";
+
 const GOLD = "#c8a96a";
 
 const CATEGORIES = [
@@ -21,14 +23,6 @@ function paletteFor(org) {
 
 export { paletteFor };
 
-function titleSize(words) {
-  const L = Math.max(...words.map((w) => w.length), 1);
-  const lines = words.length;
-  const byWidth = 108 / (L * 0.72 > 0 ? L : 1);
-  const byHeight = lines > 2 ? 11 : lines > 1 ? 15 : 21;
-  return `min(${byHeight}cqmin, ${byWidth.toFixed(1)}cqw)`;
-}
-
 function hashString(str) {
   let h = 0;
   for (let i = 0; i < str.length; i++) { h = ((h << 5) - h) + str.charCodeAt(i); h |= 0; }
@@ -47,7 +41,14 @@ export function CoverArt({ apostila, year = "2026", className = "" }) {
   const p = paletteFor(apostila?.organization);
   const org = (apostila?.organization || "Concurso").trim();
   const role = (apostila?.role_target || "").trim();
-  const words = org.split(/\s+/).slice(0, 4);
+  const shown = displayName(org, apostila?.org_short_name) || "Concurso";
+  const titleFit = fitText(shown.toUpperCase(), {
+    width: 74, charEm: 0.8, lineHeight: 1.04, maxSize: 21, minSize: 3.4, maxHeight: 46, maxLines: 9,
+    capByLines: (n) => (n > 2 ? 11 : n > 1 ? 15 : 21),
+  });
+  const roleFit = fitText(role.toUpperCase(), {
+    width: 76, charEm: 0.82, lineHeight: 1.5, maxSize: 3.6, minSize: 2.2, maxHeight: 20, maxLines: 5,
+  });
   const h = hashString(`${org}${role}`);
   const angle = 120 + (h % 5) * 18;
 
@@ -58,7 +59,9 @@ export function CoverArt({ apostila, year = "2026", className = "" }) {
         containerType: "size",
         background: `radial-gradient(${110 + (h % 3) * 15}% 90% at ${25 + (h % 4) * 15}% ${15 + (h % 3) * 10}%, ${p.to} 0%, ${p.from} 72%)`,
       }}
-      aria-hidden="true"
+      role="img"
+      aria-label={`${org}${role ? ` — ${role}` : ""}`}
+      title={`${org}${role ? ` — ${role}` : ""}`}
     >
       <div className="absolute inset-0" style={patternFor(h % 4, p.accent)} />
       <div className="absolute inset-0" style={{ background: `linear-gradient(${angle}deg, rgba(255,255,255,0.05), transparent 40%)` }} />
@@ -82,15 +85,16 @@ export function CoverArt({ apostila, year = "2026", className = "" }) {
           <div
             style={{
               color: "#f7f1e3", fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 800,
-              fontSize: titleSize(words), lineHeight: 1.02, letterSpacing: "0.01em", textTransform: "uppercase", maxWidth: "100%",
+              fontSize: `${titleFit.size}cqw`, lineHeight: 1.04, letterSpacing: "0.01em", textTransform: "uppercase", maxWidth: "100%",
             }}
+            data-testid="cover-title"
           >
-            {words.map((w, i) => <div key={i}>{w}</div>)}
+            {titleFit.lines.map((w, i) => <div key={i} style={{ whiteSpace: "nowrap" }}>{w}</div>)}
           </div>
-          <div style={{ width: "14cqmin", height: 1, background: p.accent, margin: "4cqmin 0 3cqmin" }} />
+          <div style={{ width: "14cqmin", height: 1, background: p.accent, margin: "3.5cqmin 0 2.5cqmin" }} />
           {role && (
-            <div style={{ color: p.accent, fontSize: "3.6cqmin", letterSpacing: "0.2em", fontFamily: "'IBM Plex Mono', monospace", textTransform: "uppercase", lineHeight: 1.5, maxWidth: "88%" }} className="line-clamp-2">
-              {role}
+            <div style={{ color: p.accent, fontSize: `${roleFit.size}cqw`, letterSpacing: "0.2em", fontFamily: "'IBM Plex Mono', monospace", textTransform: "uppercase", lineHeight: 1.5, maxWidth: "92%" }} data-testid="cover-role">
+              {roleFit.lines.map((w, i) => <div key={i} style={{ whiteSpace: "nowrap" }}>{w}</div>)}
             </div>
           )}
         </div>

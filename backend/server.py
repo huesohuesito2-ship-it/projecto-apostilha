@@ -663,7 +663,13 @@ async def reset_password(payload: ResetPasswordIn):
 # ─────────────────────────────────────────────────────────────────────────────
 # Public Apostilas + Reviews
 # ─────────────────────────────────────────────────────────────────────────────
+async def _short_names() -> dict:
+    return {c["name"]: c["short_name"] async for c in db.concursos.find(
+        {"short_name": {"$nin": [None, ""]}}, {"_id": 0, "name": 1, "short_name": 1})}
+
+
 async def _attach_rating(d: dict) -> dict:
+    d["org_short_name"] = (await _short_names()).get(d.get("organization"), "")
     agg = await db.reviews.aggregate([
         {"$match": {"apostila_id": d["id"]}},
         {"$group": {"_id": None, "avg": {"$avg": "$rating"}, "count": {"$sum": 1}}},
@@ -691,7 +697,9 @@ async def list_apostilas(organization: Optional[str] = None, featured: Optional[
         {"$match": {"apostila_id": {"$in": [d["id"] for d in docs]}}},
         {"$group": {"_id": "$apostila_id", "avg": {"$avg": "$rating"}, "count": {"$sum": 1}}},
     ])}
+    shorts = await _short_names()
     for d in docs:
+        d["org_short_name"] = shorts.get(d.get("organization"), "")
         r = ratings.get(d["id"])
         d["rating_avg"] = round(r["avg"], 1) if r else 0
         d["rating_count"] = r["count"] if r else 0

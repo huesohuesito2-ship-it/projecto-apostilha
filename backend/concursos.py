@@ -24,6 +24,7 @@ class ConcursoIn(BaseModel):
     name: str
     description: str = ""
     banca: str = ""
+    short_name: str = ""
     edital_status: str = ""
     prova_date: str = ""
     education_level: str = ""
@@ -153,7 +154,8 @@ def build_router(db, require_admin, now_iso, cover_dir: Path):
             "editais": [public_edital(e) for e in doc.get("editais") or []],
             "banner_url": doc.get("banner_url"), "is_published": doc.get("is_published", True),
             "apostila_count": stat.get("count", 0), "min_price": stat.get("min_price"),
-            "samples": samples or [],
+            "short_name": doc.get("short_name", "") or "",
+            "samples": [{**x, "org_short_name": doc.get("short_name", "") or ""} for x in samples or []],
         }
 
     async def merged(published_only: bool):
@@ -203,7 +205,8 @@ def build_router(db, require_admin, now_iso, cover_dir: Path):
         if await db.concursos.find_one({"name": name}, {"_id": 1}):
             raise HTTPException(status_code=400, detail="Já existe um concurso com esse nome")
         doc = {"id": str(uuid.uuid4()), "name": name, "slug": await _unique_slug(name),
-               "description": payload.description.strip(), **{f: getattr(payload, f).strip() for f in INFO_FIELDS},
+               "description": payload.description.strip(), "short_name": " ".join(payload.short_name.split()),
+               **{f: getattr(payload, f).strip() for f in INFO_FIELDS},
                "banner_url": None, "is_published": payload.is_published, "created_at": now_iso(), "editais": []}
         await db.concursos.insert_one(doc.copy())
         doc.pop("_id", None)
@@ -246,7 +249,7 @@ def build_router(db, require_admin, now_iso, cover_dir: Path):
             await db.apostilas.update_many({"organization": doc["name"]}, {"$set": {"organization": name}})
         info = {f: getattr(payload, f).strip() for f in INFO_FIELDS}
         await db.concursos.update_one({"id": doc["id"]}, {"$set": {
-            "name": name, "description": payload.description.strip(), **info,
+            "name": name, "description": payload.description.strip(), "short_name": " ".join(payload.short_name.split()), **info,
             "is_published": payload.is_published}})
         await db.apostilas.update_many({"organization": name, "info_custom": {"$ne": True}}, {"$set": info})
         fresh = await db.concursos.find_one({"id": doc["id"]}, {"_id": 0})

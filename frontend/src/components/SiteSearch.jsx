@@ -77,8 +77,8 @@ export function SiteSearch({ onNavigate, autoFocus = false, testid = "site-searc
                 <Link key={a.id} to={apostilaPath(a)} onClick={done} className="flex items-center gap-3 px-4 py-2.5 hover:bg-amber-50" data-testid={`search-result-apostila-${a.id}`}>
                   <BookOpen className="h-4 w-4 text-amber-600 shrink-0" aria-hidden="true" />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold text-slate-900 truncate">{a.title}</span>
-                    <span className="block text-[11px] text-slate-500 truncate">{[a.organization, a.role_target, a.banca].filter(Boolean).join(" · ")}</span>
+                    <span className="block text-sm font-semibold text-slate-900 break-words" title={a.title}>{a.title}</span>
+                    <span className="block text-[11px] text-slate-500 break-words">{[a.organization, a.role_target, a.banca].filter(Boolean).join(" · ")}</span>
                   </span>
                   <span className="text-sm font-bold text-slate-900 shrink-0">{brl(a.price)}</span>
                 </Link>
@@ -91,7 +91,7 @@ export function SiteSearch({ onNavigate, autoFocus = false, testid = "site-searc
               {res.simulados.map((s) => (
                 <Link key={s.id} to={`/simulados/${s.id}`} onClick={done} className="flex items-center gap-3 px-4 py-2.5 hover:bg-amber-50" data-testid={`search-result-simulado-${s.id}`}>
                   <ListChecks className="h-4 w-4 text-sky-600 shrink-0" aria-hidden="true" />
-                  <span className="min-w-0 flex-1 text-sm font-semibold text-slate-900 truncate">{s.title}</span>
+                  <span className="min-w-0 flex-1 text-sm font-semibold text-slate-900 break-words" title={s.title}>{s.title}</span>
                   <span className="text-xs font-bold text-slate-700 shrink-0">{s.price ? brl(s.price) : "Grátis"}</span>
                 </Link>
               ))}

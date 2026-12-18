@@ -38,7 +38,14 @@ function Rating({ a }) {
 }
 
 export function ApostilaCard({ a, variant = "vertical", testid, showFeaturedTag = false }) {
-  const meta = [a.organization, a.banca, a.pages ? `${a.pages} págs` : null].filter(Boolean).join(" · ");
+  const org = (a.org_short_name || "").trim() || a.organization;
+  const meta2 = [a.banca, a.pages ? `${a.pages} págs` : null].filter(Boolean).join(" · ");
+  const metaBlock = (cls) => (
+    <div className={`font-mono uppercase tracking-wider text-slate-500 break-words ${cls}`} title={[a.organization, a.banca].filter(Boolean).join(" · ")} data-testid="card-meta">
+      <div>{org}</div>
+      {meta2 && <div className="mt-0.5">{meta2}</div>}
+    </div>
+  );
   const to = apostilaPath(a);
   if (variant === "horizontal") {
     return (
@@ -51,8 +58,8 @@ export function ApostilaCard({ a, variant = "vertical", testid, showFeaturedTag 
           <CornerTags a={a} showFeaturedTag={showFeaturedTag} />
         </div>
         <div className="flex flex-col min-w-0 flex-1 py-1">
-          <div className="text-[11px] font-mono uppercase tracking-wider text-slate-500 line-clamp-2 pr-6">{meta}</div>
-          <h3 className="font-display font-bold text-slate-900 text-lg leading-snug mt-2 line-clamp-3 group-hover:text-amber-700 transition-colors">{a.title}</h3>
+          {metaBlock("text-[11px] pr-6")}
+          <h3 className="font-display font-bold text-slate-900 text-lg leading-snug mt-2 break-words group-hover:text-amber-700 transition-colors" title={a.title}>{a.title}</h3>
           <div className="mt-2"><Rating a={a} /></div>
           <div className="mt-auto pt-4 flex items-end justify-between gap-2">
             <PriceTag a={a} size="md" testid={`price-${a.id}`} />
@@ -71,8 +78,8 @@ export function ApostilaCard({ a, variant = "vertical", testid, showFeaturedTag 
         </div>
       </div>
       <div className="p-4 flex flex-col flex-1">
-        <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500 line-clamp-1">{meta}</div>
-        <h3 className="font-display font-bold text-slate-900 text-[15px] leading-snug mt-1.5 line-clamp-2 min-h-[2.6rem] group-hover:text-amber-700 transition-colors">{a.title}</h3>
+        {metaBlock("text-[10px]")}
+        <h3 className="font-display font-bold text-slate-900 text-[15px] leading-snug mt-1.5 min-h-[2.6rem] break-words group-hover:text-amber-700 transition-colors" title={a.title}>{a.title}</h3>
         <div className="mt-1 min-h-[1rem]"><Rating a={a} /></div>
         <div className="mt-3 pt-3 border-t border-slate-100 flex items-end justify-between gap-2">
           <PriceTag a={a} size="sm" testid={`price-${a.id}`} />

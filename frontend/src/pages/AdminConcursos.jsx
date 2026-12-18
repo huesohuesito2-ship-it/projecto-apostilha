@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, formatApiError } from "@/lib/api";
-import { BannerBackdrop } from "@/components/ConcursoBanner";
+import { BannerBackdrop, BannerName } from "@/components/ConcursoBanner";
 import { Loader2, Plus, Pencil, Trash2, Upload, ExternalLink, X, Save, Layers, EyeOff, FileText } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const inp = "w-full px-3 py-2.5 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm";
 const lbl = "text-xs font-mono uppercase tracking-wider text-slate-500 block mb-1.5";
-const EMPTY = { name: "", description: "", banca: "", edital_status: "", prova_date: "", education_level: "", is_published: true, editais: [] };
+const EMPTY = { name: "", short_name: "", description: "", banca: "", edital_status: "", prova_date: "", education_level: "", is_published: true, editais: [] };
 
 function ConcursoForm({ initial, onClose, onSaved }) {
   const [form, setForm] = useState({ ...EMPTY, ...initial });
@@ -47,7 +47,7 @@ function ConcursoForm({ initial, onClose, onSaved }) {
     setBusy(true);
     setError("");
     try {
-      const body = { name: form.name, description: form.description, banca: form.banca, edital_status: form.edital_status, prova_date: form.prova_date, education_level: form.education_level, is_published: form.is_published };
+      const body = { name: form.name, short_name: form.short_name, description: form.description, banca: form.banca, edital_status: form.edital_status, prova_date: form.prova_date, education_level: form.education_level, is_published: form.is_published };
       let saved;
       if (initial.id) saved = (await api.put(`/admin/concursos/${initial.id}`, body)).data;
       else saved = (await api.post("/admin/concursos", body)).data;
@@ -78,6 +78,7 @@ function ConcursoForm({ initial, onClose, onSaved }) {
         </div>
         {error && <div role="alert" className="bg-red-50 border border-red-200 text-red-700 text-sm px-3 py-2" data-testid="concurso-form-error">{error}</div>}
         <div><label className={lbl} htmlFor="c-name">Nome do concurso</label><input id="c-name" required className={inp + (initial.is_virtual ? " bg-slate-100" : "")} readOnly={!!initial.is_virtual} placeholder="Ex: Polícia Civil de Pernambuco" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} data-testid="concurso-form-name" /></div>
+        <div><label className={lbl} htmlFor="c-short">Nome curto para capas e cards (opcional)</label><input id="c-short" className={inp} maxLength={60} placeholder="Ex: Aparecida de Goiânia" value={form.short_name} onChange={(e) => setForm({ ...form, short_name: e.target.value })} data-testid="concurso-form-short-name" /><p className="text-xs text-slate-500 mt-1">Se preenchido, é este nome que aparece nas capas e banners gerados automaticamente. Nas páginas, o nome completo continua aparecendo.</p></div>
         <div><label className={lbl} htmlFor="c-banca">Banca (opcional)</label><input id="c-banca" className={inp} value={form.banca} onChange={(e) => setForm({ ...form, banca: e.target.value })} data-testid="concurso-form-banca" /></div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4" data-testid="concurso-form-info">
           <div><label className={lbl} htmlFor="c-status">Status do edital</label><input id="c-status" className={inp} placeholder="Ex: Previsto 2026 / Edital publicado" value={form.edital_status} onChange={(e) => setForm({ ...form, edital_status: e.target.value })} data-testid="concurso-form-edital-status" /></div>
@@ -167,7 +168,7 @@ export function ConcursosTab({ onAddApostila }) {
               <div className="relative aspect-[16/8] bg-slate-900 overflow-hidden">
                 <BannerBackdrop concurso={c} />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 to-transparent" />
-                <div className="absolute bottom-3 left-4 right-4 font-display font-black text-white text-lg leading-tight">{c.name}</div>
+                <BannerName concurso={c} bottom={4} />
                 {!c.is_published && <span className="absolute top-3 left-3 bg-slate-900 text-white text-[10px] font-mono uppercase px-2 py-1 inline-flex items-center gap-1"><EyeOff className="h-3 w-3" /> Oculto</span>}
               </div>
               <div className="p-4 flex-1 flex flex-col gap-3">

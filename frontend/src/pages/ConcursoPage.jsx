@@ -5,6 +5,8 @@ import { ApostilaCard } from "@/components/ApostilaCard";
 import { BannerBackdrop } from "@/components/ConcursoBanner";
 import { ArrowLeft, Loader2, Layers, ShieldCheck } from "lucide-react";
 
+const heroSize = (n) => (n.length <= 14 ? "text-4xl sm:text-6xl" : n.length <= 34 ? "text-3xl sm:text-5xl" : n.length <= 60 ? "text-2xl sm:text-4xl" : "text-xl sm:text-3xl");
+
 export default function ConcursoPage() {
   const { slug } = useParams();
   const [concurso, setConcurso] = useState(null);
@@ -36,12 +38,12 @@ export default function ConcursoPage() {
   return (
     <div className="bg-slate-50 min-h-screen" data-testid="concurso-page">
       <section className="relative overflow-hidden bg-slate-950 text-white border-b-4 border-amber-400">
-        <BannerBackdrop concurso={concurso} fanClassName="hidden sm:block" />
+        <BannerBackdrop concurso={concurso} fanClassName="hidden lg:block" wide />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/70 to-slate-950/30" />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-10 pb-12 sm:pt-16 sm:pb-16">
           <Link to="/apostilas" className="text-sm text-slate-300 hover:text-white inline-flex items-center gap-1 mb-8" data-testid="concurso-back"><ArrowLeft className="h-4 w-4" /> Todas as apostilas</Link>
           <div className="text-xs font-mono uppercase tracking-[0.2em] text-amber-400 mb-3">Concurso{concurso.banca ? ` · Banca ${concurso.banca}` : ""}</div>
-          <h1 className="font-display text-3xl sm:text-5xl font-black tracking-tighter leading-[1.05] max-w-3xl" data-testid="concurso-title">{concurso.name}</h1>
+          <h1 className={`font-display font-black tracking-tighter leading-[1.05] max-w-3xl lg:max-w-[52%] ${heroSize(concurso.name)}`} data-testid="concurso-title">{concurso.name}</h1>
           {concurso.description && <p className="text-slate-300 mt-4 max-w-2xl leading-relaxed" data-testid="concurso-description">{concurso.description}</p>}
           <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-xs font-mono uppercase tracking-wider text-slate-300">
             <span className="inline-flex items-center gap-2"><Layers className="h-4 w-4 text-amber-400" aria-hidden="true" /> {items.length} {items.length === 1 ? "apostila" : "apostilas"} · vendidas individualmente</span>

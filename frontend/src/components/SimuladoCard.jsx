@@ -18,8 +18,8 @@ export function SimuladoCard({ s, testid }) {
               <span className="bg-amber-400 text-slate-950 text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-1 inline-flex items-center gap-1"><Star className="h-3 w-3 fill-current" /> Destaque</span>
             ) : null}
           </div>
-          <h3 className="font-display font-bold text-lg leading-snug mt-5 line-clamp-3 min-h-[4.2rem]">{s.title}</h3>
-          <div className="text-xs mt-2 text-white/70 line-clamp-1">{[s.role_target, s.banca && `Banca ${s.banca}`].filter(Boolean).join(" · ")}</div>
+          <h3 className="font-display font-bold text-lg leading-snug mt-5 min-h-[4.2rem] break-words" title={s.title}>{s.title}</h3>
+          <div className="text-xs mt-2 text-white/70 break-words">{[s.role_target, s.banca && `Banca ${s.banca}`].filter(Boolean).join(" · ")}</div>
         </div>
       </div>
       <div className="p-5 flex flex-col flex-1">

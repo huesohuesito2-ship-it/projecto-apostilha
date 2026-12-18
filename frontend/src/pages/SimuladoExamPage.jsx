@@ -107,7 +107,7 @@ export default function SimuladoExamPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="min-w-0">
             <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-amber-400">Prova em andamento</div>
-            <div className="font-display font-bold truncate" data-testid="exam-title">{data.simulado.title}</div>
+            <div className="font-display font-bold break-words" data-testid="exam-title">{data.simulado.title}</div>
           </div>
           <div className="flex items-center gap-4">
             {left !== null && (

@@ -18,7 +18,7 @@ function Statement({ items }) {
               {t.amount >= 0 ? <ArrowDownLeft className="h-4 w-4" aria-hidden="true" /> : <ArrowUpRight className="h-4 w-4" aria-hidden="true" />}
             </span>
             <div className="min-w-0">
-              <div className="text-sm font-semibold text-slate-900 truncate">{t.description}</div>
+              <div className="text-sm font-semibold text-slate-900 break-words" title={t.description}>{t.description}</div>
               <div className="text-xs text-slate-500 font-mono">{dt(t.created_at)}</div>
             </div>
           </div>
