@@ -4,9 +4,9 @@ import { api } from "@/lib/api";
 import { ShieldCheck, FileText, Lock, Award, ArrowRight, CheckCircle2, Sparkles, Quote, BadgeCheck, RotateCcw } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { ApostilaCard } from "@/components/ApostilaCard";
-import { CoverArt } from "@/components/CoverArt";
 import { SimuladoCard } from "@/components/SimuladoCard";
 import { ConcursoBanner } from "@/components/ConcursoBanner";
+import { HeroCarousel } from "@/components/HeroCarousel";
 import { ListChecks, Timer, BarChart3, Trophy } from "lucide-react";
 
 export default function LandingPage() {
@@ -32,7 +32,6 @@ export default function LandingPage() {
 
   // Newest apostilas not already shown in the top section (every new product shows up here automatically)
   const featuredIds = new Set(apostilas.map((a) => a.id));
-  const heroCovers = others.slice(0, 3);
   const otherApostilas = others.filter((a) => !featuredIds.has(a.id)).slice(0, 8);
 
   return (
@@ -83,25 +82,7 @@ export default function LandingPage() {
               </div>
             </div>
             <div className="lg:col-span-5 relative hidden md:block" data-testid="hero-covers">
-              <div className="relative mx-auto h-[360px] w-full max-w-[400px]">
-                <div className="absolute inset-x-8 bottom-0 h-10 bg-black/50 blur-2xl rounded-full"></div>
-                {heroCovers.map((a, i) => {
-                  const pos = [
-                    "left-0 top-14 w-[50%] -rotate-6 z-10",
-                    "right-0 top-8 w-[50%] rotate-6 z-10",
-                    "left-1/2 -translate-x-1/2 top-0 w-[58%] z-20",
-                  ][i];
-                  return (
-                    <div key={a.id} className={`absolute aspect-[3/4] shadow-[0_30px_50px_-18px_rgba(0,0,0,0.85)] border border-white/10 ${pos}`}>
-                      {a.cover_url ? <img src={`${process.env.REACT_APP_BACKEND_URL}${a.cover_url}`} alt={a.title} className="w-full h-full object-cover" /> : <CoverArt apostila={a} />}
-                    </div>
-                  );
-                })}
-              </div>
-              <div className="mt-4 mx-auto max-w-[400px] bg-white text-slate-900 px-5 py-3 border-l-4 border-amber-400" data-testid="hero-badge">
-                <div className="font-display font-black text-lg leading-none">PDF · Acesso imediato</div>
-                <div className="text-[10px] font-mono uppercase tracking-[0.15em] text-slate-500 mt-1">Leitura online + download protegido</div>
-              </div>
+              <HeroCarousel items={others} />
             </div>
           </div>
         </div>
