@@ -60,8 +60,8 @@ export function BannerName({ concurso, bottom = 17 }) {
     : lay.fit;
   return (
     <div className="absolute inset-0 pointer-events-none" style={{ containerType: "size" }}>
-      <div className="absolute font-display font-black text-white tracking-tight line-clamp-3" style={{ left: "5cqw", width: `${textW}cqw`, bottom: `${bottom}cqw`, fontSize: `${fit.size}cqw`, lineHeight: 1.12 }} title={concurso.name} data-testid="banner-name">
-        {lay.shown}
+      <div className="absolute font-display font-black text-white tracking-tight" style={{ left: "5cqw", width: `${textW}cqw`, bottom: `${bottom}cqw`, fontSize: `${fit.size}cqw`, lineHeight: 1.12 }} title={concurso.name} data-testid="banner-name">
+        {fit.lines.join(" ")}
       </div>
     </div>
   );

@@ -18,6 +18,14 @@ export function wrapWords(words, maxChars) {
     else { lines.push(cur); cur = w; }
   }
   if (cur) lines.push(cur);
+  // avoid a line ending with a lone short connector ("de", "da", "e"...): move it to the next line when it fits
+  for (let i = 0; i < lines.length - 1; i++) {
+    const m = lines[i].match(/^(.*\s)(\S{1,3})$/);
+    if (m && /^(de|da|do|das|dos|e|em|a|o|para|por)$/i.test(m[2]) && (m[2].length + 1 + lines[i + 1].length) <= maxChars) {
+      lines[i] = m[1].trim();
+      lines[i + 1] = `${m[2]} ${lines[i + 1]}`;
+    }
+  }
   return lines;
 }
 

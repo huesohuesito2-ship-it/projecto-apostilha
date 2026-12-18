@@ -1,0 +1,38 @@
+{
+  "summary": "I tested the text-fit fix for banners and covers, the new short_name field and the regression areas. Backend: 4 of 4 new pytest tests pass, and the iteration-15 suite still passes (13 of 13). Frontend: checked with DOM bounding-rect measurements plus a screenshot review, on home, concurso pages, product pages, admin Concursos cards and search, at 1440x900 and 390x844. Home banners: the name (banner-name) never overlaps the cover fan (concurso-cover-fan), and there is no horizontal overflow on either viewport. Sizes: short names 26-28px, Aparecida 17-19px on 2-3 lines, the very long Secretaria name 13-14px clamped at 3 lines with '…'. The full name is in the title attribute of the link and in full in the concurso-title h1. Generated covers: across every cover measured (about 23 on home, plus all concurso and product pages, both viewports), no cover-title or cover-role text box sits outside the golden frame or touches 'EDIÇÃO 2026' / 'GUIA COMPLETO · PDF'. All words of the concurso name and cargo are present, with whole-word line breaks. On desktop the concurso hero fan does not overlap the h1. card-meta wraps the full org name. Short name via the admin UI: setting 'Aparecida de Goiânia' shows up in /api/concursos short_name, /api/apostilas org_short_name, /api/apostilas/{id} and /api/apostilas/by-path, as well as on the banner, covers and card-meta. The h1 keeps the full name. Clearing it falls back to the full name. The Novo concurso modal has the field and saves it. Nova apostila and Duplicar both open the form. The search for 'Prefeitura' shows the full title and meta wrapped. The only console errors are the existing anonymous 401s. No blocking defects; 4 minor issues listed.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "PUT /api/admin/concursos/{id}", "issue": "ConcursoIn.short_name defaults to '', so any client that sends a PUT without short_name (older client, script) silently clears an existing short name. Use Optional[str]=None and only $set it when it is provided."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "BannerName (ConcursoBanner.jsx)", "issue": "Renders lay.shown with CSS line-clamp-3 instead of the computed fit.lines, so when the name cannot fit the browser puts '…' mid-word ('Professor de Ensin…', see home_mobile_secretaria / admin_mobile_secretaria_card). The whole-word ellipsis that fitText computes (fit.lines / fit.truncated) is never used. Cosmetic.", "selector": "[data-testid=banner-name]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home banner fan / admin card fan for very long names", "issues": ["The small fan thumbnails (97-106px wide) shrink the Secretaria cover title to about 5.3-5.8px and the role to about 3px: unreadable. They are decorative and the banner-name carries the text, so this is acceptable, but consider showing only the short name or a logo on very small fan covers."]},
+      {"screen": "CoverArt with short name 'Aparecida de Goiânia'", "issues": ["Breaks into 'APARECIDA / DE / GOIÂNIA', leaving 'DE' alone on a line. 'APARECIDA DE / GOIÂNIA' would look better (consider not ending a line with a lone short preposition, or preferring balanced lines)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iteration16_short_name.py", "/app/test_reports/pytest/iter16.xml", "/app/tests/cover_check.js", "/app/tests/cleanup_iter16.py"],
+  "screenshots_dir": "/app/test_reports/screens_iter16/ (home_{desktop,mobile}_{pcpe,pmgo,aparecida,secretaria,prf,pf,inss,pcgo,cbmgo}.png, concurso_{desktop,mobile}_{slug}_{hero,card}.png, product_{desktop,mobile}_{slug}.png, admin_{desktop,mobile}_{aparecida,secretaria}_card.png, home_desktop_aparecida_shortname.png, concurso_desktop_aparecida_shortname.png, admin_desktop_new_concurso_shortname.png, admin_duplicate_form.png, search_desktop_prefeitura.png)",
+  "action_items": [
+    "Optional: in BannerName, render fit.lines (whole-word '…' from fitText) instead of relying on CSS line-clamp, which cuts mid-word.",
+    "Optional: make ConcursoIn.short_name Optional so that a PUT without it keeps the existing value.",
+    "Optional: avoid lone short words such as 'DE' on their own line in CoverArt wrapping."
+  ],
+  "critical_code_review_comments": [
+    "fitText uses a fixed per-character em heuristic (charEm). It works for the tested names, but wide uppercase glyphs (M, W) in long names could still exceed the width at nowrap. The measured text is still inside the frame in every case tested, with some margin.",
+    "server.py _short_names() runs one extra concursos query per apostila list or detail request. Fine at current scale.",
+    "AdminPage duplicate() carries org_short_name into the new apostila payload. It is harmless if the backend ignores unknown fields, but it should be added to the drop list."
+  ],
+  "updated_files": ["/app/backend/tests/test_iteration16_short_name.py", "/app/tests/cover_check.js", "/app/tests/cleanup_iter16.py"],
+  "success_rate": {"backend": "100%", "frontend": "100% of required checks (4 minor cosmetic notes)"},
+  "seed_data_creation": "None kept. A TEST_ concurso was created and deleted by pytest, and 'TEST_Iter16 ...' was created via the UI and then deleted by id. The Aparecida short_name was set and then cleared. Cleanup at the end, all by id: deleted the 4 TMPFIT apostilas and the concursos PC-PE, Prefeitura de Aparecida..., Secretaria Municipal... and TEST_Iter16. The 6 seeded apostilas and the 6 seeded concursos (PM-GO, PF, PC-GO, PRF, CBM-GO, INSS) remain, all with empty short_name.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Text-fit checks use /app/tests/cover_check.js: page.evaluate(open(...).read()) returns, for each [data-testid=cover-title] cover, its lines and any issues (outside the frame, touching EDIÇÃO/GUIA). Ignore its 'role words differ' entries: textContent concatenates the line divs without spaces, so this is an artifact of the checker, not a bug. The TMPFIT temp data has been deleted, so long-name banners can no longer be rechecked without creating data again. Admin tab testid: tab-concursos / tab-apostilas; edit-concurso-<slug>; concurso-form-short-name; concurso-form-save.",
+  "test_credentials": "admin@concursoaprova.com.br / Admin@2026! (from /app/memory/test_credentials.md)"
+}

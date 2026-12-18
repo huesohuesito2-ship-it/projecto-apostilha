@@ -221,7 +221,7 @@ function ApostilasTab({ prefillOrg, onPrefillUsed }) {
   const duplicate = (a) => {
     const drop = ["id", "title", "role_target", "pages", "pdf_filename", "cover_url", "created_at", "updated_at", "role_slug",
       "rating_avg", "rating_count", "manual_fields", "edital_path", "edital_filename", "edital_size", "edital_sha256",
-      "is_pinned", "pin_order", "is_featured", "is_published"];
+      "is_pinned", "pin_order", "is_featured", "is_published", "org_short_name"];
     const copy = Object.fromEntries(Object.entries(a).filter(([k]) => !drop.includes(k)));
     setCarry({ ...copy, is_published: false });
     setEditing(null);

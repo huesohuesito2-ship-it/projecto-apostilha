@@ -160,3 +160,8 @@ Site de venda de apostilas em PDF para concursos públicos (PM-GO, PF, INSS, PRF
 - Migração idempotente no startup (concursos.migrate_catalog): copia info/editais legados das apostilas para o concurso (dedup por sha256); apostilas só ganham metadados info_custom/edital_sha256.
 - Form (AdminApostilaForm.jsx): select de concurso, campos automáticos (páginas do PDF, módulos = linhas do sumário, última atualização mês/ano) com "Editar manualmente", seção Avançado recolhida, capa/PDF antes de salvar, defaults de bônus/diferenciais em Configurações, obrigatórios: Título, Concurso, Cargo, Preço. "Duplicar" abre o form preenchido.
 - Público: apostila retorna `editais` (concurso + edital legado diferente); GET /api/concursos/{slug}/editais/{id}. Testes: test_reports/iteration_15.json.
+
+## 2026-12 — Ajuste automático de texto em banners e capas
+- lib/fitText.js: quebra por palavra inteira + fonte reduzida até caber (mín. legível; "…" só em palavra inteira após 3 linhas). Usado em CoverArt (título e cargo nunca perdem palavras) e BannerName (nome em área própria, sem sobrepor as capas).
+- Concurso ganhou `short_name` (campo "Nome curto" em Novo/Editar concurso); APIs públicas de apostila retornam `org_short_name`. Cards de apostila: concurso em uma linha, banca/páginas em outra, sem truncar. Busca, simulados e carteira quebram linha em vez de cortar.
+- Testes: test_reports/iteration_16.json (prints em test_reports/screens_iter16/).
