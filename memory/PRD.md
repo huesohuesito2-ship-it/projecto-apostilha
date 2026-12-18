@@ -149,3 +149,8 @@ Site de venda de apostilas em PDF para concursos públicos (PM-GO, PF, INSS, PRF
 - ✅ Site: seção "Escolha seu concurso" na home (banners) → `/concurso/:slug` lista todas as apostilas (cargos) do concurso, vendidas individualmente
 - ✅ Admin: aba "Concursos" (criar/editar, enviar banner, "Adicionar apostila" com concurso pré-preenchido; "Salvar e adicionar outra" já existente no form)
 - Testes: iteration_14 (9/9 backend + UI desktop/mobile)
+
+## 2026-12-18 — Projeto trazido do GitHub e colocado em execução
+- Criados backend/.env e frontend/.env (gitignored); dependências Python/yarn instaladas; backend, frontend e MongoDB rodando.
+- E-mail (Emergent managed) e Object Storage (EMERGENT_STORAGE_KEY) provisionados; envio real de e-mail testado com sucesso.
+- Mercado Pago continua sem credenciais (configurar em /donaspainel). Chave Resend própria do usuário: adicionar em /donaspainel -> E-mail quando o projeto estiver pronto.
