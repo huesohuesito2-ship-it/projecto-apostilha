@@ -1,0 +1,38 @@
+{
+  "summary": "Frontend-only test of HeroCarousel on '/' (1440x800 + 390px mobile). Rotation, dots, hover pause/resume, dot click, side-cover click, wrap-around, center-cover navigation, hidden-slot invisibility and mobile hiding all work. One real bug: the 'smooth gradual transition' does not apply to the two most visible covers. The cover moving into the center and the cover leaving it get REMOUNTED on every change, because the element type switches between <Link> and <button>. So they jump into place instead of animating.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "HeroCarousel.jsx", "issue": "No smooth transition for the incoming and outgoing center cover. Line 51 renders the active slide as <Link> and the others as <button>. React swaps the element type when the active slide changes, so both elements are unmounted and remounted, and the CSS transition on left/top/width/transform never runs. Verified two ways: a JS marker set on the DOM nodes was lost on hero-slide-(prev) and hero-slide-(new) at every advance (the other 4 kept it), and sampling the incoming cover every 50ms showed it at its final position (css left 84px, width 232px) from t=0, with no interpolation. Only the side covers and the hidden/visible fades animate.", "selector": "[data-testid^=hero-slide-]", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home hero carousel", "issues": ["The right side cover (offset +1, left 50%, width 50%) is mostly covered by the center cover (z 20, 21%-79%). Only about 21% of its width is clickable, so clicking its middle opens the center cover's link. It works when clicking the visible strip. Acceptable but a small target.", "The dots render below the hero-badge, not directly under the covers. That's fine, just noting it."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "HeroCarousel.jsx: keep the same element type and stable identity for every slide so the CSS transition runs. For example, render every slide as <Link to={apostilaPath(a)}> and, when d !== 0, call e.preventDefault() and setActive(i) in onClick. Or render every slide as a <button> that calls navigate() when active. Keep key={a.id}.",
+    "Optional: make the right side cover easier to hit (e.g. shift the slots so it overlaps the center less)."
+  ],
+  "critical_code_review_comments": [
+    "onFocus/onBlur pause: clicking a dot or a side cover focuses it, and the carousel stays paused until blur. mouseLeave un-pauses it anyway, so the impact is small. With keyboard-only use, auto-advance stays paused while focus is inside, which is acceptable.",
+    "The first advance comes after about 9 s from networkidle because the timer starts on mount. Every later interval measured 10.0-10.1 s."
+  ],
+  "verified_ok": [
+    "6 dots for 6 apostilas, matching the GET /api/apostilas count; dot 0 aria-selected=true at load; the center cover is <a data-active=true> and the side covers are buttons",
+    "Auto-advance by exactly +1 at 9.1 s, 19.1 s and 29.2 s (10 s intervals); wraps from 5 to 0",
+    "Hovering for 13 s: no change; after moving the mouse away it resumed after about 10.1 s",
+    "Clicking dot-0 makes it active; clicking the right side cover goes from 1 to 2; clicking the left side cover goes from 2 to 1",
+    "Clicking the center cover goes to /concurso/cbm-go/soldado (the correct apostilaPath)",
+    "Hidden slides have opacity 0 and pointer-events none; no horizontal overflow at 1440 or 390; hero-badge visible",
+    "Mobile 390: hero-covers hidden, no errors",
+    "Console: only the expected 401 from /api/auth/me for an anonymous user"
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "90%"},
+  "seed_data_creation": "none",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "To check the remount fix, set el.__mark=1 on every [data-testid^=hero-slide-] node, wait for an advance, and check the marker survives on all nodes. Also sample getBoundingClientRect().left of the incoming slide every 50ms: it should change gradually over about 1.1 s. To click the right side cover, use page.mouse.click near its right edge, because the center cover covers its middle."
+}

@@ -48,10 +48,10 @@ export function HeroCarousel({ items }) {
             ? <img src={`${process.env.REACT_APP_BACKEND_URL}${a.cover_url}`} alt={a.title} className="w-full h-full object-cover" />
             : <CoverArt apostila={a} />;
           const cls = "absolute block aspect-[3/4] shadow-[0_30px_50px_-18px_rgba(0,0,0,0.85)] border border-white/10 overflow-hidden";
-          return d === 0 ? (
-            <Link key={a.id} to={apostilaPath(a)} className={cls} style={style} aria-label={a.title} data-testid={`hero-slide-${i}`} data-active="true">{cover}</Link>
-          ) : (
-            <button key={a.id} type="button" onClick={() => setActive(i)} className={cls} style={style} aria-label={`Mostrar ${a.title}`} tabIndex={visible ? 0 : -1} data-testid={`hero-slide-${i}`}>{cover}</button>
+          return (
+            <Link key={a.id} to={apostilaPath(a)} className={cls} style={style} aria-label={d === 0 ? a.title : `Mostrar ${a.title}`}
+              tabIndex={visible ? 0 : -1} onClick={(e) => { if (d !== 0) { e.preventDefault(); setActive(i); } }}
+              data-testid={`hero-slide-${i}`} data-active={d === 0 ? "true" : "false"}>{cover}</Link>
           );
         })}
       </div>
