@@ -1,0 +1,33 @@
+{
+  "summary": "Frontend-only retest of the header fix for logged-in users (Header.jsx). Logged in as admin and checked '/', '/concurso/inss' and '/apostilas' at widths 768/1024/1280/1440/1920 (height 800), using getBoundingClientRect on the header row children. With E1's fix as written: no overlaps from 1024 up, but two things were still wrong. (1) At 768 logged in, the right group (Saldo, account menu, Sair) ran past the viewport: it ended at x=1037, so the page scrolled sideways and those items were cut off. The balance also showed twice, because the full badge and the compact badge were both visible. (2) At 1024 the search box was squeezed to 8px wide, so in practice it was not there. I fixed both with breakpoint changes in Header.jsx. After the fix, for both guest and admin on all 3 pages at all 5 widths: header children never intersect, the brand is 266px wide and 'ConcursoAprova' is not cut, nothing in the header is cut off, nothing wraps, and there is no sideways page scroll. Account dropdown: it opens with Meus pedidos, Meus simulados, Indique e ganhe and Painel admin. The four items go to /pedidos, /meus-simulados, /saldo and /donaspainel, the menu closes after each navigation and on an outside click, and desktop Sair logs out. Mobile at 390, admin and guest: compact balance, search toggle, menu toggle, the menu list and mobile Sair all work. The regression test ids are all present on logged-in desktop. The regular-user check (no 'Painel admin') was NOT run, because sign-up needs an email OTP. In the code, nav-admin only shows when user.role === 'admin'.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Header 768-1023px, logged in", "issue": "FIXED BY TESTER: the desktop nav and right group showed from md up, so at 768 the right group ran to x=1037. That caused sideways page scroll and clipped Saldo, the account menu and Sair. The compact and full balance badges were also both visible.", "selector": "[data-testid=site-header]", "priority": "HIGH"},
+      {"component": "Header search at 1024-1279px", "issue": "FIXED BY TESTER: the search box (lg:block flex-1 min-w-0) was squeezed to 8px at 1024. It now shows from xl up with min-w-[160px]; below xl the search toggle is used.", "selector": "[data-testid=header-search]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Header, logged in, xl and wider", "issues": ["The search box is only 166px wide, so its placeholder is cut off ('Busque por co…'). It does not overlap anything. To widen it, consider showing only the avatar (hide the user name; the name already appears at the top of the dropdown) or using a shorter placeholder."]},
+      {"screen": "Top utility bar at 768px", "issues": ["This bar was not touched by the fix. Its mono uppercase text wraps onto 2 lines at 768 for both guest and logged in."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Check that the new breakpoints are acceptable: below 1024 the header now uses the hamburger menu for guests too (earlier, guests saw the desktop nav at 768-1023), and the inline search box now starts at 1280.",
+    "Optional: give the logged-in desktop search box more room (hide the user name text, or shorten the placeholder).",
+    "Optional: stop the top utility bar wrapping at 768 (for example, hide the 'Garantia' item below lg).",
+    "Test the regular-user account menu (no 'Painel admin') once an OTP-verified test user exists."
+  ],
+  "critical_code_review_comments": [
+    "The AccountMenu button has no accessible name below xl, where the name text is hidden. Add aria-label.",
+    "The mobile menu 'Indique e ganhe 20%' uses data-testid mobile-nav-wallet. The text differs from the desktop 'Indique e ganhe'; this is minor."
+  ],
+  "updated_files": ["/app/frontend/src/components/Header.jsx"],
+  "success_rate": {"backend": "N/A", "frontend": "100% after the tester's fix (8 of 9 checks were run; the regular-user check was skipped because of OTP)"},
+  "seed_data_creation": "None. No data was changed.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Header breakpoints are now: desktop nav and right group at lg (1024) and up, inline search at xl (1280) and up, search toggle below xl, hamburger and compact balance below lg. The layout check was a JS getBoundingClientRect pass over [data-testid=site-header] > div > div children. Screenshots were viewed inline but could not be saved to /app/test_reports/screens_iter18/: the automation tool rewrites screenshot paths.",
+  "rca of the issue": "The original bug came from too many nav links plus the min-w-0 search box squashing the logo. E1 fixed that by moving links into the account menu and making the logo shrink-0. That fix left the md breakpoint (768-1023) with more content than fits: logo 266px + 5 links + Saldo, account menu and Sair + the toggle group, about 1000px in a 720px row. It overflowed, with a duplicate balance. At lg, the flex-1 min-w-0 search box got the leftover 8px. Mitigation: raised the desktop nav and right group to lg, the inline search to xl, and tightened the gaps."
+}

@@ -43,7 +43,7 @@ function AccountMenu({ user }) {
   const item = "flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-amber-50 hover:text-slate-900";
   return (
     <div className="relative" ref={ref}>
-      <button onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="menu" className="flex items-center gap-2 text-sm text-slate-700 hover:text-slate-900" data-testid="header-user-name">
+      <button onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="menu" aria-label="Minha conta" className="flex items-center gap-2 text-sm text-slate-700 hover:text-slate-900" data-testid="header-user-name">
         <span className="h-8 w-8 bg-slate-900 text-amber-400 grid place-items-center shrink-0"><UserIcon className="h-4 w-4" /></span>
         <span className="hidden xl:block max-w-[110px] truncate" title={user.name}>{user.name}</span>
         <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
@@ -87,16 +87,16 @@ export function Header() {
       </div>
       <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.05)]" data-testid="site-header">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between gap-2 sm:gap-6 h-16 sm:h-20">
+          <div className="flex items-center justify-between gap-2 sm:gap-4 xl:gap-6 h-16 sm:h-20">
             <Link to="/" className="flex items-center shrink-0" data-testid="brand-link">
               <Logo variant="full" theme="light" />
             </Link>
 
-            <div className="hidden lg:block flex-1 min-w-0 max-w-md">
+            <div className="hidden xl:block flex-1 min-w-[160px] max-w-md">
               <SiteSearch testid="header-search" />
             </div>
 
-            <nav className="hidden md:flex items-center gap-4 lg:gap-6 xl:gap-8 shrink-0">
+            <nav className="hidden lg:flex items-center gap-5 xl:gap-6 shrink-0">
               <NavLink to="/" end className={navCls} data-testid="nav-home">Início</NavLink>
               <NavLink to="/apostilas" className={navCls} data-testid="nav-catalog">Apostilas</NavLink>
               <NavLink to="/simulados" className={navCls} data-testid="nav-simulados">Simulados</NavLink>
@@ -105,7 +105,7 @@ export function Header() {
               {!user && <NavLink to="/saldo" className={navCls} data-testid="nav-referral">Indique e ganhe</NavLink>}
             </nav>
 
-            <div className="hidden md:flex items-center gap-3 lg:gap-4 shrink-0">
+            <div className="hidden lg:flex items-center gap-3 xl:gap-4 shrink-0">
               {user ? (
                 <>
                   <WalletBadge />
@@ -124,12 +124,12 @@ export function Header() {
               )}
             </div>
 
-            <div className="flex items-center gap-1 lg:hidden">
-              <span className="max-[379px]:hidden"><WalletBadge compact /></span>
+            <div className="flex items-center gap-1 xl:hidden">
+              <span className="lg:hidden max-[379px]:hidden"><WalletBadge compact /></span>
               <button className="p-2" onClick={() => { setSearchOpen(!searchOpen); setOpen(false); }} aria-label="Buscar" data-testid="mobile-search-toggle">
                 {searchOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
               </button>
-              <button className="md:hidden p-2" onClick={() => { setOpen(!open); setSearchOpen(false); }} aria-label="Abrir menu" data-testid="mobile-menu-toggle">
+              <button className="lg:hidden p-2" onClick={() => { setOpen(!open); setSearchOpen(false); }} aria-label="Abrir menu" data-testid="mobile-menu-toggle">
                 {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
               </button>
             </div>
@@ -137,13 +137,13 @@ export function Header() {
         </div>
 
         {searchOpen && (
-          <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-3" data-testid="mobile-search-panel">
+          <div className="xl:hidden border-t border-slate-200 bg-white px-4 py-3" data-testid="mobile-search-panel">
             <SiteSearch testid="mobile-search" autoFocus onNavigate={() => setSearchOpen(false)} />
           </div>
         )}
 
         {open && (
-          <div className="md:hidden border-t border-slate-200 bg-white" data-testid="mobile-menu">
+          <div className="lg:hidden border-t border-slate-200 bg-white" data-testid="mobile-menu">
             <div className="px-4 py-2 flex flex-col [&>a]:py-3 [&>a]:border-b [&>a]:border-slate-100 [&>button]:py-3">
               {user && <div className="py-3 border-b border-slate-100 flex"><WalletBadge onClick={() => setOpen(false)} /></div>}
               <Link to="/" onClick={() => setOpen(false)} className="text-sm font-semibold">Início</Link>
