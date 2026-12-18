@@ -1,9 +1,9 @@
 import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { api, brl } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
-import { User as UserIcon, LogOut, LayoutDashboard, Menu, X, ShieldCheck, Lock, BadgeCheck, Search, Wallet } from "lucide-react";
+import { User as UserIcon, LogOut, LayoutDashboard, Menu, X, ShieldCheck, Lock, BadgeCheck, Search, Wallet, ChevronDown, ShoppingBag, ListChecks, Gift } from "lucide-react";
 import { SiteSearch } from "@/components/SiteSearch";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/Logo";
 
 const navCls = ({ isActive }) =>
@@ -27,6 +27,39 @@ function WalletBadge({ compact = false, onClick }) {
     <Link to="/saldo" onClick={onClick} className={`font-bold text-slate-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 flex items-center gap-1.5 transition-colors ${compact ? "text-xs px-2 py-1.5" : "text-sm px-3 py-1.5"}`} data-testid={compact ? "header-balance-compact" : "header-balance-button"}>
       {!compact && <Wallet className="h-4 w-4" aria-hidden="true" />} {!compact && "Saldo:"} <span data-testid={compact ? "header-balance-compact-value" : "header-balance-value"}>{brl(balance)}</span>
     </Link>
+  );
+}
+
+function AccountMenu({ user }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef();
+  const { pathname } = useLocation();
+  useEffect(() => { setOpen(false); }, [pathname]);
+  useEffect(() => {
+    const close = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, []);
+  const item = "flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-amber-50 hover:text-slate-900";
+  return (
+    <div className="relative" ref={ref}>
+      <button onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="menu" className="flex items-center gap-2 text-sm text-slate-700 hover:text-slate-900" data-testid="header-user-name">
+        <span className="h-8 w-8 bg-slate-900 text-amber-400 grid place-items-center shrink-0"><UserIcon className="h-4 w-4" /></span>
+        <span className="hidden xl:block max-w-[110px] truncate" title={user.name}>{user.name}</span>
+        <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
+      </button>
+      {open && (
+        <div role="menu" className="absolute right-0 top-full mt-2 w-56 bg-white border border-slate-200 shadow-[0_24px_48px_-16px_rgba(15,23,42,0.35)] z-50" data-testid="account-menu">
+          <div className="px-4 py-3 border-b border-slate-100 text-xs text-slate-500 break-all">{user.name}</div>
+          <NavLink to="/pedidos" className={item} data-testid="nav-orders"><ShoppingBag className="h-4 w-4" aria-hidden="true" /> Meus pedidos</NavLink>
+          <NavLink to="/meus-simulados" className={item} data-testid="nav-my-simulados"><ListChecks className="h-4 w-4" aria-hidden="true" /> Meus simulados</NavLink>
+          <NavLink to="/saldo" className={item} data-testid="nav-referral"><Gift className="h-4 w-4" aria-hidden="true" /> Indique e ganhe</NavLink>
+          {user.role === "admin" && (
+            <Link to="/donaspainel" className={`${item} text-amber-700 border-t border-slate-100`} data-testid="nav-admin"><LayoutDashboard className="h-4 w-4" aria-hidden="true" /> Painel admin</Link>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -55,37 +88,28 @@ export function Header() {
       <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.05)]" data-testid="site-header">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between gap-2 sm:gap-6 h-16 sm:h-20">
-            <Link to="/" className="flex items-center min-w-0 shrink" data-testid="brand-link">
+            <Link to="/" className="flex items-center shrink-0" data-testid="brand-link">
               <Logo variant="full" theme="light" />
             </Link>
 
-            <div className="hidden lg:block flex-1 max-w-md">
+            <div className="hidden lg:block flex-1 min-w-0 max-w-md">
               <SiteSearch testid="header-search" />
             </div>
 
-            <nav className="hidden md:flex items-center gap-6 xl:gap-8 shrink-0">
+            <nav className="hidden md:flex items-center gap-4 lg:gap-6 xl:gap-8 shrink-0">
               <NavLink to="/" end className={navCls} data-testid="nav-home">Início</NavLink>
               <NavLink to="/apostilas" className={navCls} data-testid="nav-catalog">Apostilas</NavLink>
               <NavLink to="/simulados" className={navCls} data-testid="nav-simulados">Simulados</NavLink>
               <NavLink to="/bancas" className={navCls} data-testid="nav-bancas">Bancas</NavLink>
               <NavLink to="/faq" className={navCls} data-testid="nav-faq">FAQ</NavLink>
-              {user && <NavLink to="/pedidos" className={navCls} data-testid="nav-orders">Meus pedidos</NavLink>}
-              <NavLink to="/saldo" className={navCls} data-testid="nav-referral">Indique e ganhe</NavLink>
-              {user?.role === "admin" && (
-                <Link to="/donaspainel" className="text-sm font-semibold text-amber-700 hover:text-amber-800 flex items-center gap-1" data-testid="nav-admin">
-                  <LayoutDashboard className="h-4 w-4" /> Admin
-                </Link>
-              )}
+              {!user && <NavLink to="/saldo" className={navCls} data-testid="nav-referral">Indique e ganhe</NavLink>}
             </nav>
 
-            <div className="hidden md:flex items-center gap-4 shrink-0">
+            <div className="hidden md:flex items-center gap-3 lg:gap-4 shrink-0">
               {user ? (
                 <>
                   <WalletBadge />
-                  <span className="text-sm text-slate-700 hidden 2xl:flex items-center gap-2 max-w-[150px] truncate" data-testid="header-user-name">
-                    <span className="h-8 w-8 bg-slate-900 text-amber-400 grid place-items-center shrink-0"><UserIcon className="h-4 w-4" /></span>
-                    <span className="truncate">{user.name}</span>
-                  </span>
+                  <AccountMenu user={user} />
                   <button onClick={handleLogout} className="text-sm font-semibold text-slate-600 hover:text-red-600 flex items-center gap-1 transition-colors" data-testid="logout-button">
                     <LogOut className="h-4 w-4" /> Sair
                   </button>
