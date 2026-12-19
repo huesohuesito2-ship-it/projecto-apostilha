@@ -21,9 +21,11 @@ export default function MyOrdersPage() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("all");
+  const [refunds, setRefunds] = useState({});
 
   useEffect(() => {
     api.get("/orders").then((r) => setOrders(r.data)).catch(() => {}).finally(() => setLoading(false));
+    api.get("/refund-requests/mine").then((r) => setRefunds(Object.fromEntries(r.data.map((x) => [x.order_id, x.status])))).catch(() => {});
   }, []);
 
   const downloadPdf = async (apostilaId, title) => {
@@ -157,6 +159,15 @@ export default function MyOrdersPage() {
                           </button>
                         </>
                       )}
+                      {o.status === "approved" && (refunds[o.id] ? (
+                        <span className="px-3 py-2 border border-slate-200 bg-slate-50 text-[11px] font-mono uppercase tracking-wider font-bold text-slate-600" data-testid={`refund-status-${o.id}`}>
+                          Reembolso solicitado
+                        </span>
+                      ) : (
+                        <Link to={`/reembolso/${o.id}`} className="border border-slate-300 hover:border-slate-900 text-slate-800 font-bold px-4 py-2 text-sm transition-colors" data-testid={`refund-btn-${o.id}`}>
+                          Reembolso
+                        </Link>
+                      ))}
                     </div>
                   </div>
                 </article>

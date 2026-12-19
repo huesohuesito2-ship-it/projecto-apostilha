@@ -1392,6 +1392,42 @@ async def admin_activity(after: Optional[str] = None, limit: int = 50, _: dict =
     return {"items": items, "visits_24h": last24, "visits_5min": recent}
 
 
+class RefundRequestIn(BaseModel):
+    product: str = Field(min_length=2, max_length=200)
+    model: str = Field(min_length=1, max_length=200)
+    purchase_date: str = Field(min_length=8, max_length=10, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    payment_method: Literal["pix", "card"]
+    downloaded: bool
+    shared_with_third_parties: bool
+    reason: str = Field(min_length=10, max_length=3000)
+
+
+@api_router.get("/refund-requests/mine")
+async def my_refund_requests(user: dict = Depends(get_current_user)):
+    return await db.refund_requests.find({"user_id": user["id"]}, {"_id": 0, "order_id": 1, "status": 1, "created_at": 1}).to_list(500)
+
+
+@api_router.post("/orders/{order_id}/refund-request")
+async def create_refund_request(order_id: str, payload: RefundRequestIn, user: dict = Depends(get_current_user)):
+    order = await db.orders.find_one({"id": order_id, "user_id": user["id"]}, {"_id": 0})
+    if not order:
+        raise HTTPException(status_code=404, detail="Pedido não encontrado")
+    if order["status"] != "approved":
+        raise HTTPException(status_code=400, detail="Só é possível solicitar reembolso de pedidos liberados")
+    if await db.refund_requests.find_one({"order_id": order_id}):
+        raise HTTPException(status_code=409, detail="Já existe uma solicitação de reembolso para este pedido")
+    doc = {
+        "id": str(uuid.uuid4()), "order_id": order_id, "user_id": user["id"],
+        "user_name": user["name"], "user_email": user["email"],
+        "product": payload.product.strip(), "model": payload.model.strip(),
+        "purchase_date": payload.purchase_date, "payment_method": payload.payment_method,
+        "downloaded": payload.downloaded, "shared_with_third_parties": payload.shared_with_third_parties,
+        "reason": payload.reason.strip(), "status": "pending", "created_at": now_iso(),
+    }
+    await db.refund_requests.insert_one(doc.copy())
+    return {"ok": True, "id": doc["id"], "status": "pending"}
+
+
 @api_router.get("/admin/orders")
 async def admin_list_orders(_: dict = Depends(require_admin)):
     return await db.orders.find({}, {"_id": 0}).sort("created_at", -1).to_list(2000)
@@ -1677,6 +1713,7 @@ SAMPLE_APOSTILAS = [
 async def on_startup():
     await db.users.create_index("email", unique=True)
     await db.activity_events.create_index("created_at")
+    await db.refund_requests.create_index("order_id", unique=True)
     await db.visitor_sessions.create_index("vid", unique=True)
     await db.visitor_sessions.create_index("last_seen", expireAfterSeconds=86400)
     await db.users.create_index("id", unique=True)

@@ -29,6 +29,7 @@ import SimuladoResultPage from "@/pages/SimuladoResultPage";
 import MySimuladosPage from "@/pages/MySimuladosPage";
 import WalletPage from "@/pages/WalletPage";
 import ConcursoPage from "@/pages/ConcursoPage";
+import RefundRequestPage from "@/pages/RefundRequestPage";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -110,6 +111,7 @@ function App() {
               <Route path="/pagamento/:orderId" element={<ProtectedRoute><PaymentPixPage /></ProtectedRoute>} />
               <Route path="/saldo" element={<ProtectedRoute><WalletPage /></ProtectedRoute>} />
               <Route path="/pedidos" element={<ProtectedRoute><MyOrdersPage /></ProtectedRoute>} />
+              <Route path="/reembolso/:orderId" element={<ProtectedRoute><RefundRequestPage /></ProtectedRoute>} />
               <Route path="/ler/:apostilaId" element={<ProtectedRoute><PdfReaderPage /></ProtectedRoute>} />
               <Route path="/donaspainel" element={<AdminGate />} />
             </Route>
