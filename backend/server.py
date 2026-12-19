@@ -29,6 +29,7 @@ from pydantic import BaseModel, Field, EmailStr
 from simulados import build_router as build_simulados_router
 from simulados_seed import SIMULADOS as SIM_SEED
 from emailer import send_managed_email, managed_email_available
+import activity as activity_mod
 import wallet as wallet_mod
 import concursos as concursos_mod
 from catalog_utils import slugify, unique_path, sort_catalog, BADGES
@@ -541,7 +542,7 @@ def public_user(user: dict) -> dict:
 
 
 @api_router.post("/auth/register")
-async def register(payload: RegisterIn, background_tasks: BackgroundTasks):
+async def register(payload: RegisterIn, background_tasks: BackgroundTasks, request: Request):
     email = payload.email.lower().strip()
     name = " ".join(payload.name.split())
     if len(name) < 3 or " " not in name:
@@ -561,6 +562,7 @@ async def register(payload: RegisterIn, background_tasks: BackgroundTasks):
             "created_at": now_iso(),
         })
         await wallet_mod.ensure_referral_code(db, new_id)
+        await activity_mod.log_event(db, request, "signup", f"Novo cadastro realizado: {activity_mod.first_name(name)}")
     await issue_code(email, "verify", name, background_tasks)
     return {"ok": True, "verification_required": True, "email": email}
 
@@ -597,7 +599,7 @@ async def resend_code(payload: ResendCodeIn, background_tasks: BackgroundTasks):
 
 
 @api_router.post("/auth/login")
-async def login(payload: LoginIn, response: Response, background_tasks: BackgroundTasks):
+async def login(payload: LoginIn, response: Response, background_tasks: BackgroundTasks, request: Request):
     email = payload.email.lower().strip()
     attempt = await db.login_attempts.find_one({"identifier": email})
     if attempt and attempt.get("locked_until") and attempt["locked_until"].replace(tzinfo=timezone.utc) > datetime.now(timezone.utc):
@@ -619,6 +621,8 @@ async def login(payload: LoginIn, response: Response, background_tasks: Backgrou
         raise HTTPException(status_code=403, detail="EMAIL_NAO_VERIFICADO")
     token = create_access_token(user["id"], user["email"], user["role"])
     set_auth_cookie(response, token)
+    if user.get("role") != "admin":
+        await activity_mod.log_event(db, request, "login", f"Login: {activity_mod.first_name(user['name'])}")
     return {"token": token, "user": public_user(user)}
 
 
@@ -1154,7 +1158,7 @@ async def admin_delete_coupon(coupon_id: str, _: dict = Depends(require_admin)):
 # Orders
 # ─────────────────────────────────────────────────────────────────────────────
 @api_router.post("/orders")
-async def create_order(payload: OrderCreateIn, user: dict = Depends(get_current_user)):
+async def create_order(payload: OrderCreateIn, request: Request, user: dict = Depends(get_current_user)):
     if bool(payload.apostila_id) == bool(payload.simulado_id):
         raise HTTPException(status_code=400, detail="Informe uma apostila ou um simulado")
     if payload.simulado_id:
@@ -1219,11 +1223,13 @@ async def create_order(payload: OrderCreateIn, user: dict = Depends(get_current_
         "created_at": now_iso(), "updated_at": now_iso(),
     }
     await db.orders.insert_one(order_doc.copy())
+    await activity_mod.log_event(db, request, "order_created", f"Novo pedido: {activity_mod.first_name(user['name'])} · {apostila['title']} · {brl_txt(order_doc['amount'])}")
     if coupon_used:
         await db.coupons.update_one({"code": coupon_used}, {"$inc": {"used_count": 1}})
 
     if paid_by_balance:
         await wallet_mod.settle_approved_order(db, now_iso, order_doc)
+        await activity_mod.log_event(db, None, "payment_approved", f"Pagamento aprovado (saldo): {activity_mod.first_name(user['name'])} · {apostila['title']}")
         return clean_doc(order_doc)
 
     payment_info = await create_mp_payment(ref_id=order_id, amount=cash_amount, title=f"{item_label}: {apostila['title']}",
@@ -1339,8 +1345,8 @@ async def _apply_payment_status(sdk: mercadopago.SDK, payment_id: str):
     if order["status"] != new_status:
         await db.orders.update_one({"id": external_ref},
             {"$set": {"status": new_status, "mp_payment_id": str(payment_id), "updated_at": now_iso()}})
-        # Send approval email
         if new_status == "approved":
+            await activity_mod.log_event(db, None, "payment_approved", f"Pagamento aprovado: {activity_mod.first_name(order['user_name'])} · {order['apostila_title']}")
             front = os.environ.get("FRONTEND_URL", "")
             body = f"""
             <p>Olá {order['user_name']},</p>
@@ -1355,6 +1361,31 @@ async def _apply_payment_status(sdk: mercadopago.SDK, payment_id: str):
 # ─────────────────────────────────────────────────────────────────────────────
 # Admin Orders, Reviews, Dashboard, Users, MP Config
 # ─────────────────────────────────────────────────────────────────────────────
+def brl_txt(v) -> str:
+    return f"R$ {float(v or 0):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+class VisitIn(BaseModel):
+    sid: str = Field(min_length=8, max_length=64)
+
+
+@api_router.post("/track/visit")
+async def track_visit(payload: VisitIn, request: Request):
+    if activity_mod.new_session(payload.sid):
+        await activity_mod.log_event(db, request, "visit", "Novo acesso")
+    return {"ok": True}
+
+
+@api_router.get("/admin/activity")
+async def admin_activity(after: Optional[str] = None, limit: int = 50, _: dict = Depends(require_admin)):
+    q = {"created_at": {"$gt": after}} if after else {}
+    items = await db.activity_events.find(q, {"_id": 0}).sort("created_at", -1).to_list(max(1, min(limit, 200)))
+    now = datetime.now(timezone.utc)
+    last24 = await db.activity_events.count_documents({"type": "visit", "created_at": {"$gte": (now - timedelta(hours=24)).isoformat()}})
+    recent = await db.activity_events.count_documents({"type": "visit", "created_at": {"$gte": (now - timedelta(minutes=5)).isoformat()}})
+    return {"items": items, "visits_24h": last24, "visits_5min": recent}
+
+
 @api_router.get("/admin/orders")
 async def admin_list_orders(_: dict = Depends(require_admin)):
     return await db.orders.find({}, {"_id": 0}).sort("created_at", -1).to_list(2000)
@@ -1372,6 +1403,7 @@ async def admin_approve(order_id: str, background_tasks: BackgroundTasks, _: dic
     await db.orders.update_one({"id": order_id}, {"$set": {"status": "approved", "updated_at": now_iso()}})
     await wallet_mod.settle_approved_order(db, now_iso, order)
     if order["status"] != "approved":
+        await activity_mod.log_event(db, None, "payment_approved", f"Pedido liberado: {activity_mod.first_name(order['user_name'])} · {order['apostila_title']}")
         front = os.environ.get("FRONTEND_URL", "")
         body = f"""
         <p>Olá {order['user_name']},</p>
@@ -1638,6 +1670,7 @@ SAMPLE_APOSTILAS = [
 @app.on_event("startup")
 async def on_startup():
     await db.users.create_index("email", unique=True)
+    await db.activity_events.create_index("created_at")
     await db.users.create_index("id", unique=True)
     await db.apostilas.create_index("id", unique=True)
     await db.orders.create_index("id", unique=True)

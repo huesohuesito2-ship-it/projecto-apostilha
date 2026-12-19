@@ -14,6 +14,7 @@ import { ListChecks, Copy, Pin, ExternalLink, Layers } from "lucide-react";
 import { BADGE_OPTIONS, apostilaPath, slugify } from "@/lib/catalog";
 import { ProductBadge } from "@/components/ProductBadge";
 import ApostilaForm from "@/pages/AdminApostilaForm";
+import { ActivityFeed } from "@/components/ActivityFeed";
 
 const TABS = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -174,6 +175,7 @@ function DashboardTab() {
           )}
         </div>
       </div>
+      <ActivityFeed />
     </div>
   );
 }

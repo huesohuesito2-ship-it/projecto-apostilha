@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { BrowserRouter, Routes, Route, Outlet, useLocation } from "react-router-dom";
 import "@/App.css";
 
+import { api } from "@/lib/api";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -46,6 +47,20 @@ function RefCapture() {
   return null;
 }
 
+function VisitTracker() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (pathname.startsWith("/donaspainel")) return;
+    let sid = sessionStorage.getItem("visit_sid");
+    if (!sid) {
+      sid = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now());
+      sessionStorage.setItem("visit_sid", sid);
+    }
+    api.post("/track/visit", { sid }).catch(() => {});
+  }, [pathname]);
+  return null;
+}
+
 function PublicLayout() {
   const loc = useLocation();
   const hideChrome = ["/login", "/cadastro", "/donaspainel", "/esqueci-senha", "/redefinir-senha", "/verificar-email", "/ler", "/prova"]
@@ -66,6 +81,7 @@ function App() {
         <BrowserRouter>
           <ScrollToTop />
           <RefCapture />
+          <VisitTracker />
           <Routes>
             <Route element={<PublicLayout />}>
               <Route path="/" element={<LandingPage />} />
