@@ -3,7 +3,7 @@ import { api, brl, formatApiError } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   LayoutDashboard, BookOpen, ShoppingBag, Settings, Users, LogOut, Loader2,
-  Plus, Pencil, Trash2, Upload, CheckCircle2, XCircle, Save, ImageIcon, FileText, X, Tag, Star, Mail, BarChart3, Search
+  Plus, Pencil, Trash2, Upload, CheckCircle2, XCircle, Save, ImageIcon, FileText, X, Tag, Star, Mail, BarChart3, Search, Undo2
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { paletteFor } from "@/components/CoverArt";
@@ -15,12 +15,14 @@ import { BADGE_OPTIONS, apostilaPath, slugify } from "@/lib/catalog";
 import { ProductBadge } from "@/components/ProductBadge";
 import ApostilaForm from "@/pages/AdminApostilaForm";
 import { ActivityFeed } from "@/components/ActivityFeed";
+import { RefundsTab } from "@/pages/AdminRefunds";
 
 const TABS = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { id: "concursos", label: "Concursos", icon: Layers },
   { id: "apostilas", label: "Apostilas", icon: BookOpen },
   { id: "simulados", label: "Simulados", icon: ListChecks },
+  { id: "refunds", label: "Reembolso", icon: Undo2 },
   { id: "orders", label: "Pedidos", icon: ShoppingBag },
   { id: "coupons", label: "Cupons", icon: Tag },
   { id: "reviews", label: "Avaliações", icon: Star },
@@ -97,6 +99,7 @@ export default function AdminPage() {
           {tab === "concursos" && <ConcursosTab onAddApostila={(name) => { setPrefillOrg(name); setTab("apostilas"); }} />}
           {tab === "apostilas" && <ApostilasTab prefillOrg={prefillOrg} onPrefillUsed={() => setPrefillOrg(null)} />}
           {tab === "simulados" && <SimuladosTab />}
+          {tab === "refunds" && <RefundsTab />}
           {tab === "orders" && <OrdersTab />}
           {tab === "coupons" && <CouponsTab />}
           {tab === "reviews" && <ReviewsTab />}

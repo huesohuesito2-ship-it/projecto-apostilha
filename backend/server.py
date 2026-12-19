@@ -26,6 +26,7 @@ from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field, EmailStr, field_validator
 from pymongo.errors import DuplicateKeyError
+from html import escape as html_escape
 
 from simulados import build_router as build_simulados_router
 from simulados_seed import SIMULADOS as SIM_SEED
@@ -1435,6 +1436,54 @@ async def create_refund_request(order_id: str, payload: RefundRequestIn, user: d
     except DuplicateKeyError:
         raise HTTPException(status_code=409, detail="Já existe uma solicitação de reembolso para este pedido")
     return {"ok": True, "id": doc["id"], "status": "pending"}
+
+
+@api_router.get("/admin/refund-requests")
+async def admin_list_refunds(_: dict = Depends(require_admin)):
+    items = await db.refund_requests.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    orders = {o["id"]: o async for o in db.orders.find({"id": {"$in": [i["order_id"] for i in items]}}, {"_id": 0, "id": 1, "amount": 1, "apostila_title": 1, "item_type": 1})}
+    for i in items:
+        o = orders.get(i["order_id"], {})
+        i["amount"] = o.get("amount")
+        i["item_type"] = o.get("item_type", "apostila")
+    return items
+
+
+async def _decide_refund(refund_id: str, decision: str, background_tasks: BackgroundTasks):
+    new_status = "approved" if decision == "approve" else "denied"
+    req = await db.refund_requests.find_one_and_update(
+        {"id": refund_id, "status": "pending"},
+        {"$set": {"status": new_status, "decided_at": now_iso()}}, projection={"_id": 0})
+    if not req:
+        if await db.refund_requests.find_one({"id": refund_id}):
+            raise HTTPException(status_code=409, detail="Esta solicitação já foi analisada")
+        raise HTTPException(status_code=404, detail="Solicitação não encontrada")
+    name = html_escape(req["user_name"])
+    product = html_escape(req["product"])
+    front = os.environ.get("FRONTEND_URL", "")
+    if new_status == "approved":
+        subject = f"Reembolso aprovado — {req['product']}"
+        body = (f"<p>Olá {name},</p><p>Seu pedido de reembolso de <strong>{product}</strong> foi <strong>aprovado</strong>. "
+                f"O pagamento será devolvido na sua forma de pagamento original.</p>")
+        html = email_template("Reembolso aprovado", body)
+    else:
+        subject = f"Reembolso recusado — {req['product']}"
+        body = (f"<p>Olá {name},</p><p>Analisamos seu pedido de reembolso de <strong>{product}</strong> e, infelizmente, "
+                f"ele foi <strong>recusado</strong>.</p><p>Se tiver dúvidas, responda a este e-mail ou escreva para "
+                f"suporte@concursoaprova.com.br.</p>")
+        html = email_template("Reembolso recusado", body, "Ver meus pedidos", f"{front}/pedidos")
+    background_tasks.add_task(send_email, req["user_email"], subject, html)
+    return {"ok": True, "status": new_status}
+
+
+@api_router.post("/admin/refund-requests/{refund_id}/approve")
+async def admin_approve_refund(refund_id: str, background_tasks: BackgroundTasks, _: dict = Depends(require_admin)):
+    return await _decide_refund(refund_id, "approve", background_tasks)
+
+
+@api_router.post("/admin/refund-requests/{refund_id}/deny")
+async def admin_deny_refund(refund_id: str, background_tasks: BackgroundTasks, _: dict = Depends(require_admin)):
+    return await _decide_refund(refund_id, "deny", background_tasks)
 
 
 @api_router.get("/admin/orders")
