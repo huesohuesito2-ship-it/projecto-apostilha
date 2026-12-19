@@ -46,7 +46,7 @@ export default function LandingPage() {
             <div className="lg:col-span-7 fade-up">
               <div className="inline-flex items-center gap-2 bg-amber-400/10 border border-amber-400/30 px-3 py-1 mb-6">
                 <Sparkles className="h-3.5 w-3.5 text-amber-400" />
-                <span className="text-xs font-mono uppercase tracking-[0.2em] text-amber-300">Edição 2026 · Concursos federais e estaduais</span>
+                <span className="text-xs font-mono uppercase tracking-[0.2em] text-amber-300">Edição 2026 · Concursos federais, estaduais e municipais</span>
               </div>
               <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.04] text-white">
                 Sua aprovação<br />
