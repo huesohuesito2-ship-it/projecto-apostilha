@@ -31,6 +31,7 @@ export default function RefundRequestPage() {
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
 
   useEffect(() => {
+    api.get("/refund-requests/mine").then((r) => { if (r.data.some((x) => x.order_id === orderId)) navigate("/pedidos", { replace: true }); }).catch(() => {});
     api.get(`/orders/${orderId}`).then((r) => {
       const o = r.data;
       if (o.status !== "approved") { navigate("/pedidos", { replace: true }); return; }

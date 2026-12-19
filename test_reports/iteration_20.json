@@ -1,0 +1,42 @@
+{
+  "summary": "Tested the new refund request feature end to end, both backend and UI. Backend: 14 of 15 pytest cases passed. Auth is required (401 without a token). Another user's order returns 404. A pending order returns 400. Invalid bodies return 422 (reason under 10 chars, payment_method 'boleto', date not YYYY-MM-DD, non-bool downloaded, empty product/model, missing field). A valid request returns 200 and the record shows up in GET /refund-requests/mine with no _id. A second submit returns 409 and the order stays approved. UI at 1280px: the Reembolso button appears only on the approved order, not the pending one. The form is prefilled with product, date and payment method (pix aria-checked). The Sim/Não validation error shows when those are unanswered. Submitting shows the exact success text, Voltar returns to /pedidos, and the button is replaced by 'Reembolso solicitado'. Opening /reembolso/{pendingId} or another user's order id redirects to /pedidos. Mobile 390px: no horizontal overflow, all fields are 308px wide, the selected states render clearly and submit works.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/orders/{id}/refund-request", "issue": "min_length is checked before .strip(). A reason of '          a' (10 spaces + 'a') is accepted and stored as 'a'. A model of '   ' is stored as an empty string. Because only one request is allowed per order, the user cannot correct it afterwards. Fix: strip with a Pydantic field_validator before checking length (or use constr(strip_whitespace=True))."},
+      {"endpoint": "POST /api/orders/{id}/refund-request", "issue": "Race condition: two simultaneous submits both pass the find_one check, then the unique index on order_id raises DuplicateKeyError, which becomes a 500 instead of a 409. Catch DuplicateKeyError and return 409."},
+      {"endpoint": "admin", "issue": "There is no admin endpoint or admin UI to list or handle refund_requests, and no email notification goes to admin or user. Requests are stored but nobody can see them unless they query the database directly. Product decision, but probably needed."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "RefundRequestPage", "issue": "If a refund was already requested, opening /reembolso/{orderId} directly still shows the full form. The user only gets the 409 message after filling everything in. Should check /refund-requests/mine on load and show a 'Reembolso já solicitado' state or redirect.", "selector": "[data-testid='refund-form']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "App routing", "issue_note": "Tester error, not an app bug: I first opened /entrar by mistake (the login route is /login).", "issues": ["Unknown routes (e.g. /entrar) render a blank page; there is no 404 catch-all route."]},
+      {"screen": "RefundRequestPage", "issues": ["The purchase date is prefilled from created_at.slice(0,10), which is the UTC date. Orders placed in Brazil after 21:00 local time will show the next day."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iteration20_refund.py", "/app/test_reports/pytest/iter20.xml"],
+  "action_items": [
+    "Strip whitespace before min_length validation for reason/model/product in RefundRequestIn",
+    "Catch DuplicateKeyError on refund_requests insert and return 409",
+    "On RefundRequestPage, detect an already-requested order and skip showing the form",
+    "Consider an admin view/endpoint for refund requests and an email notification",
+    "Optional: add a 404 catch-all route; use local (America/Sao_Paulo) date for the prefill"
+  ],
+  "critical_code_review_comments": [
+    "RefundRequestIn validation runs on raw input while the stored values are stripped: whitespace-only values get through",
+    "The 409 check is not atomic (find_one then insert); the unique index exists but its error is not handled",
+    "The refund route sends no email, so the managed-email playbook checks do not apply to it (EMERGENT_EMAIL_KEY is set: count=1)"
+  ],
+  "updated_files": ["/app/backend/tests/test_iteration20_refund.py"],
+  "success_rate": {"backend": "93% (14/15)", "frontend": "100% of core flows"},
+  "test_credentials": "Admin admin@concursoaprova.com.br / Admin@2026!. Test users (password Senha1234!): mariaref1d65fe76@example.com, joaorefd6d65e7b@example.com, luciauie054df57@example.com, pedromobf87da0b6@example.com, plus an anarefapi*@example.com user per pytest run",
+  "seed_data_creation": "Created users named 'Maria Teste' with @example.com emails, plus their orders (some approved by admin) and refund requests. Not cleaned up (the briefing said cleanup is optional). Note: the name does not have a TEST_ prefix because the briefing gave a fixed name.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run with: REACT_APP_BACKEND_URL=... pytest tests/test_iteration20_refund.py -p no:xdist. Each run creates new users and orders. The login route is /login. test_whitespace_reason fails on purpose until the strip validation is fixed.",
+  "rca of the issue": "Whitespace bug: Pydantic Field(min_length) checks the raw string, then the handler calls .strip() before saving. Reproduce: POST with reason='          a' and you get 200, with 'a' stored."
+}

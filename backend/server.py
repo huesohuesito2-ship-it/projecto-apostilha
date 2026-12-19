@@ -24,7 +24,8 @@ from fastapi import FastAPI, APIRouter, Depends, HTTPException, Request, Respons
 from fastapi.responses import FileResponse, JSONResponse, Response as FastResponse
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
-from pydantic import BaseModel, Field, EmailStr
+from pydantic import BaseModel, Field, EmailStr, field_validator
+from pymongo.errors import DuplicateKeyError
 
 from simulados import build_router as build_simulados_router
 from simulados_seed import SIMULADOS as SIM_SEED
@@ -1401,6 +1402,11 @@ class RefundRequestIn(BaseModel):
     shared_with_third_parties: bool
     reason: str = Field(min_length=10, max_length=3000)
 
+    @field_validator("product", "model", "reason", mode="before")
+    @classmethod
+    def _strip(cls, v):
+        return v.strip() if isinstance(v, str) else v
+
 
 @api_router.get("/refund-requests/mine")
 async def my_refund_requests(user: dict = Depends(get_current_user)):
@@ -1424,7 +1430,10 @@ async def create_refund_request(order_id: str, payload: RefundRequestIn, user: d
         "downloaded": payload.downloaded, "shared_with_third_parties": payload.shared_with_third_parties,
         "reason": payload.reason.strip(), "status": "pending", "created_at": now_iso(),
     }
-    await db.refund_requests.insert_one(doc.copy())
+    try:
+        await db.refund_requests.insert_one(doc.copy())
+    except DuplicateKeyError:
+        raise HTTPException(status_code=409, detail="Já existe uma solicitação de reembolso para este pedido")
     return {"ok": True, "id": doc["id"], "status": "pending"}
 
 
