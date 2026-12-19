@@ -49,14 +49,20 @@ function RefCapture() {
 
 function VisitTracker() {
   const { pathname } = useLocation();
-  useEffect(() => {
+  const ping = () => {
     if (pathname.startsWith("/donaspainel")) return;
-    let sid = sessionStorage.getItem("visit_sid");
-    if (!sid) {
-      sid = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now());
-      sessionStorage.setItem("visit_sid", sid);
+    let vid = localStorage.getItem("visitor_id");
+    if (!vid) {
+      vid = crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now();
+      localStorage.setItem("visitor_id", vid);
     }
-    api.post("/track/visit", { sid }).catch(() => {});
+    api.post("/track/visit", { sid: vid }).catch(() => {});
+  };
+  useEffect(() => {
+    ping();
+    const t = setInterval(() => { if (document.visibilityState === "visible") ping(); }, 5 * 60 * 1000);
+    return () => clearInterval(t);
+    // eslint-disable-next-line
   }, [pathname]);
   return null;
 }

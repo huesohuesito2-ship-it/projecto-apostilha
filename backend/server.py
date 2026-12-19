@@ -1371,7 +1371,13 @@ class VisitIn(BaseModel):
 
 @api_router.post("/track/visit")
 async def track_visit(payload: VisitIn, request: Request):
-    if activity_mod.new_session(payload.sid):
+    now = datetime.now(timezone.utc)
+    prev = await db.visitor_sessions.find_one_and_update(
+        {"vid": payload.sid}, {"$set": {"last_seen": now}}, upsert=True, return_document=False)
+    last = prev.get("last_seen") if prev else None
+    if last is not None and last.tzinfo is None:
+        last = last.replace(tzinfo=timezone.utc)
+    if last is None or now - last > timedelta(minutes=30):
         await activity_mod.log_event(db, request, "visit", "Novo acesso")
     return {"ok": True}
 
@@ -1671,6 +1677,8 @@ SAMPLE_APOSTILAS = [
 async def on_startup():
     await db.users.create_index("email", unique=True)
     await db.activity_events.create_index("created_at")
+    await db.visitor_sessions.create_index("vid", unique=True)
+    await db.visitor_sessions.create_index("last_seen", expireAfterSeconds=86400)
     await db.users.create_index("id", unique=True)
     await db.apostilas.create_index("id", unique=True)
     await db.orders.create_index("id", unique=True)
