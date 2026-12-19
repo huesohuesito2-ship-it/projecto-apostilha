@@ -1,0 +1,17 @@
+{
+  "summary": "Checked the fix that moves Selo (form-badge) out of the Avançado section. Tested at 1440x900. In the Nova apostila form, form-badge shows right away: it sits after Preço/Publicada and before Descrição. The advanced-section is closed by default and no longer contains form-badge. Options are Sem selo, Lançamento, Mais vendida and Edital publicado. Ran the full UI flow: created 'TMP selo' (concurso PM-GO, cargo Teste, preço 10) with Selo Lançamento. The API returned badge='lancamento' and the admin row showed LANÇAMENTO. Edited it to Mais vendida: the edit form opened with the saved Selo already selected, the row showed MAIS VENDIDA, and the public home and /concurso/pm-go cards (badge-{id}) showed the MAIS VENDIDA ribbon. Clicking Duplicar opened the form with mais_vendida selected. Setting Sem selo stored badge='' and the row label disappeared. New pytest (3 tests): badge lifecycle lancamento→mais_vendida→edital_publicado→'', the public /api/apostilas response includes the badge, and an invalid badge is rejected. The iteration 15 suite still passes (13/13). Cleanup: TMP selo deleted (200). PM-GO already existed, so no concurso was created automatically. Seeded data is unchanged: 6 apostilas, 6 concursos.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/backend/tests/test_iteration19_badge.py", "/app/test_reports/pytest/pytest_iter19.xml"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "The brief says Selo is 'after Sumário/before Descrição'. In the code it sits before Descrição, and Sumário comes after Descrição. It is visible either way, so this is only a wording mismatch.",
+    "AdminPage.jsx is about 1149 lines; consider splitting it into separate tab files."
+  ],
+  "updated_files": ["/app/backend/tests/test_iteration19_badge.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "None kept. TMP selo and the TEST_selo apostilas were created and then deleted.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Public concurso route is /concurso/{slug} (singular). The public card badge testid is badge-{id}; the admin list row is row-{id} and shows ProductBadge without a testid. Admin login is via /donaspainel using admin-username-input, admin-password-input and admin-login-submit. In the preview DB none of the seeded apostilas currently have a badge. No email routes were part of this change, so the email playbook was not run."
+}
