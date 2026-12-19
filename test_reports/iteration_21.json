@@ -1,0 +1,29 @@
+{
+  "summary": "Tested the admin 'Reembolso' tab end to end (backend and UI). Backend: 8/8 pytest checks passed; 1 skipped because GET /orders/mine does not exist, and that check was done in the DB instead. Results: anonymous calls to the list get 401/403. A student token gets 403 on list, approve and deny. The admin list returns every request with amount and no _id. Unknown id returns 404 on approve and deny. Approve sets status 'approved' and decided_at, and the student sees it in /refund-requests/mine. Deny sets 'denied'. A second decision returns 409 (approve-then-approve, approve-then-deny, deny-then-approve). The order stays 'approved', so access is not revoked. Extra to/html/subject fields in the body are ignored (the route takes no body). Email: after the decision, the log has 'Email (managed) sent to test@example.com' (provider answered 202). For aluno2_*@example.com the provider answered 422 Undeliverable, which was only logged, and the endpoint still returned 200. UI at 1280px: the tab is right after Simulados. The Pendentes (n) count is correct. Cards show name, email, order, date, product, model, purchase date (dd/mm/yyyy), PIX, R$ amount, download and sharing answers, and the reason. The confirm dialog text is correct. Approve and Deny work: the card leaves Pendentes, shows up under Aprovados / Recusados with the right badge, and its buttons are gone. Todos shows all cards, and an empty Pendentes shows the empty state. Mobile 390px: mobile-tab-refunds works, there is no horizontal overflow (scrollWidth 390), no child element overflows the card, long text wraps, and approve works.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Admin mobile bottom bar", "issues": ["There are 11 icon-only tabs at about 35px wide each, with no labels. They are usable but cramped, and the Reembolso (Undo2) icon is hard to tell apart. Consider a scrollable bar or a 'more' menu."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iteration21_admin_refunds.py", "/app/test_reports/pytest/iter21.xml"],
+  "action_items": [
+    "Optional: in RefundsTab, load() failure on first mount is swallowed (catch only sets loading false); show an error message instead of a silent empty state",
+    "Optional: the denied email CTA uses FRONTEND_URL; if that is missing or not https, the button is silently dropped (works now because FRONTEND_URL is set)"
+  ],
+  "critical_code_review_comments": [
+    "_decide_refund uses an atomic find_one_and_update with a status:'pending' filter, so there is no race on the decision",
+    "user_name and product are HTML-escaped in the email body; the subject uses the raw product (that is fine for a subject line)",
+    "The email template has no form or input, and its footer names ConcursoAprova",
+    "The admin list loads up to 1000 records with no pagination; fine for now"
+  ],
+  "updated_files": ["/app/backend/tests/test_iteration21_admin_refunds.py"],
+  "success_rate": {"backend": "100% (8/8, 1 skipped and verified via DB)", "frontend": "100%"},
+  "test_credentials": "Admin admin@concursoaprova.com.br / Admin@2026! (admin login form uses data-testid admin-username-input / admin-password-input / admin-login-submit)",
+  "seed_data_creation": "Created users test@example.com, aluno2_824956@example.com and aluno3_824956@example.com, with 5 orders and 5 refund requests. All deleted afterwards by id (users, orders, refund_requests).",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run: REACT_APP_BACKEND_URL=... pytest tests/test_iteration21_admin_refunds.py -p no:xdist. It registers test@example.com, so delete that user first if a previous run left it behind. The state is saved to /tmp/admin_refund_state.json (r3/r4 stay pending for UI tests). Each run sends about 5 to 7 emails; the rate limit is about 10 per 10 minutes."
+}
