@@ -165,3 +165,7 @@ Site de venda de apostilas em PDF para concursos públicos (PM-GO, PF, INSS, PRF
 - lib/fitText.js: quebra por palavra inteira + fonte reduzida até caber (mín. legível; "…" só em palavra inteira após 3 linhas). Usado em CoverArt (título e cargo nunca perdem palavras) e BannerName (nome em área própria, sem sobrepor as capas).
 - Concurso ganhou `short_name` (campo "Nome curto" em Novo/Editar concurso); APIs públicas de apostila retornam `org_short_name`. Cards de apostila: concurso em uma linha, banca/páginas em outra, sem truncar. Busca, simulados e carteira quebram linha em vez de cortar.
 - Testes: test_reports/iteration_16.json (prints em test_reports/screens_iter16/).
+
+### Setup no Emergent (Dez 2026)
+- Projeto importado do GitHub; .env criados (backend/frontend), dependências instaladas, serviços rodando.
+- E-mail: Emergent managed email (EMERGENT_EMAIL_KEY) ativo e testado (202). Chave Resend própria do usuário: configurar depois pelo painel admin (/api/admin/email-config), tem prioridade sobre a chave gerenciada.
