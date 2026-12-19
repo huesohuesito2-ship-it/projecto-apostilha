@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Activity, Eye, UserPlus, ShoppingCart, BadgeCheck, LogIn, Smartphone, Monitor, MapPin } from "lucide-react";
+import { Activity, Eye, UserPlus, ShoppingCart, BadgeCheck, Undo2, LogIn, Smartphone, Monitor, MapPin } from "lucide-react";
 import { api } from "@/lib/api";
 
 const TYPES = {
@@ -7,6 +7,7 @@ const TYPES = {
   signup: { icon: UserPlus, color: "text-violet-600 bg-violet-50", label: "Cadastro" },
   login: { icon: LogIn, color: "text-slate-600 bg-slate-100", label: "Login" },
   order_created: { icon: ShoppingCart, color: "text-amber-600 bg-amber-50", label: "Pedido" },
+  refund_requested: { icon: Undo2, color: "text-red-600 bg-red-50", label: "Reembolso" },
   payment_approved: { icon: BadgeCheck, color: "text-emerald-600 bg-emerald-50", label: "Pagamento" },
 };
 
@@ -53,7 +54,7 @@ export function ActivityFeed() {
   }, []);
 
   const shown = filter === "all" ? items : items.filter((i) => i.type === filter);
-  const filters = [["all", "Tudo"], ["visit", "Acessos"], ["signup", "Cadastros"], ["order_created", "Pedidos"], ["payment_approved", "Pagamentos"]];
+  const filters = [["all", "Tudo"], ["visit", "Acessos"], ["signup", "Cadastros"], ["order_created", "Pedidos"], ["payment_approved", "Pagamentos"], ["refund_requested", "Reembolsos"]];
 
   return (
     <div className="bg-white border border-slate-200 mt-6" data-testid="activity-feed">

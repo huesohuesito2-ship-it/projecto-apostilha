@@ -1415,7 +1415,7 @@ async def my_refund_requests(user: dict = Depends(get_current_user)):
 
 
 @api_router.post("/orders/{order_id}/refund-request")
-async def create_refund_request(order_id: str, payload: RefundRequestIn, user: dict = Depends(get_current_user)):
+async def create_refund_request(order_id: str, payload: RefundRequestIn, request: Request, user: dict = Depends(get_current_user)):
     order = await db.orders.find_one({"id": order_id, "user_id": user["id"]}, {"_id": 0})
     if not order:
         raise HTTPException(status_code=404, detail="Pedido não encontrado")
@@ -1435,6 +1435,7 @@ async def create_refund_request(order_id: str, payload: RefundRequestIn, user: d
         await db.refund_requests.insert_one(doc.copy())
     except DuplicateKeyError:
         raise HTTPException(status_code=409, detail="Já existe uma solicitação de reembolso para este pedido")
+    await activity_mod.log_event(db, request, "refund_requested", f"Reembolso solicitado: {activity_mod.first_name(user['name'])} · {doc['product']}")
     return {"ok": True, "id": doc["id"], "status": "pending"}
 
 
