@@ -315,6 +315,12 @@ export default function ApostilaForm({ initial, onClose, onSaved, onAddAnother }
             </div>
           </div>
 
+          <Field label="Selo da apostila (faixa no card: Lançamento, Mais vendida…)">
+            <select value={form.badge || ""} onChange={(e) => set("badge", e.target.value)} className={inp} data-testid="form-badge">
+              {BADGE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </select>
+          </Field>
+
           <Field label="Descrição (opcional)"><textarea rows={4} value={form.description || ""} onChange={(e) => set("description", e.target.value)} className={inp} data-testid="form-description" /></Field>
           <Field label="Sumário (1 tópico por linha)"><textarea rows={6} value={form.summary_text} onChange={(e) => set("summary_text", e.target.value)} className={inp + " font-mono text-xs"} data-testid="form-summary" /></Field>
 
@@ -362,13 +368,8 @@ export default function ApostilaForm({ initial, onClose, onSaved, onAddAnother }
               Avançado <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
             </summary>
             <div className="p-4 pt-0 space-y-4" data-testid="merch-section">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4">
                 <Field label="Preço “de” (riscado, opcional)"><input type="number" step="0.01" value={form.original_price ?? ""} onChange={(e) => set("original_price", e.target.value)} placeholder="Deve ser maior que o preço" className={inp} data-testid="form-original-price" /></Field>
-                <Field label="Selo">
-                  <select value={form.badge || ""} onChange={(e) => set("badge", e.target.value)} className={inp} data-testid="form-badge">
-                    {BADGE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                  </select>
-                </Field>
               </div>
               {parseFloat(form.original_price) > 0 && parseFloat(form.original_price) <= parseFloat(form.price) && (
                 <p className="text-xs text-red-600" data-testid="original-price-warning">O preço “de” precisa ser maior que o preço atual.</p>
