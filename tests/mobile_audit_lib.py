@@ -1,5 +1,5 @@
 import json, os
-BASE = "https://app-email-demo--5k9zx8rl.preview.emergentagent.com"
+BASE = "https://send-mail-6--4464rtgv.preview.emergentagent.com"
 JS = open('/app/tests/mobile_audit_metrics.js').read()
 OUT = '/app/tests/mobile_shots'
 os.makedirs(OUT, exist_ok=True)
