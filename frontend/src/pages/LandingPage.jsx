@@ -284,7 +284,7 @@ export default function LandingPage() {
               <h2 className="font-display text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900">O que dizem os alunos.</h2>
               <p className="text-slate-600 mt-3">Avaliações escritas por quem comprou e estudou com nossos materiais.</p>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className={`grid grid-cols-1 gap-6 ${reviews.length >= 3 ? "md:grid-cols-3" : reviews.length === 2 ? "md:grid-cols-2 max-w-4xl" : "max-w-xl"}`}>
               {reviews.map((t, i) => (
                 <figure key={i} className="bg-white border border-slate-200 border-t-2 border-t-blue-700 p-8 rounded-md flex flex-col" data-testid={`testimonial-${i}`}>
                   <Quote className="h-6 w-6 text-blue-600 mb-4" aria-hidden="true" />

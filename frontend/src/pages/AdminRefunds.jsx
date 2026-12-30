@@ -58,7 +58,7 @@ export function RefundsTab() {
       <div className="flex flex-wrap gap-2 mb-4">
         {FILTERS.map(([id, label]) => (
           <button key={id} onClick={() => setFilter(id)} data-testid={`refund-filter-${id}`}
-            className={`px-4 py-2 text-xs font-bold uppercase tracking-wider ${filter === id ? "bg-slate-900 text-white" : "bg-white border border-slate-200 text-slate-700 hover:border-slate-900"}`}>
+            className={`px-4 py-2 text-xs font-bold uppercase tracking-wider ${filter === id ? "bg-slate-900 text-white" : "bg-white border border-slate-200 text-slate-700 hover:border-slate-900"} rounded-md`}>
             {label}{id === "pending" && pendingCount > 0 ? ` (${pendingCount})` : ""}
           </button>
         ))}
@@ -67,13 +67,13 @@ export function RefundsTab() {
       {error && <div className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 mb-4" role="alert" data-testid="refunds-error">{error}</div>}
 
       {loading ? <Loader2 className="h-6 w-6 animate-spin text-slate-400" /> : visible.length === 0 ? (
-        <div className="bg-white border border-slate-200 p-10 text-center text-slate-500" data-testid="refunds-empty">Nenhuma solicitação de reembolso nesta categoria.</div>
+        <div className="bg-white border border-slate-200 p-10 text-center text-slate-500 rounded-md" data-testid="refunds-empty">Nenhuma solicitação de reembolso nesta categoria.</div>
       ) : (
         <div className="space-y-4">
           {visible.map((r) => {
             const st = STATUS[r.status] || STATUS.pending;
             return (
-              <article key={r.id} className="bg-white border border-slate-200 p-5 sm:p-6" data-testid={`refund-card-${r.id}`}>
+              <article key={r.id} className="bg-white border border-slate-200 p-5 sm:p-6 rounded-md" data-testid={`refund-card-${r.id}`}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="font-display font-bold text-lg text-slate-900">{r.user_name}</div>
@@ -101,11 +101,11 @@ export function RefundsTab() {
                 {r.status === "pending" && (
                   <div className="flex gap-3 mt-5">
                     <button disabled={busy === r.id} onClick={() => decide(r, "approve")} data-testid={`refund-approve-${r.id}`}
-                      className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-bold px-6 py-2.5 text-sm transition-colors inline-flex items-center gap-2">
+                      className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-bold px-6 py-2.5 text-sm transition-colors inline-flex items-center gap-2 rounded-md">
                       {busy === r.id && <Loader2 className="h-4 w-4 animate-spin" />} Aprovar
                     </button>
                     <button disabled={busy === r.id} onClick={() => decide(r, "deny")} data-testid={`refund-deny-${r.id}`}
-                      className="bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white font-bold px-6 py-2.5 text-sm transition-colors">
+                      className="bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white font-bold px-6 py-2.5 text-sm transition-colors rounded-md">
                       Negar
                     </button>
                   </div>

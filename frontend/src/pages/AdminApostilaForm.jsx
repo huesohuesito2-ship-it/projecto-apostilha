@@ -11,7 +11,7 @@ const INFO = [
   ["prova_date", "Data prevista da prova", "Ex: Agosto/2026"],
   ["education_level", "Escolaridade", "Ex: Médio / Superior"],
 ];
-const inp = "w-full px-3 py-2.5 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm bg-white";
+const inp = "w-full px-3 py-2.5 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm bg-white rounded-md";
 const lines = (t) => (t || "").split("\n").map((s) => s.trim()).filter(Boolean);
 const nowLabel = () => { const d = new Date(); return `${MESES[d.getMonth()]}/${d.getFullYear()}`; };
 
@@ -54,7 +54,7 @@ function Upload2({ icon, title, filled, onPick, onRemove, accept, testid, childr
           <Upload className="h-3 w-3" /> {filled ? `Trocar ${title.toLowerCase()}` : `Enviar ${title.toLowerCase()}`}
         </button>
         {filled && (
-          <button type="button" onClick={onRemove} className="bg-red-50 hover:bg-red-100 text-red-700 font-bold py-2 px-3 text-xs" data-testid={`remove-${testid}`} title={`Remover ${title.toLowerCase()}`}><Trash2 className="h-3 w-3" /></button>
+          <button type="button" onClick={onRemove} className="bg-red-50 hover:bg-red-100 text-red-700 font-bold py-2 px-3 text-xs rounded-md" data-testid={`remove-${testid}`} title={`Remover ${title.toLowerCase()}`}><Trash2 className="h-3 w-3" /></button>
         )}
       </div>
     </div>
@@ -401,7 +401,7 @@ export default function ApostilaForm({ initial, onClose, onSaved, onAddAnother }
               <Plus className="h-4 w-4" /> Salvar e adicionar outra
             </button>
           )}
-          <button onClick={() => save(false)} disabled={saving} className="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 sm:px-6 py-2 text-sm inline-flex items-center gap-2 transition-colors whitespace-nowrap" data-testid="save-apostila">
+          <button onClick={() => save(false)} disabled={saving} className="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 sm:px-6 py-2 text-sm inline-flex items-center gap-2 transition-colors whitespace-nowrap rounded-md" data-testid="save-apostila">
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
             {savedId ? "Salvar alterações" : "Criar apostila"}
           </button>

@@ -57,7 +57,7 @@ export function ActivityFeed() {
   const filters = [["all", "Tudo"], ["visit", "Acessos"], ["signup", "Cadastros"], ["order_created", "Pedidos"], ["payment_approved", "Pagamentos"], ["refund_requested", "Reembolsos"]];
 
   return (
-    <div className="bg-white border border-slate-200 mt-6" data-testid="activity-feed">
+    <div className="bg-white border border-slate-200 mt-6 rounded-md" data-testid="activity-feed">
       <div className="p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <span className="relative flex h-2.5 w-2.5">
@@ -96,7 +96,7 @@ export function ActivityFeed() {
                   </div>
                 )}
               </div>
-              <span className="text-xs font-mono text-slate-400 shrink-0">{ago(e.created_at, now)}</span>
+              <span className="text-xs font-mono text-slate-500 shrink-0">{ago(e.created_at, now)}</span>
             </li>
           );
         })}

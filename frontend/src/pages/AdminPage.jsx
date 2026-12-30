@@ -60,7 +60,7 @@ export default function AdminPage() {
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
-              className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-bold transition-colors ${tab === t.id ? "bg-blue-700 text-white" : "text-slate-300 hover:bg-white/5"}`}
+              className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-bold transition-colors ${tab === t.id ? "bg-blue-700 text-white" : "text-slate-300 hover:bg-white/5"} rounded-md`}
               data-testid={`tab-${t.id}`}
             >
               <t.icon className="h-4 w-4" />
@@ -77,10 +77,11 @@ export default function AdminPage() {
       </aside>
 
       {/* MOBILE TABS */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-white/10 flex z-30">
+      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-white/10 flex overflow-x-auto z-30">
         {TABS.map((t) => (
-          <button key={t.id} onClick={() => setTab(t.id)} aria-label={t.label} data-testid={`mobile-tab-${t.id}`} className={`flex-1 py-3 grid place-items-center ${tab === t.id ? "text-blue-400" : "text-slate-400"}`}>
+          <button key={t.id} onClick={() => setTab(t.id)} aria-label={t.label} data-testid={`mobile-tab-${t.id}`} className={`shrink-0 min-w-[76px] py-2.5 px-2 flex flex-col items-center gap-1 ${tab === t.id ? "text-blue-400" : "text-slate-400"}`}>
             <t.icon className="h-5 w-5" />
+            <span className="text-[10px] font-semibold leading-none">{t.label}</span>
           </button>
         ))}
       </div>
@@ -133,7 +134,7 @@ function DashboardTab() {
     <div data-testid="admin-dashboard">
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
         {cards.map((c, i) => (
-          <div key={i} className="bg-white border border-slate-200 p-5" data-testid={`kpi-${i}`}>
+          <div key={i} className="bg-white border border-slate-200 p-5 rounded-md" data-testid={`kpi-${i}`}>
             <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500">{c.label}</div>
             <div className={`font-display font-black text-3xl mt-2 ${c.color}`}>{c.value}</div>
           </div>
@@ -141,7 +142,7 @@ function DashboardTab() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-6">
-        <div className="bg-white border border-slate-200 p-5">
+        <div className="bg-white border border-slate-200 p-5 rounded-md">
           <h3 className="font-display font-bold text-lg text-slate-900 mb-4">Faturamento (últimos 7 dias)</h3>
           {data.daily_revenue?.length === 0 ? (
             <div className="text-sm text-slate-500">Sem dados ainda.</div>
@@ -159,7 +160,7 @@ function DashboardTab() {
             </div>
           )}
         </div>
-        <div className="bg-white border border-slate-200 p-5">
+        <div className="bg-white border border-slate-200 p-5 rounded-md">
           <h3 className="font-display font-bold text-lg text-slate-900 mb-4">Apostilas mais vendidas</h3>
           {data.top_apostilas?.length === 0 ? (
             <div className="text-sm text-slate-500">Sem vendas ainda.</div>
@@ -276,7 +277,7 @@ function ApostilasTab({ prefillOrg, onPrefillUsed }) {
           <p className="text-sm text-slate-600">
             {q.length >= 2 ? <><span className="font-bold">{filtered.length}</span> de {list.length}</> : <>{list.length} apostila(s)</>}
           </p>
-          <button onClick={() => setShowNew(true)} className="bg-slate-900 hover:bg-black text-white font-bold px-4 py-2 text-sm inline-flex items-center gap-2 transition-colors" data-testid="new-apostila-button">
+          <button onClick={() => setShowNew(true)} className="bg-slate-900 hover:bg-black text-white font-bold px-4 py-2 text-sm inline-flex items-center gap-2 transition-colors rounded-md" data-testid="new-apostila-button">
             <Plus className="h-4 w-4" /> Nova apostila
           </button>
         </div>
@@ -295,7 +296,7 @@ function ApostilasTab({ prefillOrg, onPrefillUsed }) {
           {filtered.map((a) => {
             const p = paletteFor(a.organization);
             return (
-              <div key={a.id} className="bg-white border border-slate-200 p-4" style={{ borderLeft: `4px solid ${p.from}` }} data-testid={`card-${a.id}`}>
+              <div key={a.id} className="bg-white border border-slate-200 p-4 rounded-md" style={{ borderLeft: `4px solid ${p.from}` }} data-testid={`card-${a.id}`}>
                 <div className="font-bold text-slate-900 leading-snug">{a.title}</div>
                 <div className="flex flex-wrap items-center gap-2 mt-2">
                   <span className="text-slate-700 font-mono text-xs uppercase tracking-wider">{a.organization}</span>
@@ -322,9 +323,9 @@ function ApostilasTab({ prefillOrg, onPrefillUsed }) {
               </div>
             );
           })}
-          {filtered.length === 0 && <div className="text-center py-10 text-slate-500 bg-white border border-slate-200">Nenhuma apostila encontrada.</div>}
+          {filtered.length === 0 && <div className="text-center py-10 text-slate-500 bg-white border border-slate-200 rounded-md">Nenhuma apostila encontrada.</div>}
         </div>
-        <div className="hidden md:block bg-white border border-slate-200 overflow-x-auto">
+        <div className="hidden md:block bg-white border border-slate-200 overflow-x-auto rounded-md">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 border-b border-slate-200">
               <tr>
@@ -474,13 +475,13 @@ function OrdersTab() {
           { id: "approved", label: "Aprovados" },
           { id: "rejected", label: "Rejeitados" },
         ].map((f) => (
-          <button key={f.id} onClick={() => setFilter(f.id)} className={`px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${filter === f.id ? "bg-slate-900 text-white" : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"}`} data-testid={`order-filter-${f.id}`}>
+          <button key={f.id} onClick={() => setFilter(f.id)} className={`px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${filter === f.id ? "bg-slate-900 text-white" : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"} rounded-md`} data-testid={`order-filter-${f.id}`}>
             {f.label}
           </button>
         ))}
       </div>
       {loading ? <Loader2 className="h-6 w-6 animate-spin text-slate-400" /> : (
-        <div className="bg-white border border-slate-200 overflow-x-auto">
+        <div className="bg-white border border-slate-200 overflow-x-auto rounded-md">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 border-b border-slate-200">
               <tr>
@@ -607,14 +608,14 @@ function CouponsTab() {
     <div data-testid="coupons-tab">
       <div className="flex justify-between items-center mb-6">
         <p className="text-sm text-slate-600">{list.length} cupom(ns) cadastrado(s)</p>
-        <button onClick={startNew} className="bg-slate-900 hover:bg-black text-white font-bold px-4 py-2 text-sm inline-flex items-center gap-2 transition-colors" data-testid="new-coupon-button">
+        <button onClick={startNew} className="bg-slate-900 hover:bg-black text-white font-bold px-4 py-2 text-sm inline-flex items-center gap-2 transition-colors rounded-md" data-testid="new-coupon-button">
           <Plus className="h-4 w-4" /> Novo cupom
         </button>
       </div>
 
       {/* Resumo geral */}
       {summary.length > 0 && (
-        <div className="bg-white border border-slate-200 p-5 mb-6" data-testid="coupons-summary">
+        <div className="bg-white border border-slate-200 p-5 mb-6 rounded-md" data-testid="coupons-summary">
           <div className="flex items-center gap-2 mb-3">
             <BarChart3 className="h-4 w-4 text-blue-600" />
             <h3 className="font-display font-bold text-sm tracking-tight text-slate-900 uppercase">Uso histórico</h3>
@@ -653,32 +654,32 @@ function CouponsTab() {
       )}
 
       {editing && (
-        <div className="bg-white border border-slate-200 p-6 mb-6" data-testid="coupon-form">
+        <div className="bg-white border border-slate-200 p-6 mb-6 rounded-md" data-testid="coupon-form">
           <h3 className="font-display font-bold text-lg text-slate-900 mb-4">{editing === "new" ? "Novo cupom" : "Editar cupom"}</h3>
           {error && <div className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 mb-4" data-testid="coupon-form-error">{error}</div>}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="text-xs font-mono uppercase tracking-wider text-slate-500 block mb-1.5">Código</label>
-              <input type="text" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} placeholder="EX: PRIMEIRO10" className="w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm font-mono uppercase" data-testid="coupon-code" />
+              <input type="text" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} placeholder="EX: PRIMEIRO10" className="w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm font-mono uppercase rounded-md" data-testid="coupon-code" />
             </div>
             <div>
               <label className="text-xs font-mono uppercase tracking-wider text-slate-500 block mb-1.5">Tipo de desconto</label>
-              <select value={form.discount_type} onChange={(e) => setForm({ ...form, discount_type: e.target.value })} className="w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm" data-testid="coupon-type">
+              <select value={form.discount_type} onChange={(e) => setForm({ ...form, discount_type: e.target.value })} className="w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm rounded-md" data-testid="coupon-type">
                 <option value="percent">Percentual (%)</option>
                 <option value="fixed">Valor fixo (R$)</option>
               </select>
             </div>
             <div>
               <label className="text-xs font-mono uppercase tracking-wider text-slate-500 block mb-1.5">Valor do desconto {form.discount_type === "percent" ? "(%)" : "(R$)"}</label>
-              <input type="number" step="0.01" min="0" value={form.discount_value} onChange={(e) => setForm({ ...form, discount_value: e.target.value })} className="w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm" data-testid="coupon-value" />
+              <input type="number" step="0.01" min="0" value={form.discount_value} onChange={(e) => setForm({ ...form, discount_value: e.target.value })} className="w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm rounded-md" data-testid="coupon-value" />
             </div>
             <div>
               <label className="text-xs font-mono uppercase tracking-wider text-slate-500 block mb-1.5">Válido até (opcional)</label>
-              <input type="date" value={form.valid_until} onChange={(e) => setForm({ ...form, valid_until: e.target.value })} className="w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm" data-testid="coupon-valid-until" />
+              <input type="date" value={form.valid_until} onChange={(e) => setForm({ ...form, valid_until: e.target.value })} className="w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm rounded-md" data-testid="coupon-valid-until" />
             </div>
             <div>
               <label className="text-xs font-mono uppercase tracking-wider text-slate-500 block mb-1.5">Limite de usos (0 = ilimitado)</label>
-              <input type="number" min="0" value={form.max_uses} onChange={(e) => setForm({ ...form, max_uses: e.target.value })} className="w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm" data-testid="coupon-max-uses" />
+              <input type="number" min="0" value={form.max_uses} onChange={(e) => setForm({ ...form, max_uses: e.target.value })} className="w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm rounded-md" data-testid="coupon-max-uses" />
             </div>
             <div className="flex items-end">
               <label className="flex items-center gap-2 text-sm text-slate-700">
@@ -689,7 +690,7 @@ function CouponsTab() {
           </div>
           <div className="flex justify-end gap-3 mt-6">
             <button onClick={cancel} className="px-4 py-2 text-sm font-bold text-slate-700 hover:text-slate-900" data-testid="cancel-coupon">Cancelar</button>
-            <button onClick={save} className="bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-2 text-sm inline-flex items-center gap-2 transition-colors" data-testid="save-coupon">
+            <button onClick={save} className="bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-2 text-sm inline-flex items-center gap-2 transition-colors rounded-md" data-testid="save-coupon">
               <Save className="h-4 w-4" /> Salvar
             </button>
           </div>
@@ -697,7 +698,7 @@ function CouponsTab() {
       )}
 
       {loading ? <Loader2 className="h-6 w-6 animate-spin text-slate-400" /> : (
-        <div className="bg-white border border-slate-200 overflow-x-auto">
+        <div className="bg-white border border-slate-200 overflow-x-auto rounded-md">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 border-b border-slate-200">
               <tr>
@@ -774,14 +775,14 @@ function ReviewsTab() {
       <p className="text-sm text-slate-600 mb-4">{reviews.length} avaliação(ões)</p>
       {loading ? <Loader2 className="h-6 w-6 animate-spin text-slate-400" /> : (
         <ul className="space-y-3">
-          {reviews.length === 0 && <li className="text-slate-500 bg-white border border-slate-200 p-8 text-center">Nenhuma avaliação ainda.</li>}
+          {reviews.length === 0 && <li className="text-slate-500 bg-white border border-slate-200 p-8 text-center rounded-md">Nenhuma avaliação ainda.</li>}
           {reviews.map((r) => (
-            <li key={r.id} className="bg-white border border-slate-200 p-5" data-testid={`admin-review-${r.id}`}>
+            <li key={r.id} className="bg-white border border-slate-200 p-5 rounded-md" data-testid={`admin-review-${r.id}`}>
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-1">
                     <span className="font-display font-bold text-slate-900">{r.user_name}</span>
-                    <span className="text-blue-400">{"★".repeat(r.rating)}<span className="text-slate-300">{"★".repeat(5 - r.rating)}</span></span>
+                    <span className="text-blue-700">{"★".repeat(r.rating)}<span className="text-slate-300">{"★".repeat(5 - r.rating)}</span></span>
                     <span className="text-xs font-mono text-slate-500">{new Date(r.created_at).toLocaleDateString("pt-BR")}</span>
                   </div>
                   <div className="text-xs font-mono uppercase tracking-wider text-slate-500 mb-2">{apostilas[r.apostila_id] || r.apostila_id}</div>
@@ -805,7 +806,7 @@ function UsersTab() {
   useEffect(() => { api.get("/admin/users").then(r => setUsers(r.data)).catch(() => {}); }, []);
   return (
     <div data-testid="users-tab">
-      <div className="bg-white border border-slate-200 overflow-x-auto">
+      <div className="bg-white border border-slate-200 overflow-x-auto rounded-md">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 border-b border-slate-200">
             <tr>
@@ -862,26 +863,26 @@ function ConfigTab() {
 
   return (
     <div className="max-w-2xl" data-testid="config-tab">
-      <div className="bg-white border border-slate-200 p-6">
+      <div className="bg-white border border-slate-200 p-6 rounded-md">
         <h3 className="font-display font-bold text-xl text-slate-900">Credenciais Mercado Pago</h3>
         <p className="text-sm text-slate-600 mt-2">Configure suas credenciais para receber pagamentos. Você pode atualizar a qualquer momento para trocar de conta de recebimento.</p>
         <p className="text-xs text-slate-500 mt-3">Obtenha em: <a href="https://www.mercadopago.com.br/developers/panel/app" target="_blank" rel="noreferrer" className="font-bold underline">Mercado Pago Developers</a></p>
 
         <div className="space-y-4 mt-6">
           <Field label="Apelido da conta (opcional)">
-            <input type="text" value={cfg.account_label} onChange={(e) => setCfg({ ...cfg, account_label: e.target.value })} placeholder="Ex: Conta principal" className="w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm" data-testid="config-label" />
+            <input type="text" value={cfg.account_label} onChange={(e) => setCfg({ ...cfg, account_label: e.target.value })} placeholder="Ex: Conta principal" className="w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm rounded-md" data-testid="config-label" />
           </Field>
           <Field label="Access Token (PROD ou TEST)">
-            <input type="password" value={cfg.access_token} onChange={(e) => setCfg({ ...cfg, access_token: e.target.value })} placeholder="APP_USR-... ou TEST-..." className="w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm font-mono" data-testid="config-token" />
+            <input type="password" value={cfg.access_token} onChange={(e) => setCfg({ ...cfg, access_token: e.target.value })} placeholder="APP_USR-... ou TEST-..." className="w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm font-mono rounded-md" data-testid="config-token" />
           </Field>
           <Field label="Public Key">
-            <input type="text" value={cfg.public_key} onChange={(e) => setCfg({ ...cfg, public_key: e.target.value })} placeholder="APP_USR-... ou TEST-..." className="w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm font-mono" data-testid="config-public-key" />
+            <input type="text" value={cfg.public_key} onChange={(e) => setCfg({ ...cfg, public_key: e.target.value })} placeholder="APP_USR-... ou TEST-..." className="w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm font-mono rounded-md" data-testid="config-public-key" />
           </Field>
         </div>
 
         {msg && <div className="mt-4 text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 px-4 py-3" data-testid="config-msg">{msg}</div>}
 
-        <button onClick={save} disabled={saving} className="bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-3 mt-6 inline-flex items-center gap-2 transition-colors" data-testid="save-config">
+        <button onClick={save} disabled={saving} className="bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-3 mt-6 inline-flex items-center gap-2 transition-colors rounded-md" data-testid="save-config">
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Salvar credenciais
         </button>
       </div>
@@ -918,15 +919,15 @@ function ApostilaDefaultsCard() {
     } finally { setSaving(false); }
   };
   return (
-    <div className="bg-white border border-slate-200 p-6 mt-6" data-testid="apostila-defaults-card">
+    <div className="bg-white border border-slate-200 p-6 mt-6 rounded-md" data-testid="apostila-defaults-card">
       <h3 className="font-display font-bold text-xl text-slate-900">Textos padrão das apostilas</h3>
       <p className="text-sm text-slate-600 mt-2">Preenchem automaticamente “Bônus incluídos” e “Diferenciais” em cada nova apostila. Você só edita na apostila se quiser. Não altera apostilas já cadastradas.</p>
       <div className="space-y-4 mt-5">
-        <Field label="Bônus incluídos (1 por linha)"><textarea rows={4} value={bonus} onChange={(e) => setBonus(e.target.value)} className="w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm font-mono" data-testid="defaults-bonus" /></Field>
-        <Field label="Diferenciais (1 por linha)"><textarea rows={4} value={diffs} onChange={(e) => setDiffs(e.target.value)} className="w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm font-mono" data-testid="defaults-differentials" /></Field>
+        <Field label="Bônus incluídos (1 por linha)"><textarea rows={4} value={bonus} onChange={(e) => setBonus(e.target.value)} className="w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm font-mono rounded-md" data-testid="defaults-bonus" /></Field>
+        <Field label="Diferenciais (1 por linha)"><textarea rows={4} value={diffs} onChange={(e) => setDiffs(e.target.value)} className="w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm font-mono rounded-md" data-testid="defaults-differentials" /></Field>
       </div>
       {msg && <div className="mt-4 text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 px-4 py-3" data-testid="defaults-msg">{msg}</div>}
-      <button onClick={save} disabled={saving} className="bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-3 mt-5 inline-flex items-center gap-2 transition-colors" data-testid="save-defaults">
+      <button onClick={save} disabled={saving} className="bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-3 mt-5 inline-flex items-center gap-2 transition-colors rounded-md" data-testid="save-defaults">
         {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Salvar textos padrão
       </button>
     </div>
@@ -1010,7 +1011,7 @@ function EmailTab() {
 
   return (
     <div className="max-w-2xl" data-testid="email-tab">
-      <div className="bg-white border border-slate-200 p-6">
+      <div className="bg-white border border-slate-200 p-6 rounded-md">
         <div className="flex items-start justify-between">
           <div>
             <h3 className="font-display font-bold text-xl text-slate-900">Email transacional (Resend)</h3>
@@ -1031,20 +1032,20 @@ function EmailTab() {
 
         <div className="space-y-4 mt-6">
           <Field label="API Key Resend (deixe em branco para manter atual)">
-            <input type="password" value={cfg.api_key} onChange={(e) => setCfg({ ...cfg, api_key: e.target.value })} placeholder="re_..." className="w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm font-mono" data-testid="email-api-key" />
+            <input type="password" value={cfg.api_key} onChange={(e) => setCfg({ ...cfg, api_key: e.target.value })} placeholder="re_..." className="w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm font-mono rounded-md" data-testid="email-api-key" />
           </Field>
           <Field label="E-mail do remetente">
-            <input type="email" value={cfg.sender_email} onChange={(e) => setCfg({ ...cfg, sender_email: e.target.value })} placeholder="contato@seudominio.com.br" className="w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm" data-testid="email-sender" />
+            <input type="email" value={cfg.sender_email} onChange={(e) => setCfg({ ...cfg, sender_email: e.target.value })} placeholder="contato@seudominio.com.br" className="w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm rounded-md" data-testid="email-sender" />
           </Field>
           <Field label="Nome do remetente">
-            <input type="text" value={cfg.sender_name} onChange={(e) => setCfg({ ...cfg, sender_name: e.target.value })} placeholder="ConcursoAprova" className="w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm" data-testid="email-sender-name" />
+            <input type="text" value={cfg.sender_name} onChange={(e) => setCfg({ ...cfg, sender_name: e.target.value })} placeholder="ConcursoAprova" className="w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm rounded-md" data-testid="email-sender-name" />
           </Field>
         </div>
 
         {msg && <div className="mt-4 text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 px-4 py-3" data-testid="email-msg">{msg}</div>}
 
         <div className="flex gap-3 mt-6">
-          <button onClick={save} disabled={saving} className="bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-3 inline-flex items-center gap-2 transition-colors disabled:opacity-50" data-testid="save-email-config">
+          <button onClick={save} disabled={saving} className="bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-3 inline-flex items-center gap-2 transition-colors disabled:opacity-50 rounded-md" data-testid="save-email-config">
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Salvar
           </button>
           {meta.source === "db" && meta.has_api_key && (
@@ -1056,12 +1057,12 @@ function EmailTab() {
       </div>
 
       {/* Bloco de teste */}
-      <div className="bg-white border border-slate-200 p-6 mt-6">
+      <div className="bg-white border border-slate-200 p-6 mt-6 rounded-md">
         <h3 className="font-display font-bold text-lg text-slate-900">Enviar e-mail de teste</h3>
         <p className="text-sm text-slate-600 mt-2">Confira se as credenciais estão funcionando antes de ir para produção.</p>
         <div className="flex gap-3 mt-4">
-          <input type="email" value={testTo} onChange={(e) => setTestTo(e.target.value)} placeholder="seuemail@exemplo.com" className="flex-1 px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm" data-testid="email-test-to" />
-          <button onClick={sendTest} disabled={testing || !testTo.includes("@")} className="bg-slate-900 hover:bg-black text-white font-bold px-5 py-2 inline-flex items-center gap-2 transition-colors disabled:opacity-50" data-testid="send-test-email">
+          <input type="email" value={testTo} onChange={(e) => setTestTo(e.target.value)} placeholder="seuemail@exemplo.com" className="flex-1 px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm rounded-md" data-testid="email-test-to" />
+          <button onClick={sendTest} disabled={testing || !testTo.includes("@")} className="bg-slate-900 hover:bg-black text-white font-bold px-5 py-2 inline-flex items-center gap-2 transition-colors disabled:opacity-50 rounded-md" data-testid="send-test-email">
             {testing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />} Enviar teste
           </button>
         </div>
@@ -1110,7 +1111,7 @@ function CouponUsagePanel({ data, onClose }) {
       {orders.length === 0 ? (
         <div className="text-center text-sm text-slate-500 py-6">Nenhum pedido usou este cupom ainda.</div>
       ) : (
-        <div className="overflow-x-auto bg-white border border-slate-200">
+        <div className="overflow-x-auto bg-white border border-slate-200 rounded-md">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 border-b border-slate-200">
               <tr>

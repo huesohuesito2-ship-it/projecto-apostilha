@@ -82,7 +82,7 @@ export default function AdminGate() {
 
           <form onSubmit={submit} className="mt-6 space-y-4" data-testid="admin-login-form">
             <div>
-              <label htmlFor="admin-username" className="text-xs font-mono uppercase tracking-wider text-slate-400 block mb-2">Usuário</label>
+              <label htmlFor="admin-username" className="text-xs font-mono uppercase tracking-wider text-slate-300 block mb-2">Usuário</label>
               <input
                 id="admin-username"
                 type="text"
@@ -92,11 +92,11 @@ export default function AdminGate() {
                 onChange={(e) => setUsername(e.target.value)}
                 className="w-full px-4 py-3 bg-slate-900 border border-white/10 text-white focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 text-sm"
                 data-testid="admin-username-input"
-                placeholder="ex: donas"
+                placeholder="seu e-mail de administrador"
               />
             </div>
             <div>
-              <label htmlFor="admin-password" className="text-xs font-mono uppercase tracking-wider text-slate-400 block mb-2">Senha</label>
+              <label htmlFor="admin-password" className="text-xs font-mono uppercase tracking-wider text-slate-300 block mb-2">Senha</label>
               <input
                 id="admin-password"
                 type="password"

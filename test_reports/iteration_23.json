@@ -1,0 +1,35 @@
+{
+  "summary": "Tested the 2 new public endpoints and the home sections that use them (backend pytest + Playwright at 1280px and 390px), plus a visual sweep of the admin panel (AdminGate and all 11 tabs at 1280px, 4 tabs on the 390px mobile tab bar). Feature 1 passes fully: /api/public/home-stats returns real counts (6 apostilas, 6 concursos, 2 simulados, 20 questions) and rating_count is 0 with only seed reviews. /api/public/reviews returns [] and the testimonials section is hidden. After inserting t-real-1 (5 stars), only that review is returned. The home shows testimonial-0 'Ana Souza', the comment and 'PM-GO — SOLDADO · 5/5', and numbers-rating reads 'Avaliação média dos alunos: 5,0 de 5, com base em 1 avaliação.' The 3-star review and the review with a comment under 20 chars are excluded from /reviews but counted in stats (count 3, avg 4.3), as stated in the request. There is no horizontal overflow at either width. Feature 2: the palette swap is done. No amber or yellow is left anywhere in the admin (computed-color scan on every tab). The active sidebar tab is blue-700 with white text and the active mobile tab is blue-400. Approve and Deny are white on emerald-600 and red-600. All tabs, the Nova apostila modal and the Novo cupom form render and are readable. BUT the 'rounded-md added' part of the redesign was NOT applied: there are 0 occurrences of rounded-md in any Admin*.jsx or in ActivityFeed.jsx, and computed border-radius is 0px everywhere in the admin.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Admin panel (all tabs) + AdminGate", "issues": ["The redesign asked for rounded-md, but it is missing everywhere in the admin. grep finds 0 'rounded-md' in AdminPage.jsx, AdminGate.jsx, AdminRefunds.jsx, AdminApostilaForm.jsx, AdminConcursos.jsx, AdminSimulados.jsx and ActivityFeed.jsx. Computed radius is 0px on admin-login-form, admin-username-input, admin-login-submit, tab-*, kpi-0..5, refund-filter-*, refund-card-*, refund-approve-*/refund-deny-*, new-coupon-button, edit-coupon-*/delete-coupon-*, and the inputs and buttons in the apostila modal and the coupon form. The public site uses 6px, so the two do not match."]},
+      {"screen": "Admin Dashboard activity feed", "issues": ["Relative timestamps ('há 47s', 'há 1 min') in activity-item-* are slate-400 on white, contrast 2.56. Use slate-500 or darker."]},
+      {"screen": "Admin Avaliações", "issues": ["Review stars (admin-review-*) are now light blue (contrast 2.54) and the empty stars are 1.48. That is readable as decoration, but on the public site the stars are still amber, so the two do not match. The choice is up to you."]},
+      {"screen": "Admin mobile (390px) bottom tab bar", "issues": ["It works: all 11 mobile-tab-* switch tabs and there is no overflow. But each button is only 35px wide with an icon and no label (aria-label only), so the tabs are hard to tell apart and below the 44px touch-target guideline. Consider a horizontal scroll with labels, or a 'more' menu."]},
+      {"screen": "AdminGate /donaspainel", "issues": ["The footer 'Conexão segura · Todos os acessos são auditados' has contrast 2.26 on the navy background.", "The username placeholder 'ex: donas' does not suggest the email that is the actual login."]},
+      {"screen": "Home testimonials (1280px)", "issues": ["With only 1 real review, the grid-cols-3 layout leaves 2/3 of the row empty. Optional: centre the card, or use fewer columns when reviews.length < 3."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iteration23_public_home.py", "/app/test_reports/pytest/pytest_iter23.xml"],
+  "action_items": [
+    "Apply rounded-md to the admin panel (buttons, inputs, selects, textareas, cards/articles, KPI tiles, sidebar tabs, filter pills, the modal and the AdminGate card). This was part of the requested redesign and is missing everywhere in the admin.",
+    "Raise contrast of the activity-feed timestamps (slate-400 to slate-500) and of the AdminGate footer text",
+    "Optional: give the admin mobile tab bar labels or horizontal scroll (35px icon-only buttons); align the admin star color with the public StarRating"
+  ],
+  "critical_code_review_comments": [
+    "public_home_stats 'concursos' is the number of distinct apostila.organization values, not the concursos collection. It is fine today (6 = 6), but the two can drift apart.",
+    "Reviews with no user_id field match the non-seed filter ($not regex), so they would count as 'real'. Consider requiring user_id to exist.",
+    "The testimonial shows a 'Comprador verificado' BadgeCheck. This is only true if review creation requires a purchase. It is worth confirming, since the badge is a trust claim.",
+    "AdminPage.jsx is 1153 lines and should be split by tab."
+  ],
+  "updated_files": ["/app/backend/tests/test_iteration23_public_home.py (new test file only; no app code modified)"],
+  "success_rate": {"backend": "100% (6/6)", "frontend": "Functional 100%; rounded-md requirement not met in admin; 3 minor contrast nits"},
+  "test_credentials": "admin@concursoaprova.com.br / Admin@2026! works",
+  "seed_data_creation": "Temporarily inserted reviews t-real-1, t-real-3star and t-real-short, and refund_request TEST_refund_ui_1 (used only to view the Approve/Deny card; never approved or denied, so no email was sent). All of them were deleted by id. The reviews collection is back to its 9 seed docs.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run the pytest file with REACT_APP_BACKEND_URL=<public url> TEST_MONGO_URL=mongodb://localhost:27017 python -m pytest tests/test_iteration23_public_home.py -p no:xdist. It inserts and cleans up its own reviews. The managed-email playbook was not executed: this iteration was visual only and the email routes were unchanged. EMERGENT_EMAIL_KEY is set (count 1). Note: the admin Email tab has a test-send route (/api/admin/... payload.to) that takes a recipient from the request; it is admin-only. To recheck rounded-md, read the computed borderTopLeftRadius on the admin testids listed above."
+}
