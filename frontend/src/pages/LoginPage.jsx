@@ -46,7 +46,7 @@ export default function LoginPage() {
       <form onSubmit={submit} data-testid="login-form">
         <div className="text-xs font-mono uppercase tracking-[0.2em] text-slate-500 mb-2">Acesso · Aluno</div>
         <h1 className="font-display text-3xl lg:text-4xl font-black tracking-tighter text-slate-900">Entrar</h1>
-        <p className="text-slate-600 mt-2 text-sm">Não tem conta? <Link to="/cadastro" className="font-bold text-slate-900 hover:text-amber-600" data-testid="goto-register">Cadastre-se grátis</Link></p>
+        <p className="text-slate-600 mt-2 text-sm">Não tem conta? <Link to="/cadastro" className="font-bold text-slate-900 hover:text-blue-700" data-testid="goto-register">Cadastre-se grátis</Link></p>
 
         <FormError testid="login-error">{error}</FormError>
 
@@ -58,7 +58,7 @@ export default function LoginPage() {
           <PasswordField id="login-password" label="Senha" value={password} onChange={setPassword} testid="login-password" autoComplete="current-password" minLength={1} />
         </div>
 
-        <button type="submit" disabled={loading} className="w-full bg-slate-900 hover:bg-black disabled:opacity-60 text-white font-bold py-4 mt-6 transition-colors flex items-center justify-center gap-2" data-testid="login-submit">
+        <button type="submit" disabled={loading} className="w-full bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white font-bold py-4 mt-6 transition-colors flex items-center justify-center gap-2" data-testid="login-submit">
           {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Entrando...</> : "Entrar"}
         </button>
         <div className="text-center mt-4">

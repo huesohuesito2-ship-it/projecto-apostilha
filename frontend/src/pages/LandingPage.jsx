@@ -40,28 +40,28 @@ export default function LandingPage() {
       <section className="relative bg-slate-950 text-white overflow-hidden" data-testid="hero-section">
         <div className="absolute inset-0 bg-grid-dark opacity-60"></div>
         <div className="absolute inset-0 bg-gradient-to-br from-slate-950 via-slate-900/95 to-slate-900/80"></div>
-        <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-amber-400"></div>
+        <div className="absolute -right-32 top-1/2 -translate-y-1/2 h-[640px] w-[640px] rounded-full bg-blue-600/15 blur-3xl"></div>
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
             <div className="lg:col-span-7 fade-up">
-              <div className="inline-flex items-center gap-2 bg-amber-400/10 border border-amber-400/30 px-3 py-1 mb-6">
-                <Sparkles className="h-3.5 w-3.5 text-amber-400" />
-                <span className="text-xs font-mono uppercase tracking-[0.2em] text-amber-300">Edição 2026 · Concursos federais, estaduais e municipais</span>
+              <div className="inline-flex items-center gap-2 bg-blue-500/10 border border-blue-500/30 px-3 py-1 mb-6">
+                <Sparkles className="h-3.5 w-3.5 text-blue-400" />
+                <span className="text-xs font-mono uppercase tracking-[0.2em] text-blue-300">Edição 2026 · Concursos federais, estaduais e municipais</span>
               </div>
               <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.04] text-white">
                 Sua aprovação<br />
-                <span className="text-amber-400">começa</span> com o<br />
+                <span className="text-blue-400">começa</span> com o<br />
                 material certo.
               </h1>
               <p className="text-lg text-slate-300 mt-8 max-w-xl leading-relaxed">
                 Apostilas premium em PDF para os principais concursos do Brasil — PM-GO, PF, INSS, PRF e mais. Conteúdo organizado por edital e banca, com teoria, questões comentadas e simulados.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 mt-10">
-                <Link to="/apostilas" data-testid="hero-cta-catalog" className="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-8 py-4 inline-flex items-center justify-center gap-2 transition-colors focus:outline-none focus:ring-2 focus:ring-amber-300 focus:ring-offset-2 focus:ring-offset-slate-950">
+                <Link to="/apostilas" data-testid="hero-cta-catalog" className="bg-blue-700 hover:bg-blue-800 text-white font-bold px-8 py-4 inline-flex items-center justify-center gap-2 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-slate-950 rounded-md">
                   Ver apostilas <ArrowRight className="h-5 w-5" />
                 </Link>
                 {!user && (
-                  <Link to="/cadastro" data-testid="hero-cta-register" className="border border-white/25 hover:bg-white hover:text-slate-900 text-white font-bold px-8 py-4 inline-flex items-center justify-center transition-colors">
+                  <Link to="/cadastro" data-testid="hero-cta-register" className="border border-white/25 hover:bg-white hover:text-slate-900 text-white font-bold px-8 py-4 inline-flex items-center justify-center transition-colors rounded-md">
                     Criar conta grátis
                   </Link>
                 )}
@@ -76,7 +76,7 @@ export default function LandingPage() {
                   <div className="text-xs uppercase tracking-wider text-slate-400 font-mono mt-1">Aprovações</div>
                 </div>
                 <div data-testid="stat-rating">
-                  <div className="font-display text-3xl font-black text-white">4.9<span className="text-amber-400">★</span></div>
+                  <div className="font-display text-3xl font-black text-white">4.9<span className="text-blue-400">★</span></div>
                   <div className="text-xs uppercase tracking-wider text-slate-400 font-mono mt-1">Avaliação média</div>
                 </div>
               </div>
@@ -93,7 +93,7 @@ export default function LandingPage() {
         <div className="flex animate-marquee py-4">
           {[...orgs, ...orgs, ...orgs, ...orgs].slice(0, 30).map((o, i) => (
             <div key={i} className="flex items-center gap-3 mx-8 whitespace-nowrap">
-              <span className="text-amber-400 text-xs">◆</span>
+              <span className="text-blue-400 text-xs">◆</span>
               <span className="text-slate-300 font-display font-bold uppercase tracking-wider text-sm">{o.organization}</span>
               <span className="text-slate-500 font-mono text-xs">{o.count} apostilas</span>
             </div>
@@ -105,7 +105,7 @@ export default function LandingPage() {
       {concursos.length > 0 && (
         <section className="py-16 bg-slate-50 border-b border-slate-200" data-testid="concursos-section">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-amber-700 mb-4 flex items-center gap-3"><span className="h-px w-8 bg-amber-500"></span> Escolha seu concurso</div>
+            <div className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-blue-800 mb-4 flex items-center gap-3"><span className="h-px w-8 bg-blue-700"></span> Escolha seu concurso</div>
             <h2 className="font-display text-3xl lg:text-4xl font-black tracking-tight text-slate-900">Um concurso, uma apostila para cada cargo.</h2>
             <p className="text-slate-600 mt-3 max-w-2xl">Abra o concurso e compre só a apostila do cargo que você vai disputar.</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 mt-10">
@@ -126,8 +126,8 @@ export default function LandingPage() {
               { icon: Award, title: "Garantia de 7 dias", desc: "Satisfação ou seu dinheiro de volta" },
             ].map((b, i) => (
               <div key={i} className="flex items-start gap-4 py-8 sm:px-8 first:sm:pl-0" data-testid={`trust-badge-${i}`}>
-                <div className="h-11 w-11 bg-slate-900 grid place-items-center shrink-0 border-b-2 border-amber-400">
-                  <b.icon className="h-5 w-5 text-amber-400" aria-hidden="true" />
+                <div className="h-11 w-11 bg-slate-900 grid place-items-center shrink-0 border-b-2 border-blue-600">
+                  <b.icon className="h-5 w-5 text-blue-400" aria-hidden="true" />
                 </div>
                 <div>
                   <div className="font-display font-bold text-slate-900 leading-tight">{b.title}</div>
@@ -144,12 +144,12 @@ export default function LandingPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-12">
             <div>
-              <div className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-amber-700 mb-4 flex items-center gap-3">
-                <span className="h-px w-8 bg-amber-500"></span> Em destaque
+              <div className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-blue-800 mb-4 flex items-center gap-3">
+                <span className="h-px w-8 bg-blue-700"></span> Em destaque
               </div>
               <h2 className="font-display text-3xl lg:text-4xl font-black tracking-tight text-slate-900">As apostilas mais procuradas do momento.</h2>
             </div>
-            <Link to="/apostilas" className="text-sm font-bold text-slate-900 hover:text-amber-600 inline-flex items-center gap-1" data-testid="see-all-link">
+            <Link to="/apostilas" className="text-sm font-bold text-slate-900 hover:text-blue-700 inline-flex items-center gap-1" data-testid="see-all-link">
               Ver todas <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -168,11 +168,11 @@ export default function LandingPage() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-12">
               <div>
-                <div className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-amber-700 mb-4 flex items-center gap-3"><span className="h-px w-8 bg-amber-500"></span> Diversos concursos</div>
+                <div className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-blue-800 mb-4 flex items-center gap-3"><span className="h-px w-8 bg-blue-700"></span> Diversos concursos</div>
                 <h2 className="font-display text-3xl lg:text-4xl font-black tracking-tight text-slate-900">Tem para todo perfil de aprovação.</h2>
                 <p className="text-slate-600 mt-3 max-w-2xl">Materiais para os principais concursos federais, estaduais e municipais — todos com edição 2026 e acesso vitalício.</p>
               </div>
-              <Link to="/apostilas" className="text-sm font-bold text-slate-900 hover:text-amber-600 inline-flex items-center gap-1" data-testid="see-all-others-link">
+              <Link to="/apostilas" className="text-sm font-bold text-slate-900 hover:text-blue-700 inline-flex items-center gap-1" data-testid="see-all-others-link">
                 Ver catálogo completo <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -184,7 +184,7 @@ export default function LandingPage() {
             </div>
 
             <div className="mt-10 text-center">
-              <Link to="/apostilas" className="inline-flex items-center gap-2 bg-slate-900 hover:bg-black text-white font-bold px-8 py-4 transition-colors" data-testid="other-cta-catalog">
+              <Link to="/apostilas" className="inline-flex items-center gap-2 bg-blue-700 hover:bg-blue-800 text-white font-bold px-8 py-4 transition-colors rounded-md" data-testid="other-cta-catalog">
                 Ver todas as apostilas <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -199,13 +199,13 @@ export default function LandingPage() {
           <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid lg:grid-cols-12 gap-8 items-end mb-10">
               <div className="lg:col-span-7">
-                <div className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-amber-400 mb-4 flex items-center gap-3"><span className="h-px w-8 bg-amber-400"></span> Hall de simulados</div>
+                <div className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-blue-400 mb-4 flex items-center gap-3"><span className="h-px w-8 bg-blue-700"></span> Hall de simulados</div>
                 <h2 className="font-display text-3xl lg:text-4xl font-black tracking-tight leading-[1.1]">Estude com a apostila. Teste com o simulado.</h2>
                 <p className="text-slate-300 mt-4 max-w-xl leading-relaxed">Questões de várias disciplinas com cronômetro, gabarito comentado, desempenho por matéria e ranking entre alunos.</p>
               </div>
               <div className="lg:col-span-5 grid grid-cols-2 gap-3 text-xs font-mono uppercase tracking-wider text-slate-300">
                 {[[ListChecks, "Gabarito comentado"], [Timer, "Cronômetro real"], [BarChart3, "Análise por matéria"], [Trophy, "Ranking"]].map(([I, t]) => (
-                  <div key={t} className="flex items-center gap-2 border border-white/10 px-3 py-2.5"><I className="h-4 w-4 text-amber-400" aria-hidden="true" /> {t}</div>
+                  <div key={t} className="flex items-center gap-2 border border-white/10 px-3 py-2.5"><I className="h-4 w-4 text-blue-400" aria-hidden="true" /> {t}</div>
                 ))}
               </div>
             </div>
@@ -213,7 +213,7 @@ export default function LandingPage() {
               {sims.map((x) => <SimuladoCard key={x.id} s={x} testid={`home-simulado-${x.id}`} />)}
             </div>
             <div className="mt-10 text-center">
-              <Link to="/simulados" className="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-8 py-4 transition-colors" data-testid="home-simulados-cta">Ver todos os simulados <ArrowRight className="h-5 w-5" /></Link>
+              <Link to="/simulados" className="inline-flex items-center gap-2 bg-blue-700 hover:bg-blue-800 text-white font-bold px-8 py-4 transition-colors rounded-md" data-testid="home-simulados-cta">Ver todos os simulados <ArrowRight className="h-5 w-5" /></Link>
             </div>
           </div>
         </section>
@@ -223,7 +223,7 @@ export default function LandingPage() {
       <section className="py-20 bg-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-16">
-            <div className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-amber-700 mb-4 flex items-center gap-3"><span className="h-px w-8 bg-amber-500"></span> Como funciona</div>
+            <div className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-blue-800 mb-4 flex items-center gap-3"><span className="h-px w-8 bg-blue-700"></span> Como funciona</div>
             <h2 className="font-display text-3xl lg:text-4xl font-black tracking-tight text-slate-900">3 passos para começar a estudar agora.</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -233,7 +233,7 @@ export default function LandingPage() {
               { n: "03", title: "Receba e estude", desc: "Após confirmação, sua apostila é liberada na área 'Meus Pedidos' para download em PDF." },
             ].map((s, i) => (
               <div key={i} className="relative border-t-2 border-slate-900 pt-6" data-testid={`step-${i}`}>
-                <div className="font-mono font-bold text-sm tracking-[0.2em] text-amber-700 mb-4">PASSO {s.n}</div>
+                <div className="font-mono font-bold text-sm tracking-[0.2em] text-blue-800 mb-4">PASSO {s.n}</div>
                 <h3 className="font-display font-bold text-xl text-slate-900 mb-2">{s.title}</h3>
                 <p className="text-slate-600 leading-relaxed">{s.desc}</p>
               </div>
@@ -246,7 +246,7 @@ export default function LandingPage() {
       <section className="py-20 bg-slate-50 border-y border-slate-200">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-16">
-            <div className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-amber-700 mb-4 flex items-center gap-3"><span className="h-px w-8 bg-amber-500"></span> Quem estudou recomenda</div>
+            <div className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-blue-800 mb-4 flex items-center gap-3"><span className="h-px w-8 bg-blue-700"></span> Quem estudou recomenda</div>
             <h2 className="font-display text-3xl lg:text-4xl font-black tracking-tight text-slate-900">Mais de 35 Mil aprovações desde 2021.</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -255,8 +255,8 @@ export default function LandingPage() {
               { name: "Marcos T.", role: "PM-GO — Soldado", text: "A organização da apostila por bancas faz toda a diferença. Recomendo demais." },
               { name: "Juliana S.", role: "PRF — Policial", text: "Investimento que valeu cada centavo. Conteúdo atualizado e questões inéditas." },
             ].map((t, i) => (
-              <div key={i} className="bg-white border border-slate-200 border-t-2 border-t-slate-900 p-8" data-testid={`testimonial-${i}`}>
-                <Quote className="h-6 w-6 text-amber-500 mb-4" aria-hidden="true" />
+              <div key={i} className="bg-white border border-slate-200 border-t-2 border-t-slate-900 p-8 rounded-md" data-testid={`testimonial-${i}`}>
+                <Quote className="h-6 w-6 text-blue-600 mb-4" aria-hidden="true" />
                 <p className="text-slate-700 leading-relaxed mb-6">{t.text}</p>
                 <div className="border-t border-slate-200 pt-4">
                   <div className="font-display font-bold text-slate-900 flex items-center gap-2">{t.name} <BadgeCheck className="h-4 w-4 text-emerald-600" aria-label="Aluno verificado" /></div>
@@ -296,7 +296,7 @@ export default function LandingPage() {
             </div>
           </div>
           <div className="lg:col-span-4 lg:text-right">
-            <Link to="/apostilas" className="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-10 py-5 transition-colors" data-testid="final-cta">
+            <Link to="/apostilas" className="inline-flex items-center gap-2 bg-blue-700 hover:bg-blue-800 text-white font-bold px-10 py-5 transition-colors rounded-md" data-testid="final-cta">
               Escolher minha apostila <ArrowRight className="h-5 w-5" />
             </Link>
           </div>

@@ -22,14 +22,14 @@ export default function SimuladosPage() {
 
   return (
     <div className="bg-white min-h-screen" data-testid="simulados-page">
-      <section className="bg-slate-950 text-white py-16 border-b-4 border-amber-400 relative overflow-hidden">
+      <section className="bg-slate-950 text-white py-16 border-b-4 border-blue-600 relative overflow-hidden">
         <div className="absolute inset-0 bg-grid-dark opacity-50"></div>
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 items-end">
           <div className="lg:col-span-7">
-            <div className="text-xs font-mono uppercase tracking-[0.2em] text-amber-400 mb-3">Hall de simulados</div>
+            <div className="text-xs font-mono uppercase tracking-[0.2em] text-blue-400 mb-3">Hall de simulados</div>
             <h1 className="font-display text-4xl lg:text-5xl font-black tracking-tight leading-[1.05]">Treine como se fosse o dia da prova.</h1>
             <p className="text-slate-300 mt-4 max-w-xl leading-relaxed">Simulados com cronômetro, questões de várias disciplinas, gabarito comentado, desempenho por matéria e ranking entre os alunos.</p>
-            {!user && <Link to="/cadastro" className="inline-block mt-6 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-6 py-3 transition-colors" data-testid="simulados-cta-register">Criar conta e fazer o simulado grátis</Link>}
+            {!user && <Link to="/cadastro" className="inline-block mt-6 bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-3 transition-colors rounded-md" data-testid="simulados-cta-register">Criar conta e fazer o simulado grátis</Link>}
           </div>
           <div className="lg:col-span-5 grid grid-cols-2 gap-3 text-sm">
             {[
@@ -37,7 +37,7 @@ export default function SimuladosPage() {
               { i: BarChart3, t: "Desempenho por matéria" }, { i: Trophy, t: "Ranking de alunos" },
             ].map((f) => (
               <div key={f.t} className="border border-white/10 bg-white/[0.03] p-4 flex items-center gap-3">
-                <f.i className="h-5 w-5 text-amber-400 shrink-0" aria-hidden="true" /> <span className="font-semibold">{f.t}</span>
+                <f.i className="h-5 w-5 text-blue-400 shrink-0" aria-hidden="true" /> <span className="font-semibold">{f.t}</span>
               </div>
             ))}
           </div>
@@ -48,15 +48,15 @@ export default function SimuladosPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row gap-3 md:items-center">
           <div className="relative w-full md:w-80 md:shrink-0">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar simulado, carreira, banca..." className="w-full pl-10 pr-4 py-3 border border-slate-300 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 text-sm" data-testid="simulados-search" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar simulado, carreira, banca..." className="w-full pl-10 pr-4 py-3 border border-slate-300 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-slate-900/10 text-sm" data-testid="simulados-search" />
           </div>
           <div className="flex items-center gap-2 overflow-x-auto whitespace-nowrap min-w-0 flex-1 pb-1">
-            <button onClick={() => setOrg("")} className={`px-4 py-2 text-xs font-bold uppercase tracking-wider ${!org ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`} data-testid="simulados-filter-all">Todos</button>
+            <button onClick={() => setOrg("")} className={`px-4 py-2 text-xs font-bold uppercase tracking-wider ${!org ? "bg-blue-700 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"} rounded-md`} data-testid="simulados-filter-all">Todos</button>
             {orgs.map((o) => (
-              <button key={o} onClick={() => setOrg(o)} className={`px-4 py-2 text-xs font-bold uppercase tracking-wider ${org === o ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`} data-testid={`simulados-filter-${o}`}>{o}</button>
+              <button key={o} onClick={() => setOrg(o)} className={`px-4 py-2 text-xs font-bold uppercase tracking-wider ${org === o ? "bg-blue-700 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"} rounded-md`} data-testid={`simulados-filter-${o}`}>{o}</button>
             ))}
           </div>
-          {user && <Link to="/meus-simulados" className="text-sm font-bold text-slate-900 border-b-2 border-amber-400 whitespace-nowrap" data-testid="my-simulados-link">Meu desempenho</Link>}
+          {user && <Link to="/meus-simulados" className="text-sm font-bold text-slate-900 border-b-2 border-blue-600 whitespace-nowrap" data-testid="my-simulados-link">Meu desempenho</Link>}
         </div>
       </section>
 

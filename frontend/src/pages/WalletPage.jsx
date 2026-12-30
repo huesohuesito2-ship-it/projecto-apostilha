@@ -68,14 +68,14 @@ export default function WalletPage() {
 
   return (
     <div className="bg-slate-50 min-h-screen" data-testid="wallet-page">
-      <section className="bg-slate-950 text-white py-10 border-b-4 border-amber-400">
+      <section className="bg-slate-950 text-white py-10 border-b-4 border-blue-600">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
           <div>
-            <div className="text-xs font-mono uppercase tracking-[0.2em] text-amber-400 flex items-center gap-2"><Wallet className="h-4 w-4" aria-hidden="true" /> Meu saldo</div>
+            <div className="text-xs font-mono uppercase tracking-[0.2em] text-blue-400 flex items-center gap-2"><Wallet className="h-4 w-4" aria-hidden="true" /> Meu saldo</div>
             <div className="font-display font-black text-5xl sm:text-6xl tracking-tighter mt-2" data-testid="wallet-balance">{brl(wallet.balance)}</div>
             <p className="text-slate-400 text-sm mt-2 max-w-md">Use o saldo para pagar qualquer apostila ou simulado, total ou parcialmente. Não é possível sacar.</p>
           </div>
-          <button onClick={() => setTopupOpen(true)} className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-7 py-4 flex items-center justify-center gap-2 transition-colors" data-testid="wallet-add-balance-button">
+          <button onClick={() => setTopupOpen(true)} className="bg-blue-700 hover:bg-blue-800 text-white font-bold px-7 py-4 flex items-center justify-center gap-2 transition-colors rounded-md" data-testid="wallet-add-balance-button">
             <Plus className="h-5 w-5" aria-hidden="true" /> Adicionar saldo
           </button>
         </div>
@@ -85,10 +85,10 @@ export default function WalletPage() {
         {topupOpen && <TopupPanel min={wallet.topup_min} max={wallet.topup_max} onPaid={onPaid} onClose={() => setTopupOpen(false)} />}
         <ReferralCard wallet={wallet} />
 
-        <section className="bg-white border border-slate-200 p-6 sm:p-8">
+        <section className="bg-white border border-slate-200 p-6 sm:p-8 rounded-md">
           <div className="flex gap-6 border-b border-slate-200 mb-2" role="tablist">
             {[["extrato", "Extrato"], ["indicados", `Indicados (${referrals.length})`]].map(([id, label]) => (
-              <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`pb-3 text-sm font-bold border-b-2 -mb-px transition-colors ${tab === id ? "border-amber-400 text-slate-900" : "border-transparent text-slate-500 hover:text-slate-900"}`} data-testid={`wallet-tab-${id}`}>{label}</button>
+              <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`pb-3 text-sm font-bold border-b-2 -mb-px transition-colors ${tab === id ? "border-blue-600 text-slate-900" : "border-transparent text-slate-500 hover:text-slate-900"}`} data-testid={`wallet-tab-${id}`}>{label}</button>
             ))}
           </div>
           {tab === "extrato" ? <Statement items={wallet.transactions} /> : <Referrals items={referrals} />}

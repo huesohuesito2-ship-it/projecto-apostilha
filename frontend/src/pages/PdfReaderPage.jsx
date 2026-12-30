@@ -41,12 +41,12 @@ export default function PdfReaderPage() {
           <ArrowLeft className="h-4 w-4" /> Meus Pedidos
         </Link>
         <div className="hidden sm:flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 text-amber-400" />
+          <ShieldCheck className="h-4 w-4 text-blue-400" />
           <span className="text-xs font-mono uppercase tracking-wider text-slate-400">PDF protegido com marca d'água</span>
         </div>
         <div className="flex items-center gap-3">
           <span className="hidden md:block font-display font-bold text-white text-sm">{apostila?.title}</span>
-          <button onClick={download} className="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-4 py-2 text-sm inline-flex items-center gap-2 transition-colors" data-testid="reader-download">
+          <button onClick={download} className="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 py-2 text-sm inline-flex items-center gap-2 transition-colors rounded-md" data-testid="reader-download">
             <Download className="h-4 w-4" /> Baixar
           </button>
         </div>

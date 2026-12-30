@@ -33,13 +33,13 @@ function PixBox({ topup, onPaid }) {
       <div>
         <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500">Valor a pagar</div>
         <div className="font-display font-black text-3xl text-slate-900" data-testid="topup-pix-amount">{brl(topup.amount)}</div>
-        <div className="inline-flex items-center gap-2 mt-2 bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold px-3 py-1.5">
+        <div className="inline-flex items-center gap-2 mt-2 bg-blue-50 border border-blue-200 text-blue-900 text-xs font-bold px-3 py-1.5">
           <Clock className="h-3.5 w-3.5" aria-hidden="true" /> Aguardando pagamento <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
         </div>
         {topup.pix_copy_paste && (
           <>
             <div className="bg-slate-50 border border-slate-200 p-2 font-mono text-[11px] break-all max-h-20 overflow-auto mt-3" data-testid="topup-pix-code">{topup.pix_copy_paste}</div>
-            <button onClick={copy} className="w-full bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold py-3 mt-2 flex items-center justify-center gap-2 transition-colors" data-testid="topup-pix-copy">
+            <button onClick={copy} className="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 mt-2 flex items-center justify-center gap-2 transition-colors" data-testid="topup-pix-copy">
               {copied ? <><CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Copiado!</> : <><Copy className="h-4 w-4" aria-hidden="true" /> Copiar código PIX</>}
             </button>
           </>
@@ -75,7 +75,7 @@ export function TopupPanel({ min, max, onPaid, onClose }) {
   };
 
   return (
-    <section className="bg-white border-2 border-slate-900 p-6 sm:p-8" data-testid="topup-panel">
+    <section className="bg-white border-2 border-blue-700 p-6 sm:p-8" data-testid="topup-panel">
       <div className="flex items-start justify-between gap-4">
         <div>
           <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500">Adicionar saldo</div>
@@ -89,16 +89,16 @@ export function TopupPanel({ min, max, onPaid, onClose }) {
           <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500 mt-5 mb-2">Valor</div>
           <div className="flex flex-wrap gap-2">
             {PRESETS.map((p) => (
-              <button key={p} onClick={() => setAmount(String(p))} className={`px-4 py-2 border text-sm font-bold transition-colors ${Number(amount) === p ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 text-slate-700 hover:border-slate-900"}`} data-testid={`topup-preset-${p}`}>{brl(p)}</button>
+              <button key={p} onClick={() => setAmount(String(p))} className={`px-4 py-2 border text-sm font-bold transition-colors ${Number(amount) === p ? "border-blue-700 bg-blue-700 text-white" : "border-slate-300 text-slate-700 hover:border-blue-700"} rounded-md`} data-testid={`topup-preset-${p}`}>{brl(p)}</button>
             ))}
-            <input type="number" inputMode="decimal" min={min} max={max} step="1" value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Outro valor" className="w-32 px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm font-mono" data-testid="topup-amount-input" />
+            <input type="number" inputMode="decimal" min={min} max={max} step="1" value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Outro valor" className="w-32 px-3 py-2 border border-slate-300 focus:border-blue-600 focus:outline-none text-sm font-mono rounded-md" data-testid="topup-amount-input" />
           </div>
           <div className="text-xs text-slate-500 mt-1">Mínimo {brl(min)} · máximo {brl(max)}</div>
 
           <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500 mt-5 mb-2">Forma de pagamento</div>
           <div className="grid grid-cols-2 gap-3 max-w-md" role="radiogroup" aria-label="Forma de pagamento">
             {[["pix", "PIX", "Saldo imediato"], ["card", "Cartão", "Em até 12x"]].map(([v, t, d]) => (
-              <button key={v} role="radio" aria-checked={method === v} onClick={() => setMethod(v)} className={`p-3 border text-left transition-colors ${method === v ? "border-slate-900 bg-slate-50" : "border-slate-200 hover:border-slate-400"}`} data-testid={`topup-method-${v}`}>
+              <button key={v} role="radio" aria-checked={method === v} onClick={() => setMethod(v)} className={`p-3 border text-left transition-colors ${method === v ? "border-blue-700 bg-blue-50" : "border-slate-200 hover:border-slate-400"}`} data-testid={`topup-method-${v}`}>
                 <div className="font-display font-bold text-slate-900">{t}</div><div className="text-xs text-slate-500">{d}</div>
               </button>
             ))}
@@ -106,7 +106,7 @@ export function TopupPanel({ min, max, onPaid, onClose }) {
 
           {error && <div role="alert" className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 mt-4" data-testid="topup-error">{error}</div>}
 
-          <button onClick={submit} disabled={busy} className="mt-5 w-full sm:w-auto justify-center bg-amber-400 hover:bg-amber-500 disabled:opacity-60 text-slate-900 font-bold px-8 py-4 flex items-center gap-2 transition-colors" data-testid="topup-submit">
+          <button onClick={submit} disabled={busy} className="mt-5 w-full sm:w-auto justify-center bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white font-bold px-8 py-4 flex items-center gap-2 transition-colors rounded-md" data-testid="topup-submit">
             {busy ? <><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Processando...</> : `Adicionar ${Number.isFinite(value) ? brl(value) : ""}`}
           </button>
         </>

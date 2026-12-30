@@ -15,7 +15,7 @@ export function AuthShell({ title, subtitle, bullets = [], children, testid }) {
             <ul className="mt-8 space-y-3">
               {bullets.map((b) => (
                 <li key={b} className="flex items-start gap-3 text-sm text-slate-200">
-                  <span className="mt-0.5 h-5 w-5 bg-amber-400 grid place-items-center shrink-0"><Check className="h-3.5 w-3.5 text-slate-900" strokeWidth={3} /></span>
+                  <span className="mt-0.5 h-5 w-5 bg-blue-700 grid place-items-center shrink-0"><Check className="h-3.5 w-3.5 text-slate-900" strokeWidth={3} /></span>
                   {b}
                 </li>
               ))}
@@ -39,5 +39,5 @@ export function FormError({ children, testid }) {
   return <div role="alert" className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 mt-6" data-testid={testid}>{children}</div>;
 }
 
-export const inputCls = "w-full px-4 py-3 border border-slate-300 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 text-sm";
+export const inputCls = "w-full px-4 py-3 border border-slate-300 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15 text-sm rounded-md";
 export const labelCls = "text-xs font-mono uppercase tracking-wider text-slate-500 block mb-2";

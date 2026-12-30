@@ -19,7 +19,7 @@ function CornerTags({ a, showFeaturedTag }) {
       {a.badge ? (
         <ProductBadge badge={a.badge} testid={`badge-${a.id}`} />
       ) : showFeaturedTag ? (
-        <div className="bg-amber-400 text-slate-950 text-[10px] font-mono uppercase tracking-[0.15em] font-bold px-2.5 py-1.5 inline-flex items-center gap-1" data-testid={`featured-badge-${a.id}`}>
+        <div className="bg-blue-700 text-white text-[10px] font-mono uppercase tracking-[0.15em] font-bold px-2.5 py-1.5 inline-flex items-center gap-1 rounded-md" data-testid={`featured-badge-${a.id}`}>
           <Star className="h-3 w-3 fill-current" aria-hidden="true" /> Destaque
         </div>
       ) : null}
@@ -31,7 +31,7 @@ function Rating({ a }) {
   if (!a.rating_count) return null;
   return (
     <span className="inline-flex items-center gap-1 text-[11px] text-slate-600">
-      <Star className="h-3 w-3 fill-amber-400 text-amber-400" aria-hidden="true" />
+      <Star className="h-3 w-3 fill-blue-700 text-blue-700" aria-hidden="true" />
       <b className="text-slate-900">{a.rating_avg}</b> ({a.rating_count})
     </span>
   );
@@ -49,9 +49,9 @@ export function ApostilaCard({ a, variant = "vertical", testid, showFeaturedTag 
   const to = apostilaPath(a);
   if (variant === "horizontal") {
     return (
-      <Link to={to} className="group relative flex gap-5 bg-white border border-slate-200 hover:border-slate-900 hover:shadow-[0_18px_40px_-24px_rgba(15,23,42,0.45)] p-4 transition-all" data-testid={testid}>
+      <Link to={to} className="group relative flex gap-5 bg-white border border-slate-200 hover:border-blue-700 hover:shadow-[0_18px_40px_-24px_rgba(15,23,42,0.45)] p-4 transition-all rounded-md" data-testid={testid}>
         {a.is_pinned && (
-          <span className="absolute top-3 right-3 text-amber-600" title="Fixada no topo" data-testid={`pinned-icon-${a.id}`}><Pin className="h-4 w-4 fill-current" aria-hidden="true" /></span>
+          <span className="absolute top-3 right-3 text-blue-700" title="Fixada no topo" data-testid={`pinned-icon-${a.id}`}><Pin className="h-4 w-4 fill-current" aria-hidden="true" /></span>
         )}
         <div className="relative w-[38%] max-w-[180px] shrink-0 aspect-[3/4] shadow-[0_18px_28px_-14px_rgba(15,23,42,0.55)] overflow-hidden">
           <Cover a={a} />
@@ -59,18 +59,18 @@ export function ApostilaCard({ a, variant = "vertical", testid, showFeaturedTag 
         </div>
         <div className="flex flex-col min-w-0 flex-1 py-1">
           {metaBlock("text-[11px] pr-6")}
-          <h3 className="font-display font-bold text-slate-900 text-lg leading-snug mt-2 break-words group-hover:text-amber-700 transition-colors" title={a.title}>{a.title}</h3>
+          <h3 className="font-display font-bold text-slate-900 text-lg leading-snug mt-2 break-words group-hover:text-blue-800 transition-colors" title={a.title}>{a.title}</h3>
           <div className="mt-2"><Rating a={a} /></div>
           <div className="mt-auto pt-4 flex items-end justify-between gap-2">
             <PriceTag a={a} size="md" testid={`price-${a.id}`} />
-            <span className="text-sm font-bold text-slate-900 inline-flex items-center gap-1 border-b-2 border-amber-400 pb-0.5 group-hover:gap-2 transition-all">Ver <ArrowRight className="h-3.5 w-3.5" /></span>
+            <span className="text-sm font-bold text-slate-900 inline-flex items-center gap-1 border-b-2 border-blue-600 pb-0.5 group-hover:gap-2 transition-all">Ver <ArrowRight className="h-3.5 w-3.5" /></span>
           </div>
         </div>
       </Link>
     );
   }
   return (
-    <Link to={to} className="group flex flex-col bg-white border border-slate-200 hover:border-slate-900 hover:shadow-[0_18px_40px_-24px_rgba(15,23,42,0.45)] transition-all" data-testid={testid}>
+    <Link to={to} className="group flex flex-col overflow-hidden bg-white border border-slate-200 hover:border-blue-700 hover:shadow-[0_18px_40px_-24px_rgba(15,23,42,0.45)] transition-all rounded-md" data-testid={testid}>
       <div className="bg-slate-100 p-5 pb-4">
         <div className="relative aspect-[3/4] shadow-[0_20px_30px_-14px_rgba(15,23,42,0.55)] overflow-hidden group-hover:-translate-y-1 transition-transform duration-300">
           <Cover a={a} />
@@ -79,7 +79,7 @@ export function ApostilaCard({ a, variant = "vertical", testid, showFeaturedTag 
       </div>
       <div className="p-4 flex flex-col flex-1">
         {metaBlock("text-[10px]")}
-        <h3 className="font-display font-bold text-slate-900 text-[15px] leading-snug mt-1.5 min-h-[2.6rem] break-words group-hover:text-amber-700 transition-colors" title={a.title}>{a.title}</h3>
+        <h3 className="font-display font-bold text-slate-900 text-[15px] leading-snug mt-1.5 min-h-[2.6rem] break-words group-hover:text-blue-800 transition-colors" title={a.title}>{a.title}</h3>
         <div className="mt-1 min-h-[1rem]"><Rating a={a} /></div>
         <div className="mt-3 pt-3 border-t border-slate-100 flex items-end justify-between gap-2">
           <PriceTag a={a} size="sm" testid={`price-${a.id}`} />

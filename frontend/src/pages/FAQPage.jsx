@@ -39,7 +39,7 @@ export default function FAQPage() {
       <section className="bg-slate-900 text-white py-16 border-b border-white/10 relative overflow-hidden">
         <div className="absolute inset-0 bg-grid-dark opacity-50"></div>
         <div className="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <div className="text-xs font-mono uppercase tracking-[0.2em] text-amber-400 mb-3">Suporte · Central de ajuda</div>
+          <div className="text-xs font-mono uppercase tracking-[0.2em] text-blue-400 mb-3">Suporte · Central de ajuda</div>
           <h1 className="font-display text-4xl lg:text-6xl font-black tracking-tighter">Como podemos ajudar?</h1>
           <p className="text-slate-300 mt-4 max-w-2xl">Dúvidas sobre apostilas, pagamento, acesso e garantia, respondidas num só lugar.</p>
           <div className="relative mt-8 max-w-xl">
@@ -50,7 +50,7 @@ export default function FAQPage() {
               value={q}
               onChange={(e) => { setQ(e.target.value); setOpen(null); }}
               placeholder="Busque por PIX, garantia, cupom…"
-              className="w-full h-12 pl-11 pr-10 bg-white text-slate-900 text-sm outline-none focus:ring-4 focus:ring-amber-400/40"
+              className="w-full h-12 pl-11 pr-10 bg-white text-slate-900 text-sm outline-none focus:ring-4 focus:ring-blue-600/40"
               data-testid="faq-search-input"
             />
             {q && (
@@ -71,7 +71,7 @@ export default function FAQPage() {
                 role="tab"
                 aria-selected={cat === c.id}
                 onClick={() => { setCat(c.id); setOpen(null); }}
-                className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${cat === c.id ? "bg-slate-900 text-white" : "bg-white border border-slate-200 text-slate-700 hover:border-slate-900"}`}
+                className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${cat === c.id ? "bg-blue-700 text-white" : "bg-white border border-slate-200 text-slate-700 hover:border-blue-700"} rounded-md`}
                 data-testid={`faq-cat-${c.id}`}
               >
                 <c.icon className="h-3.5 w-3.5" aria-hidden="true" /> {c.label}
@@ -108,13 +108,13 @@ export default function FAQPage() {
 
           <div className="mt-12 bg-slate-900 text-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5" data-testid="faq-contact">
             <div className="flex items-start gap-4">
-              <Mail className="h-6 w-6 text-amber-400 shrink-0" aria-hidden="true" />
+              <Mail className="h-6 w-6 text-blue-400 shrink-0" aria-hidden="true" />
               <div>
                 <div className="font-display font-bold text-lg">Não achou sua resposta?</div>
-                <p className="text-sm text-slate-300 mt-1">Escreva para <a href="mailto:suporte@concursoaprova.com.br" className="font-bold text-amber-400 underline">suporte@concursoaprova.com.br</a>. Respondemos em até 24h úteis.</p>
+                <p className="text-sm text-slate-300 mt-1">Escreva para <a href="mailto:suporte@concursoaprova.com.br" className="font-bold text-blue-400 underline">suporte@concursoaprova.com.br</a>. Respondemos em até 24h úteis.</p>
               </div>
             </div>
-            <Link to="/apostilas" className="inline-flex items-center justify-center gap-2 bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-6 py-3 transition-colors whitespace-nowrap" data-testid="faq-cta-catalog">
+            <Link to="/apostilas" className="inline-flex items-center justify-center gap-2 bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-3 transition-colors whitespace-nowrap rounded-md" data-testid="faq-cta-catalog">
               Ver apostilas
             </Link>
           </div>

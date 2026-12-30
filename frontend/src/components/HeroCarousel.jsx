@@ -55,7 +55,7 @@ export function HeroCarousel({ items }) {
           );
         })}
       </div>
-      <div className="mt-4 mx-auto max-w-[400px] bg-white text-slate-900 px-5 py-3 border-l-4 border-amber-400" data-testid="hero-badge">
+      <div className="mt-4 mx-auto max-w-[400px] bg-white text-slate-900 px-5 py-3 border-l-4 border-blue-600" data-testid="hero-badge">
         <div className="font-display font-black text-lg leading-none">PDF · Acesso imediato</div>
         <div className="text-[10px] font-mono uppercase tracking-[0.15em] text-slate-500 mt-1">Leitura online + download protegido</div>
       </div>
@@ -63,7 +63,7 @@ export function HeroCarousel({ items }) {
         <div className="mt-4 flex items-center justify-center gap-2 flex-wrap max-w-[400px] mx-auto" role="tablist" aria-label="Apostilas em destaque" data-testid="hero-dots">
           {list.map((a, i) => (
             <button key={a.id} type="button" role="tab" aria-selected={i === active} aria-label={`Apostila ${i + 1}: ${a.title}`} onClick={() => setActive(i)}
-              className={`h-1.5 transition-all duration-300 ${i === active ? "w-7 bg-amber-400" : "w-3 bg-white/30 hover:bg-white/60"}`} data-testid={`hero-dot-${i}`} />
+              className={`h-1.5 transition-all duration-300 ${i === active ? "w-7 bg-blue-700" : "w-3 bg-white/30 hover:bg-white/60"}`} data-testid={`hero-dot-${i}`} />
           ))}
         </div>
       )}

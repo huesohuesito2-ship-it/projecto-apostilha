@@ -3,18 +3,19 @@
 
 import { fitText, displayName } from "@/lib/fitText";
 
-const GOLD = "#c8a96a";
+const SILVER = "#c7d2e3";
+const soft = "rgba(199,210,227,0.10)";
 
 const CATEGORIES = [
-  { test: /\b(pm|pmerj|pmdf|pmgo|pmsp|pmal|policia militar|polícia militar|cbm|bombeiro)/i, from: "#0e1a2b", to: "#18304d", accent: GOLD, soft: "rgba(200,169,106,0.10)" },
-  { test: /(policia federal|polícia federal|prf|rodovi[aá]ria|\bpf\b)/i, from: "#0a1f3d", to: "#123a6b", accent: "#d9bf84", soft: "rgba(217,191,132,0.10)" },
-  { test: /(policia civil|polícia civil|policia penal|polícia penal|\bpc-|\bpp-|penal)/i, from: "#16181d", to: "#2a2e37", accent: GOLD, soft: "rgba(200,169,106,0.09)" },
-  { test: /(tribunal|\btj|\btrt|\btrf|\btre|justi[cç]a|jur[ií]dic|mp-|minist[eé]rio p)/i, from: "#3a1220", to: "#5a1d33", accent: "#dcc08a", soft: "rgba(220,192,138,0.10)" },
-  { test: /(tcu|\btc[a-z]{0,2}\b|tribunal de contas|contas)/i, from: "#10333a", to: "#1a525c", accent: "#d6bc86", soft: "rgba(214,188,134,0.10)" },
-  { test: /(fazenda|receita|sefaz|inss|banco|caixa|tribut)/i, from: "#0f2f27", to: "#18493c", accent: "#d4b878", soft: "rgba(212,184,120,0.10)" },
-  { test: /(prefeitura|secretaria|munic|estado|governo|sedes)/i, from: "#1f2f3f", to: "#33485c", accent: "#d2b87c", soft: "rgba(210,184,124,0.10)" },
+  { test: /\b(pm|pmerj|pmdf|pmgo|pmsp|pmal|policia militar|polícia militar|cbm|bombeiro)/i, from: "#0b1627", to: "#16305a", accent: SILVER, soft },
+  { test: /(policia federal|polícia federal|prf|rodovi[aá]ria|\bpf\b)/i, from: "#0a1a33", to: "#1b3f7a", accent: SILVER, soft },
+  { test: /(policia civil|polícia civil|policia penal|polícia penal|\bpc-|\bpp-|penal)/i, from: "#0f1724", to: "#26364f", accent: SILVER, soft },
+  { test: /(tribunal|\btj|\btrt|\btrf|\btre|justi[cç]a|jur[ií]dic|mp-|minist[eé]rio p)/i, from: "#101a2e", to: "#2a3d63", accent: SILVER, soft },
+  { test: /(tcu|\btc[a-z]{0,2}\b|tribunal de contas|contas)/i, from: "#0d1c2e", to: "#1f4468", accent: SILVER, soft },
+  { test: /(fazenda|receita|sefaz|inss|banco|caixa|tribut)/i, from: "#0c1a2c", to: "#1d3b5e", accent: SILVER, soft },
+  { test: /(prefeitura|secretaria|munic|estado|governo|sedes)/i, from: "#152033", to: "#2d4160", accent: SILVER, soft },
 ];
-const FALLBACK = { from: "#1b212b", to: "#2c3544", accent: GOLD, soft: "rgba(200,169,106,0.09)" };
+const FALLBACK = { from: "#111a2b", to: "#25354f", accent: SILVER, soft };
 
 function paletteFor(org) {
   const hit = CATEGORIES.find((c) => c.test.test(org || ""));

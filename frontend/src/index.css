@@ -7,25 +7,25 @@
 @tailwind utilities;
 
 :root {
-    --background: 0 0% 98%;
+    --background: 214 32% 98%;
     --foreground: 222 47% 11%;
     --card: 0 0% 100%;
     --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
-    --primary: 222 47% 11%;
+    --primary: 224 76% 40%;
     --primary-foreground: 0 0% 100%;
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222 47% 11%;
     --muted: 210 40% 96.1%;
     --muted-foreground: 215 16% 47%;
-    --accent: 38 92% 50%;
-    --accent-foreground: 222 47% 11%;
+    --accent: 224 76% 48%;
+    --accent-foreground: 0 0% 100%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
     --border: 214 32% 91%;
     --input: 214 32% 91%;
-    --ring: 222 47% 11%;
+    --ring: 224 76% 48%;
     --radius: 0.5rem;
 }
 
@@ -102,9 +102,9 @@ h1, h2, h3, h4, h5, h6, .font-display {
     100% { background-position: -200% 0; }
 }
 
-::selection { background: #fbbf24; color: #0f172a; }
+::selection { background: #1d4ed8; color: #ffffff; }
 html { scroll-behavior: smooth; }
-:focus-visible { outline: 2px solid #f59e0b; outline-offset: 2px; }
+:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
@@ -115,3 +115,6 @@ html { scroll-behavior: smooth; }
 
 body.has-buy-bar [data-testid="site-footer"] > div { padding-bottom: 7rem; }
 @media (min-width: 1024px) { body.has-buy-bar [data-testid="site-footer"] > div { padding-bottom: 2rem; } }
+
+.font-display.font-black, h1.font-black, h2.font-black, h3.font-black { font-weight: 800; }
+.font-display { letter-spacing: -0.015em; }

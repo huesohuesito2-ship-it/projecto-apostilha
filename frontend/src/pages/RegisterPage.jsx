@@ -54,10 +54,10 @@ export default function RegisterPage() {
       <form onSubmit={submit} data-testid="register-form" noValidate>
         <div className="text-xs font-mono uppercase tracking-[0.2em] text-slate-500 mb-2">Nova conta · Etapa 1 de 2</div>
         <h1 className="font-display text-3xl lg:text-4xl font-black tracking-tighter text-slate-900">Criar conta</h1>
-        <p className="text-slate-600 mt-2 text-sm">Já tem conta? <Link to="/login" className="font-bold text-slate-900 hover:text-amber-600" data-testid="goto-login">Entrar</Link></p>
+        <p className="text-slate-600 mt-2 text-sm">Já tem conta? <Link to="/login" className="font-bold text-slate-900 hover:text-blue-700" data-testid="goto-login">Entrar</Link></p>
 
         {referrer && (
-          <div className="mt-4 bg-amber-50 border border-amber-200 text-amber-900 text-sm px-4 py-3" data-testid="register-referral-banner">
+          <div className="mt-4 bg-blue-50 border border-blue-200 text-blue-900 text-sm px-4 py-3" data-testid="register-referral-banner">
             Você foi indicado por <strong>{referrer}</strong>. Boa sorte nos estudos!
           </div>
         )}
@@ -81,7 +81,7 @@ export default function RegisterPage() {
           </label>
         </div>
 
-        <button type="submit" disabled={loading} className="w-full bg-amber-400 hover:bg-amber-500 disabled:opacity-60 text-slate-900 font-bold py-4 mt-6 transition-colors flex items-center justify-center gap-2" data-testid="register-submit">
+        <button type="submit" disabled={loading} className="w-full bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white font-bold py-4 mt-6 transition-colors flex items-center justify-center gap-2" data-testid="register-submit">
           {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Enviando código...</> : "Criar conta e enviar código"}
         </button>
       </form>

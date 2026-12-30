@@ -38,10 +38,10 @@ export default function CatalogPage() {
   return (
     <div className="bg-white min-h-screen" data-testid="catalog-page">
       {/* HEADER */}
-      <section className="bg-slate-950 text-white py-16 border-b-4 border-amber-400 relative overflow-hidden">
+      <section className="bg-slate-950 text-white py-16 border-b-4 border-blue-600 relative overflow-hidden">
         <div className="absolute inset-0 bg-grid-dark opacity-50"></div>
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-xs font-mono uppercase tracking-[0.2em] text-amber-400 mb-3">Catálogo completo</div>
+          <div className="text-xs font-mono uppercase tracking-[0.2em] text-blue-400 mb-3">Catálogo completo</div>
           <h1 className="font-display text-4xl lg:text-5xl font-black tracking-tight">Encontre a apostila ideal.</h1>
           <p className="text-slate-300 mt-4 max-w-2xl">Filtre por concurso e descubra o material que vai te levar à aprovação.</p>
         </div>
@@ -57,7 +57,7 @@ export default function CatalogPage() {
               placeholder="Buscar por concurso, cargo..."
               value={search}
               onChange={(e) => { setSearch(e.target.value); setParams(e.target.value ? { q: e.target.value } : {}, { replace: true }); }}
-              className="w-full pl-10 pr-4 py-3 border border-slate-300 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 text-sm"
+              className="w-full pl-10 pr-4 py-3 border border-slate-300 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-slate-900/10 text-sm"
               data-testid="catalog-search"
             />
           </div>
@@ -65,7 +65,7 @@ export default function CatalogPage() {
             <Filter className="h-4 w-4 text-slate-500 shrink-0" />
             <button
               onClick={() => setOrgFilter("")}
-              className={`px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${!orgFilter ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}
+              className={`px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${!orgFilter ? "bg-blue-700 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"} rounded-md`}
               data-testid="filter-all"
             >
               Todos
@@ -74,7 +74,7 @@ export default function CatalogPage() {
               <button
                 key={o.organization}
                 onClick={() => setOrgFilter(o.organization)}
-                className={`px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${orgFilter === o.organization ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}
+                className={`px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${orgFilter === o.organization ? "bg-blue-700 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"} rounded-md`}
                 data-testid={`filter-${o.organization}`}
               >
                 {o.organization}

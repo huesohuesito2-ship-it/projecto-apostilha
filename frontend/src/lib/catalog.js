@@ -1,7 +1,7 @@
 export const BADGES = {
-  lancamento: { label: "Lançamento", cls: "bg-sky-600 text-white" },
-  mais_vendida: { label: "Mais vendida", cls: "bg-rose-600 text-white" },
-  edital_publicado: { label: "Edital publicado", cls: "bg-emerald-600 text-white" },
+  lancamento: { label: "Lançamento", cls: "bg-blue-700 text-white" },
+  mais_vendida: { label: "Mais vendida", cls: "bg-slate-900 text-white" },
+  edital_publicado: { label: "Edital publicado", cls: "bg-emerald-700 text-white" },
 };
 
 export const BADGE_OPTIONS = [

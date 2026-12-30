@@ -22,7 +22,7 @@ export function BalanceToggle({ price, useBalance, setUseBalance }) {
       <label className="flex items-start gap-3 cursor-pointer">
         <input type="checkbox" checked={useBalance} onChange={(e) => setUseBalance(e.target.checked)} className="mt-1 h-4 w-4 accent-slate-900" data-testid="use-balance-checkbox" />
         <span className="text-sm text-slate-800">
-          <span className="font-bold flex items-center gap-1.5"><Wallet className="h-4 w-4 text-amber-600" aria-hidden="true" /> Usar meu saldo ({brl(balance)})</span>
+          <span className="font-bold flex items-center gap-1.5"><Wallet className="h-4 w-4 text-blue-700" aria-hidden="true" /> Usar meu saldo ({brl(balance)})</span>
           {useBalance && (
             <span className="block text-xs text-slate-600 mt-1" data-testid="balance-breakdown">
               {rest <= 0 ? <>Será pago <strong>totalmente com saldo</strong> ({brl(used)}).</> : <>Saldo: −{brl(used)} · restante no PIX/cartão: <strong>{brl(rest)}</strong></>}

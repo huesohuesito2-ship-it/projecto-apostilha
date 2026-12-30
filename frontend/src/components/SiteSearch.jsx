@@ -54,7 +54,7 @@ export function SiteSearch({ onNavigate, autoFocus = false, testid = "site-searc
           onFocus={() => setOpen(true)}
           onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
           placeholder="Busque por concurso, cargo ou banca…"
-          className="w-full h-11 pl-9 pr-9 bg-slate-100 border border-transparent focus:bg-white focus:border-slate-900 text-sm outline-none transition-colors"
+          className="w-full h-11 pl-9 pr-9 bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 rounded-md text-sm outline-none transition-colors"
           data-testid={`${testid}-input`}
           autoComplete="off"
         />
@@ -68,14 +68,14 @@ export function SiteSearch({ onNavigate, autoFocus = false, testid = "site-searc
       </form>
 
       {open && res && (
-        <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 shadow-[0_24px_48px_-16px_rgba(15,23,42,0.35)] z-50 max-h-[70vh] overflow-y-auto" data-testid={`${testid}-results`}>
+        <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 shadow-[0_24px_48px_-16px_rgba(15,23,42,0.35)] z-50 max-h-[70vh] overflow-y-auto rounded-md" data-testid={`${testid}-results`}>
           {empty && <div className="p-5 text-sm text-slate-600" data-testid={`${testid}-empty`}>Nada encontrado para “{q}”. Tente o nome do órgão (ex.: PM-GO) ou do cargo.</div>}
           {res.apostilas.length > 0 && (
             <div>
               <div className="px-4 pt-3 pb-1 text-[10px] font-mono uppercase tracking-[0.16em] text-slate-500">Apostilas</div>
               {res.apostilas.map((a) => (
-                <Link key={a.id} to={apostilaPath(a)} onClick={done} className="flex items-center gap-3 px-4 py-2.5 hover:bg-amber-50" data-testid={`search-result-apostila-${a.id}`}>
-                  <BookOpen className="h-4 w-4 text-amber-600 shrink-0" aria-hidden="true" />
+                <Link key={a.id} to={apostilaPath(a)} onClick={done} className="flex items-center gap-3 px-4 py-2.5 hover:bg-blue-50" data-testid={`search-result-apostila-${a.id}`}>
+                  <BookOpen className="h-4 w-4 text-blue-700 shrink-0" aria-hidden="true" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold text-slate-900 break-words" title={a.title}>{a.title}</span>
                     <span className="block text-[11px] text-slate-500 break-words">{[a.organization, a.role_target, a.banca].filter(Boolean).join(" · ")}</span>
@@ -89,8 +89,8 @@ export function SiteSearch({ onNavigate, autoFocus = false, testid = "site-searc
             <div className="border-t border-slate-100">
               <div className="px-4 pt-3 pb-1 text-[10px] font-mono uppercase tracking-[0.16em] text-slate-500">Simulados</div>
               {res.simulados.map((s) => (
-                <Link key={s.id} to={`/simulados/${s.id}`} onClick={done} className="flex items-center gap-3 px-4 py-2.5 hover:bg-amber-50" data-testid={`search-result-simulado-${s.id}`}>
-                  <ListChecks className="h-4 w-4 text-sky-600 shrink-0" aria-hidden="true" />
+                <Link key={s.id} to={`/simulados/${s.id}`} onClick={done} className="flex items-center gap-3 px-4 py-2.5 hover:bg-blue-50" data-testid={`search-result-simulado-${s.id}`}>
+                  <ListChecks className="h-4 w-4 text-blue-700 shrink-0" aria-hidden="true" />
                   <span className="min-w-0 flex-1 text-sm font-semibold text-slate-900 break-words" title={s.title}>{s.title}</span>
                   <span className="text-xs font-bold text-slate-700 shrink-0">{s.price ? brl(s.price) : "Grátis"}</span>
                 </Link>

@@ -70,14 +70,14 @@ export function BannerName({ concurso, bottom = 17 }) {
 export function ConcursoBanner({ c }) {
   const n = c.apostila_count;
   return (
-    <Link to={`/concurso/${c.slug}`} className="group relative block aspect-[16/10] overflow-hidden bg-slate-900 border-b-4 border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-300" title={c.name} data-testid={`concurso-banner-${c.slug}`}>
+    <Link to={`/concurso/${c.slug}`} className="group relative block aspect-[16/10] overflow-hidden bg-slate-900 border-b-4 border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-600" title={c.name} data-testid={`concurso-banner-${c.slug}`}>
       <BannerBackdrop concurso={c} />
       <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent" />
       <BannerName concurso={c} />
       <div className="absolute inset-x-0 bottom-0 p-5">
         <div className="flex items-center justify-between gap-3 text-[11px] font-mono uppercase tracking-wider text-slate-200">
-          <span className="inline-flex items-center gap-1.5"><Layers className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" /> {n} {n === 1 ? "apostila" : "apostilas"}{c.min_price != null && <> · a partir de {brl(c.min_price)}</>}</span>
-          <span className="inline-flex items-center gap-1 text-amber-400 font-bold">Ver <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" aria-hidden="true" /></span>
+          <span className="inline-flex items-center gap-1.5"><Layers className="h-3.5 w-3.5 text-blue-400" aria-hidden="true" /> {n} {n === 1 ? "apostila" : "apostilas"}{c.min_price != null && <> · a partir de {brl(c.min_price)}</>}</span>
+          <span className="inline-flex items-center gap-1 text-blue-400 font-bold">Ver <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" aria-hidden="true" /></span>
         </div>
       </div>
     </Link>

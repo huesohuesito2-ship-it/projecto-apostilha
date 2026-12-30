@@ -68,15 +68,15 @@ export default function SimuladoDetailPage() {
 
   return (
     <div className="bg-slate-50 min-h-screen" data-testid="simulado-detail">
-      <section className="bg-slate-950 text-white py-12 border-b-4 border-amber-400">
+      <section className="bg-slate-950 text-white py-12 border-b-4 border-blue-600">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Link to="/simulados" className="text-sm text-slate-400 hover:text-white inline-flex items-center gap-1 mb-6" data-testid="simulado-back"><ArrowLeft className="h-4 w-4" /> Todos os simulados</Link>
-          <div className="text-xs font-mono uppercase tracking-[0.2em] text-amber-400 mb-3">{[sim.organization, sim.role_target].filter(Boolean).join(" · ") || "Simulado"}</div>
+          <div className="text-xs font-mono uppercase tracking-[0.2em] text-blue-400 mb-3">{[sim.organization, sim.role_target].filter(Boolean).join(" · ") || "Simulado"}</div>
           <h1 className="font-display text-3xl lg:text-5xl font-black tracking-tight leading-[1.05] max-w-4xl" data-testid="simulado-title">{sim.title}</h1>
           <div className="flex flex-wrap gap-x-8 gap-y-2 mt-6 text-sm text-slate-300 font-mono uppercase tracking-wider">
-            <span className="flex items-center gap-2"><ListChecks className="h-4 w-4 text-amber-400" /> {sim.question_count} questões</span>
-            <span className="flex items-center gap-2"><Layers className="h-4 w-4 text-amber-400" /> {sim.disciplines.length} disciplinas</span>
-            <span className="flex items-center gap-2"><Clock className="h-4 w-4 text-amber-400" /> {sim.duration_minutes ? `${sim.duration_minutes} minutos` : "Sem limite de tempo"}</span>
+            <span className="flex items-center gap-2"><ListChecks className="h-4 w-4 text-blue-400" /> {sim.question_count} questões</span>
+            <span className="flex items-center gap-2"><Layers className="h-4 w-4 text-blue-400" /> {sim.disciplines.length} disciplinas</span>
+            <span className="flex items-center gap-2"><Clock className="h-4 w-4 text-blue-400" /> {sim.duration_minutes ? `${sim.duration_minutes} minutos` : "Sem limite de tempo"}</span>
             {sim.banca && <span>Banca: {sim.banca}</span>}
           </div>
         </div>
@@ -84,12 +84,12 @@ export default function SimuladoDetailPage() {
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-7 space-y-8">
-          <div className="bg-white border border-slate-200 p-6">
+          <div className="bg-white border border-slate-200 p-6 rounded-md">
             <h2 className="font-display font-bold text-xl text-slate-900">Sobre este simulado</h2>
             <p className="text-slate-600 mt-3 leading-relaxed">{sim.description || "Simulado com questões objetivas, gabarito comentado e correção automática."}</p>
           </div>
 
-          <div className="bg-white border border-slate-200 p-6" data-testid="simulado-disciplines">
+          <div className="bg-white border border-slate-200 p-6 rounded-md" data-testid="simulado-disciplines">
             <h2 className="font-display font-bold text-xl text-slate-900">Disciplinas e distribuição</h2>
             <div className="mt-5 space-y-4">
               {sim.disciplines.map((d) => (
@@ -101,15 +101,15 @@ export default function SimuladoDetailPage() {
             </div>
           </div>
 
-          <div className="bg-white border border-slate-200 p-6" data-testid="simulado-ranking">
-            <h2 className="font-display font-bold text-xl text-slate-900 flex items-center gap-2"><Trophy className="h-5 w-5 text-amber-500" /> Ranking</h2>
+          <div className="bg-white border border-slate-200 p-6 rounded-md" data-testid="simulado-ranking">
+            <h2 className="font-display font-bold text-xl text-slate-900 flex items-center gap-2"><Trophy className="h-5 w-5 text-blue-600" /> Ranking</h2>
             <p className="text-xs font-mono uppercase tracking-wider text-slate-500 mt-1">{rank?.total_participants || 0} participante(s){rank?.my_position ? ` · sua posição: ${rank.my_position}º` : ""}</p>
             {rank?.top?.length ? (
               <table className="w-full text-sm mt-4">
                 <thead><tr className="text-left text-[11px] font-mono uppercase tracking-wider text-slate-500 border-b border-slate-200"><th className="py-2">#</th><th>Aluno</th><th>Nota</th><th className="text-right">Tempo</th></tr></thead>
                 <tbody>
                   {rank.top.map((r) => (
-                    <tr key={r.position} className={`border-b border-slate-100 ${r.is_me ? "bg-amber-50 font-bold" : ""}`}>
+                    <tr key={r.position} className={`border-b border-slate-100 ${r.is_me ? "bg-blue-50 font-bold" : ""}`}>
                       <td className="py-2.5">{r.position}º</td><td>{r.name}{r.is_me && " (você)"}</td><td>{r.score}%</td><td className="text-right font-mono">{fmtDuration(r.duration_seconds)}</td>
                     </tr>
                   ))}
@@ -121,14 +121,14 @@ export default function SimuladoDetailPage() {
 
         <aside className="lg:col-span-5 order-first lg:order-none">
           <div className="lg:sticky lg:top-24 space-y-4">
-            <div className="bg-white border border-slate-200 p-6" data-testid="simulado-buy-box">
+            <div className="bg-white border border-slate-200 p-6 rounded-md" data-testid="simulado-buy-box">
               <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500">{free ? "Acesso" : "Valor único · acesso vitalício"}</div>
               <div className="font-display font-black text-4xl text-slate-900 mt-1" data-testid="simulado-price">{free ? "Grátis" : brl(sim.price)}</div>
               {error && <div className="bg-red-50 border border-red-200 text-red-700 text-sm px-3 py-2 mt-4" data-testid="simulado-error">{error}</div>}
 
               {(sim.has_access || free) ? (
                 <>
-                  <button onClick={start} disabled={busy} className="w-full bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-slate-950 font-bold py-4 mt-5 transition-colors flex items-center justify-center gap-2" data-testid="simulado-start">
+                  <button onClick={start} disabled={busy} className="w-full bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white font-bold py-4 mt-5 transition-colors flex items-center justify-center gap-2" data-testid="simulado-start">
                     {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />} {inProgress ? "Continuar prova" : finished.length ? "Refazer simulado" : "Iniciar simulado"}
                   </button>
                   {!user && null}
@@ -138,12 +138,12 @@ export default function SimuladoDetailPage() {
                   <div className="mt-5"><BalanceToggle price={sim.price} useBalance={useBalance} setUseBalance={setUseBalance} /></div>
                   <div className="grid grid-cols-2 gap-2">
                     {[["pix", "PIX", "Liberação imediata"], ["card", "Cartão", "Em até 12x"]].map(([v, t, d]) => (
-                      <button key={v} onClick={() => setMethod(v)} className={`text-left p-3 border ${method === v ? "border-slate-900 bg-slate-50" : "border-slate-200"}`} data-testid={`simulado-method-${v}`}>
+                      <button key={v} onClick={() => setMethod(v)} className={`text-left p-3 border ${method === v ? "border-blue-700 bg-blue-50" : "border-slate-200"}`} data-testid={`simulado-method-${v}`}>
                         <div className="font-bold text-sm text-slate-900">{t}</div><div className="text-xs text-slate-500">{d}</div>
                       </button>
                     ))}
                   </div>
-                  <button onClick={buy} disabled={busy} className="w-full bg-amber-400 hover:bg-amber-300 disabled:opacity-60 text-slate-950 font-bold py-4 mt-4 transition-colors flex items-center justify-center gap-2" data-testid="simulado-buy">
+                  <button onClick={buy} disabled={busy} className="w-full bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white font-bold py-4 mt-4 transition-colors flex items-center justify-center gap-2" data-testid="simulado-buy">
                     {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />} Comprar · {brl(sim.price)}
                   </button>
                 </>
@@ -153,13 +153,13 @@ export default function SimuladoDetailPage() {
             </div>
 
             {finished.length > 0 && (
-              <div className="bg-white border border-slate-200 p-6" data-testid="simulado-my-attempts">
+              <div className="bg-white border border-slate-200 p-6 rounded-md" data-testid="simulado-my-attempts">
                 <h3 className="font-display font-bold text-slate-900 flex items-center gap-2"><History className="h-4 w-4" /> Suas tentativas</h3>
                 <ul className="mt-3 divide-y divide-slate-100 text-sm">
                   {finished.slice(0, 5).map((a) => (
                     <li key={a.id} className="py-2.5 flex items-center justify-between">
                       <span className="text-slate-600">{new Date(a.finished_at).toLocaleDateString("pt-BR")} · <strong className="text-slate-900">{a.score}%</strong></span>
-                      <Link to={`/resultado/${a.id}`} className="font-bold text-slate-900 border-b-2 border-amber-400" data-testid={`attempt-link-${a.id}`}>Ver correção</Link>
+                      <Link to={`/resultado/${a.id}`} className="font-bold text-slate-900 border-b-2 border-blue-600" data-testid={`attempt-link-${a.id}`}>Ver correção</Link>
                     </li>
                   ))}
                 </ul>

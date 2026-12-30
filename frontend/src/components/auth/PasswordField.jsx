@@ -15,7 +15,7 @@ export function passwordScore(pw) {
 const LEVELS = [
   { label: "Muito fraca", cls: "bg-red-500" },
   { label: "Fraca", cls: "bg-orange-500" },
-  { label: "Razoável", cls: "bg-amber-400" },
+  { label: "Razoável", cls: "bg-blue-700" },
   { label: "Forte", cls: "bg-emerald-500" },
   { label: "Excelente", cls: "bg-emerald-600" },
 ];

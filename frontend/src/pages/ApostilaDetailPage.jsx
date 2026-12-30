@@ -18,7 +18,7 @@ import { apostilaPath } from "@/lib/catalog";
 const STATUS_COLORS = {
   "Edital publicado": "bg-emerald-500 text-white",
   "Inscrições abertas": "bg-emerald-500 text-white",
-  "Previsto 2026": "bg-amber-400 text-slate-900",
+  "Previsto 2026": "bg-blue-700 text-white",
   "Aplicada": "bg-slate-200 text-slate-700",
   "A definir": "bg-slate-200 text-slate-700",
 };
@@ -153,8 +153,8 @@ export default function ApostilaDetailPage() {
       <div className="bg-slate-900 text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
           <nav aria-label="Navegação" className="text-sm text-slate-300 flex flex-wrap items-center gap-1.5" data-testid="breadcrumb">
-            <Link to="/" className="hover:text-amber-400">Início</Link><span aria-hidden="true">/</span>
-            <Link to="/apostilas" className="hover:text-amber-400" data-testid="back-link">Apostilas</Link><span aria-hidden="true">/</span>
+            <Link to="/" className="hover:text-blue-400">Início</Link><span aria-hidden="true">/</span>
+            <Link to="/apostilas" className="hover:text-blue-400" data-testid="back-link">Apostilas</Link><span aria-hidden="true">/</span>
             <span className="text-white">{apostila.organization}{apostila.role_target ? ` · ${apostila.role_target}` : ""}</span>
           </nav>
         </div>
@@ -162,7 +162,7 @@ export default function ApostilaDetailPage() {
         {/* Hero info bar */}
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-8">
           <div className="flex flex-wrap items-center gap-3 mb-5">
-            <span className="bg-amber-400 text-slate-900 text-[11px] font-mono uppercase tracking-[0.2em] font-bold px-3 py-1.5">
+            <span className="bg-blue-700 text-white text-[11px] font-mono uppercase tracking-[0.2em] font-bold px-3 py-1.5 rounded-md">
               {apostila.organization}
             </span>
             {apostila.edital_status && (
@@ -172,7 +172,7 @@ export default function ApostilaDetailPage() {
             )}
             <ProductBadge badge={apostila.badge} className="!px-3 !py-1.5 !text-[11px]" testid="detail-badge" />
             {apostila.banca && (
-              <span className="text-[11px] font-mono uppercase tracking-[0.15em] font-bold px-3 py-1.5 bg-white/10 text-white">
+              <span className="text-[11px] font-mono uppercase tracking-[0.15em] font-bold px-3 py-1.5 bg-white/10 text-white rounded-md">
                 Banca: {apostila.banca}
               </span>
             )}
@@ -211,11 +211,11 @@ export default function ApostilaDetailPage() {
                   <CoverArt apostila={apostila} year={apostila.last_update?.match(/\d{4}/)?.[0] || "2026"} />
                 )}
                 <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-2">
-                  <span className="bg-white/95 text-slate-900 text-[10px] font-mono uppercase tracking-[0.15em] font-bold px-2 py-1">
+                  <span className="bg-white/95 text-slate-900 text-[10px] font-mono uppercase tracking-[0.15em] font-bold px-2 py-1 rounded-md">
                     Atualizado · {apostila.last_update || "Janeiro/2026"}
                   </span>
                   {apostila.is_featured && (
-                    <span className="bg-amber-400 text-slate-900 text-[10px] font-mono uppercase tracking-[0.15em] font-bold px-2 py-1 inline-flex items-center gap-1">
+                    <span className="bg-blue-700 text-white text-[10px] font-mono uppercase tracking-[0.15em] font-bold px-2 py-1 inline-flex items-center gap-1 rounded-md">
                       <Sparkles className="h-3 w-3" /> Destaque
                     </span>
                   )}
@@ -246,7 +246,7 @@ export default function ApostilaDetailPage() {
                       </>
                     )}
                   </div>
-                  <div className="bg-emerald-100 text-emerald-700 text-[10px] font-mono uppercase tracking-wider font-bold px-2 py-1 border border-emerald-200">PDF · 2026</div>
+                  <div className="bg-emerald-100 text-emerald-700 text-[10px] font-mono uppercase tracking-wider font-bold px-2 py-1 border border-emerald-200 rounded-md">PDF · 2026</div>
                 </div>
 
                 {/* Coupon */}
@@ -260,8 +260,8 @@ export default function ApostilaDetailPage() {
                   ) : (
                     <div>
                       <div className="flex gap-2">
-                        <input type="text" placeholder="Ex: PRIMEIRO10" value={couponCode} onChange={(e) => setCouponCode(e.target.value.toUpperCase())} className="flex-1 min-w-0 px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm font-mono uppercase" data-testid="coupon-input" />
-                        <button onClick={applyCoupon} disabled={couponLoading || !couponCode} className="shrink-0 bg-slate-900 hover:bg-black disabled:opacity-50 text-white font-bold px-4 py-2 text-xs uppercase tracking-wider transition-colors" data-testid="coupon-apply">
+                        <input type="text" placeholder="Ex: PRIMEIRO10" value={couponCode} onChange={(e) => setCouponCode(e.target.value.toUpperCase())} className="flex-1 min-w-0 px-3 py-2 border border-slate-300 focus:border-blue-600 focus:outline-none text-sm font-mono uppercase rounded-md" data-testid="coupon-input" />
+                        <button onClick={applyCoupon} disabled={couponLoading || !couponCode} className="shrink-0 bg-slate-900 hover:bg-black disabled:opacity-50 text-white font-bold px-4 py-2 text-xs uppercase tracking-wider transition-colors rounded-md" data-testid="coupon-apply">
                           {couponLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Aplicar"}
                         </button>
                       </div>
@@ -276,11 +276,11 @@ export default function ApostilaDetailPage() {
                 <div className="space-y-3 mb-5">
                   <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500">Forma de pagamento</div>
                   <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Forma de pagamento">
-                    <button onClick={() => setPaymentMethod("pix")} aria-checked={paymentMethod === "pix"} role="radio" className={`p-4 border text-left transition-colors ${paymentMethod === "pix" ? "border-slate-900 bg-white" : "border-slate-200 bg-white/50 hover:border-slate-400"}`} data-testid="payment-method-pix">
+                    <button onClick={() => setPaymentMethod("pix")} aria-checked={paymentMethod === "pix"} role="radio" className={`p-4 border text-left transition-colors ${paymentMethod === "pix" ? "border-blue-700 bg-blue-50 ring-1 ring-blue-700" : "border-slate-200 bg-white/50 hover:border-slate-400"}`} data-testid="payment-method-pix">
                       <div className="font-display font-bold text-slate-900">PIX</div>
                       <div className="text-xs text-slate-500 mt-1">Liberação imediata</div>
                     </button>
-                    <button onClick={() => setPaymentMethod("card")} aria-checked={paymentMethod === "card"} role="radio" className={`p-4 border text-left transition-colors ${paymentMethod === "card" ? "border-slate-900 bg-white" : "border-slate-200 bg-white/50 hover:border-slate-400"}`} data-testid="payment-method-card">
+                    <button onClick={() => setPaymentMethod("card")} aria-checked={paymentMethod === "card"} role="radio" className={`p-4 border text-left transition-colors ${paymentMethod === "card" ? "border-blue-700 bg-blue-50 ring-1 ring-blue-700" : "border-slate-200 bg-white/50 hover:border-slate-400"}`} data-testid="payment-method-card">
                       <div className="font-display font-bold text-slate-900">Cartão</div>
                       <div className="text-xs text-slate-500 mt-1">Em até 12x</div>
                     </button>
@@ -289,7 +289,7 @@ export default function ApostilaDetailPage() {
 
                 {error && <div className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 mb-4" data-testid="purchase-error">{error}</div>}
 
-                <button onClick={buy} disabled={creating} className="w-full bg-amber-400 hover:bg-amber-500 disabled:opacity-60 text-slate-900 font-bold py-4 transition-colors flex items-center justify-center gap-2 focus:outline-none focus:ring-4 focus:ring-amber-200" data-testid="buy-button">
+                <button onClick={buy} disabled={creating} className="w-full bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white font-bold py-4 transition-colors flex items-center justify-center gap-2 focus:outline-none focus:ring-4 focus:ring-blue-600" data-testid="buy-button">
                   {creating ? <><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Processando...</> : `Comprar agora · ${brl(finalPrice)}`}
                 </button>
                 <div className="flex items-center justify-center gap-4 mt-4 text-[10px] font-mono uppercase tracking-wider text-slate-500"><span className="flex items-center gap-1"><Lock className="h-3 w-3" aria-hidden="true" /> Pagamento seguro</span><span className="flex items-center gap-1"><ShieldCheck className="h-3 w-3" aria-hidden="true" /> Mercado Pago</span></div>
@@ -328,27 +328,27 @@ export default function ApostilaDetailPage() {
 
             {/* Edital gratuito */}
             {apostila.editais?.length > 0 && (
-              <section className="border border-sky-200 bg-sky-50 p-6 space-y-5" data-testid="edital-section">
+              <section className="border border-blue-200 bg-blue-50 p-6 space-y-5" data-testid="edital-section">
                 <div className="flex items-start gap-4">
-                  <div className="h-12 w-12 bg-sky-600 text-white grid place-items-center shrink-0"><ScrollText className="h-6 w-6" aria-hidden="true" /></div>
+                  <div className="h-12 w-12 bg-blue-700 text-white grid place-items-center shrink-0"><ScrollText className="h-6 w-6" aria-hidden="true" /></div>
                   <div>
-                    <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-sky-700 font-bold">Edital do concurso · Grátis</div>
+                    <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-blue-800 font-bold">Edital do concurso · Grátis</div>
                     <h2 className="font-display text-xl font-black text-slate-900 mt-1">{apostila.editais.length > 1 ? "Editais" : "Edital"} {apostila.organization}{apostila.role_target ? ` · ${apostila.role_target}` : ""}</h2>
                     <p className="text-sm text-slate-600 mt-1">Leia {apostila.editais.length > 1 ? "os editais completos" : "o edital completo"} agora, sem precisar comprar.</p>
                   </div>
                 </div>
                 <ul className="space-y-3">
                   {apostila.editais.map((ed) => (
-                    <li key={ed.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-sky-200 p-4" data-testid={`edital-item-${ed.id}`}>
+                    <li key={ed.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-blue-200 p-4" data-testid={`edital-item-${ed.id}`}>
                       <div className="min-w-0">
                         <div className="font-bold text-slate-900 break-words" data-testid="edital-title">{ed.name}</div>
                         <div className="text-xs font-mono text-slate-500">PDF{ed.size ? ` · ${ed.size >= 1024 * 1024 ? `${(ed.size / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(ed.size / 1024))} KB`}` : ""}</div>
                       </div>
                       <div className="flex gap-2 shrink-0">
-                        <a href={`${API}${ed.url}`} target="_blank" rel="noreferrer" className="bg-sky-600 hover:bg-sky-700 text-white font-bold px-5 py-3 text-sm inline-flex items-center gap-2 transition-colors" data-testid="edital-view">
+                        <a href={`${API}${ed.url}`} target="_blank" rel="noreferrer" className="bg-blue-700 hover:bg-blue-800 text-white font-bold px-5 py-3 text-sm inline-flex items-center gap-2 transition-colors rounded-md" data-testid="edital-view">
                           <FileText className="h-4 w-4" aria-hidden="true" /> Ler edital
                         </a>
-                        <a href={`${API}${ed.url}`} download={ed.filename || "edital.pdf"} className="bg-white border border-sky-300 hover:bg-sky-100 text-sky-800 font-bold px-4 py-3 text-sm inline-flex items-center gap-2 transition-colors" data-testid="edital-download">
+                        <a href={`${API}${ed.url}`} download={ed.filename || "edital.pdf"} className="bg-white border border-blue-300 hover:bg-blue-100 text-blue-900 font-bold px-4 py-3 text-sm inline-flex items-center gap-2 transition-colors rounded-md" data-testid="edital-download">
                           <Download className="h-4 w-4" aria-hidden="true" /> Baixar
                         </a>
                       </div>
@@ -368,7 +368,7 @@ export default function ApostilaDetailPage() {
                 <ul className="space-y-3">
                   {apostila.differentials.map((d, i) => (
                     <li key={i} className="flex items-start gap-3" data-testid={`differential-${i}`}>
-                      <div className="h-6 w-6 bg-amber-400 grid place-items-center shrink-0 mt-0.5">
+                      <div className="h-6 w-6 bg-blue-700 grid place-items-center shrink-0 mt-0.5">
                         <CheckCircle2 className="h-4 w-4 text-slate-900" aria-hidden="true" />
                       </div>
                       <span className="text-slate-800 leading-relaxed">{d}</span>
@@ -393,7 +393,7 @@ export default function ApostilaDetailPage() {
                 <ol className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {apostila.summary.map((s, i) => (
                     <li key={i} className="flex items-start gap-3 bg-slate-50 border border-slate-200 p-4" data-testid={`summary-${i}`}>
-                      <span className="font-mono text-[10px] font-bold text-amber-600 mt-0.5 shrink-0">
+                      <span className="font-mono text-[10px] font-bold text-blue-700 mt-0.5 shrink-0">
                         {String(i + 1).padStart(2, "0")}
                       </span>
                       <span className="text-sm text-slate-800 font-medium leading-snug">{s}</span>
@@ -412,9 +412,9 @@ export default function ApostilaDetailPage() {
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {apostila.bonus_items.map((b, i) => (
-                    <div key={i} className="bg-amber-50 border border-amber-200 p-4 flex items-start gap-3" data-testid={`bonus-${i}`}>
-                      <Award className="h-5 w-5 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
-                      <span className="text-sm text-amber-900 font-medium leading-relaxed">{b}</span>
+                    <div key={i} className="bg-blue-50 border border-blue-200 p-4 flex items-start gap-3" data-testid={`bonus-${i}`}>
+                      <Award className="h-5 w-5 text-blue-800 shrink-0 mt-0.5" aria-hidden="true" />
+                      <span className="text-sm text-blue-900 font-medium leading-relaxed">{b}</span>
                     </div>
                   ))}
                 </div>
@@ -478,7 +478,7 @@ export default function ApostilaDetailPage() {
             <section className="bg-slate-900 text-white p-6 sm:p-8 -mx-4 sm:mx-0 sm:border sm:border-slate-900" data-testid="secondary-cta">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
-                  <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-amber-400">Pronto para começar?</div>
+                  <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-blue-400">Pronto para começar?</div>
                   <h3 className="font-display text-xl sm:text-2xl font-black tracking-tight mt-1">
                     {apostila.title}
                   </h3>
@@ -486,7 +486,7 @@ export default function ApostilaDetailPage() {
                     Acesso vitalício · Garantia de 7 dias · Atualizações gratuitas
                   </p>
                 </div>
-                <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-6 py-3 inline-flex items-center gap-2 transition-colors whitespace-nowrap" data-testid="scroll-to-buy">
+                <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-3 inline-flex items-center gap-2 transition-colors whitespace-nowrap rounded-md" data-testid="scroll-to-buy">
                   Garantir minha vaga · {brl(finalPrice)}
                 </a>
               </div>
@@ -505,12 +505,12 @@ export default function ApostilaDetailPage() {
           </div>
 
           {canReview && (
-            <form onSubmit={submitReview} className="bg-amber-50 border border-amber-200 p-6 mb-8" data-testid="review-form">
+            <form onSubmit={submitReview} className="bg-blue-50 border border-blue-200 p-6 mb-8" data-testid="review-form">
               <div className="font-display font-bold text-slate-900 mb-3 flex items-center gap-2"><MessageSquare className="h-4 w-4" aria-hidden="true" /> Deixe sua avaliação</div>
               <div className="mb-3"><StarRating value={myReviewRating} size="md" showCount={false} onChange={setMyReviewRating} /></div>
-              <textarea rows={3} value={myReviewComment} onChange={(e) => setMyReviewComment(e.target.value)} placeholder="Conte sua experiência com a apostila..." required minLength={3} maxLength={500} className="w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm bg-white" data-testid="review-comment" />
+              <textarea rows={3} value={myReviewComment} onChange={(e) => setMyReviewComment(e.target.value)} placeholder="Conte sua experiência com a apostila..." required minLength={3} maxLength={500} className="w-full px-3 py-2 border border-slate-300 focus:border-blue-600 focus:outline-none text-sm bg-white rounded-md" data-testid="review-comment" />
               {reviewMsg && <div className="text-sm mt-2" data-testid="review-msg">{reviewMsg}</div>}
-              <button type="submit" className="mt-3 bg-slate-900 hover:bg-black text-white font-bold px-6 py-2 text-sm transition-colors" data-testid="review-submit">Enviar avaliação</button>
+              <button type="submit" className="mt-3 bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-2 text-sm transition-colors rounded-md" data-testid="review-submit">Enviar avaliação</button>
             </form>
           )}
 
@@ -519,7 +519,7 @@ export default function ApostilaDetailPage() {
           ) : (
             <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {reviews.map((r) => (
-                <li key={r.id} className="bg-white border border-slate-200 p-5" data-testid={`review-${r.id}`}>
+                <li key={r.id} className="bg-white border border-slate-200 p-5 rounded-md" data-testid={`review-${r.id}`}>
                   <div className="flex items-center justify-between mb-3">
                     <div className="font-display font-bold text-slate-900">{r.user_name}</div>
                     <StarRating value={r.rating} size="sm" showCount={false} />
@@ -538,7 +538,7 @@ export default function ApostilaDetailPage() {
           {apostila.original_price > apostila.price && <div className="text-[11px] text-slate-400 line-through leading-none">{brl(apostila.original_price)}</div>}
           <div className="font-display font-black text-xl text-slate-900 leading-tight">{brl(finalPrice)}</div>
         </div>
-        <button onClick={buy} disabled={creating} className="bg-amber-400 hover:bg-amber-500 disabled:opacity-60 text-slate-900 font-bold px-6 py-3 text-sm" data-testid="mobile-buy-button">
+        <button onClick={buy} disabled={creating} className="bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white font-bold px-6 py-3 text-sm rounded-md" data-testid="mobile-buy-button">
           {creating ? "Processando..." : "Comprar agora"}
         </button>
       </div>
@@ -548,18 +548,18 @@ export default function ApostilaDetailPage() {
 
 // ── Sub-components ─────────────────────────────────────────────────
 function SectionLabel({ children }) {
-  return <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-amber-600">{children}</div>;
+  return <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-blue-700">{children}</div>;
 }
 
 function StatItem({ icon: Icon, label, value, highlight }) {
   return (
     <div className="flex items-start gap-3" data-testid={`stat-${label.toLowerCase().replace(/\s/g, "-")}`}>
-      <div className={`h-10 w-10 grid place-items-center shrink-0 ${highlight ? "bg-amber-400 text-slate-900" : "bg-white/10 text-amber-400"}`}>
+      <div className={`h-10 w-10 grid place-items-center shrink-0 ${highlight ? "bg-blue-700 text-white" : "bg-white/10 text-blue-400"}`}>
         <Icon className="h-5 w-5" aria-hidden="true" />
       </div>
       <div>
         <div className="text-[10px] font-mono uppercase tracking-[0.15em] text-slate-400">{label}</div>
-        <div className={`font-display font-black text-base sm:text-lg leading-tight mt-0.5 ${highlight ? "text-amber-400" : "text-white"}`}>{value}</div>
+        <div className={`font-display font-black text-base sm:text-lg leading-tight mt-0.5 ${highlight ? "text-blue-400" : "text-white"}`}>{value}</div>
       </div>
     </div>
   );
@@ -586,9 +586,9 @@ function ConcursoFact({ label, value }) {
 
 function Step({ n, icon: Icon, title, desc }) {
   return (
-    <div className="bg-white border border-slate-200 p-5" data-testid={`step-${n}`}>
+    <div className="bg-white border border-slate-200 p-5 rounded-md" data-testid={`step-${n}`}>
       <div className="flex items-center justify-between mb-3">
-        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-amber-600">{n}</span>
+        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-blue-700">{n}</span>
         <Icon className="h-5 w-5 text-slate-700" aria-hidden="true" />
       </div>
       <div className="font-display font-bold text-slate-900">{title}</div>
@@ -600,9 +600,9 @@ function Step({ n, icon: Icon, title, desc }) {
 function FAQItem({ q, a }) {
   const [open, setOpen] = useState(false);
   return (
-    <details className="group bg-white border border-slate-200 px-5 py-3" open={open} onToggle={(e) => setOpen(e.target.open)} data-testid="faq-item">
+    <details className="group bg-white border border-slate-200 px-5 py-3 rounded-md" open={open} onToggle={(e) => setOpen(e.target.open)} data-testid="faq-item">
       <summary className="cursor-pointer list-none flex items-center justify-between font-display font-bold text-slate-900">
-        <span className="flex items-center gap-2"><ScrollText className="h-4 w-4 text-amber-600" aria-hidden="true" />{q}</span>
+        <span className="flex items-center gap-2"><ScrollText className="h-4 w-4 text-blue-700" aria-hidden="true" />{q}</span>
         <span className={`transition-transform ${open ? "rotate-45" : ""}`}>+</span>
       </summary>
       <p className="text-sm text-slate-700 leading-relaxed mt-3 pl-6">{a}</p>

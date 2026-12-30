@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, CheckCircle2, Loader2 } from "lucide-react";
 import { api, formatApiError } from "@/lib/api";
 
-const inputCls = "w-full px-4 py-3 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm bg-white";
+const inputCls = "w-full px-4 py-3 border border-slate-300 focus:border-blue-600 focus:outline-none text-sm bg-white rounded-md";
 const labelCls = "block text-sm font-bold text-slate-900 mb-2";
 
 function YesNo({ value, onChange, name }) {
@@ -12,7 +12,7 @@ function YesNo({ value, onChange, name }) {
       {[[true, "Sim"], [false, "Não"]].map(([v, l]) => (
         <button key={l} type="button" role="radio" aria-checked={value === v} onClick={() => onChange(v)}
           data-testid={`${name}-${v ? "yes" : "no"}`}
-          className={`px-6 py-3 text-sm font-bold border transition-colors ${value === v ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-300 hover:border-slate-900"}`}>
+          className={`px-6 py-3 text-sm font-bold border transition-colors ${value === v ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-300 hover:border-blue-700"} rounded-md`}>
           {l}
         </button>
       ))}
@@ -66,11 +66,11 @@ export default function RefundRequestPage() {
   if (sent) {
     return (
       <div className="bg-slate-50 min-h-[70vh] grid place-items-center px-4 py-16" data-testid="refund-success">
-        <div className="bg-white border border-slate-200 max-w-lg w-full p-8 text-center">
+        <div className="bg-white border border-slate-200 max-w-lg w-full p-8 text-center rounded-md">
           <CheckCircle2 className="h-14 w-14 text-emerald-500 mx-auto" aria-hidden="true" />
           <h1 className="font-display text-2xl font-black tracking-tighter text-slate-900 mt-4">Solicitação enviada</h1>
           <p className="text-slate-600 mt-3" data-testid="refund-success-message">Recebemos sua solicitação de reembolso e o prazo para análise é de cinco dias úteis.</p>
-          <Link to="/pedidos" className="inline-block mt-6 bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-6 py-3 transition-colors" data-testid="refund-back-orders">Voltar para Meus Pedidos</Link>
+          <Link to="/pedidos" className="inline-block mt-6 bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-3 transition-colors rounded-md" data-testid="refund-back-orders">Voltar para Meus Pedidos</Link>
         </div>
       </div>
     );
@@ -80,11 +80,11 @@ export default function RefundRequestPage() {
     <div className="bg-slate-50 min-h-screen" data-testid="refund-page">
       <div className="mx-auto max-w-2xl px-4 sm:px-6 py-12">
         <Link to="/pedidos" className="text-sm text-slate-500 hover:text-slate-900 inline-flex items-center gap-1 mb-6" data-testid="refund-back"><ArrowLeft className="h-4 w-4" /> Voltar aos pedidos</Link>
-        <div className="text-xs font-mono uppercase tracking-[0.2em] text-amber-600 mb-2">Garantia de 7 dias</div>
+        <div className="text-xs font-mono uppercase tracking-[0.2em] text-blue-700 mb-2">Garantia de 7 dias</div>
         <h1 className="font-display text-3xl font-black tracking-tighter text-slate-900">Solicitar reembolso</h1>
         <p className="text-slate-600 mt-2 text-sm">Preencha o formulário abaixo. Nossa equipe analisa em até cinco dias úteis.</p>
 
-        <form onSubmit={submit} className="bg-white border border-slate-200 p-6 sm:p-8 mt-8 space-y-6" data-testid="refund-form">
+        <form onSubmit={submit} className="bg-white border border-slate-200 p-6 sm:p-8 mt-8 space-y-6 rounded-md" data-testid="refund-form">
           {error && <div className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3" role="alert" data-testid="refund-error">{error}</div>}
 
           <div>
@@ -104,7 +104,7 @@ export default function RefundRequestPage() {
             <div className="flex gap-3" role="radiogroup">
               {[["pix", "PIX"], ["card", "Cartão"]].map(([v, l]) => (
                 <button key={v} type="button" role="radio" aria-checked={f.payment_method === v} onClick={() => set("payment_method", v)} data-testid={`refund-payment-${v}`}
-                  className={`px-6 py-3 text-sm font-bold border transition-colors ${f.payment_method === v ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-300 hover:border-slate-900"}`}>{l}</button>
+                  className={`px-6 py-3 text-sm font-bold border transition-colors ${f.payment_method === v ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-300 hover:border-blue-700"} rounded-md`}>{l}</button>
               ))}
             </div>
           </div>
@@ -121,7 +121,7 @@ export default function RefundRequestPage() {
             <textarea id="rf-reason" required minLength={10} maxLength={3000} rows={5} className={inputCls} placeholder="Explique com suas palavras (mínimo 10 caracteres)" value={f.reason} onChange={(e) => set("reason", e.target.value)} data-testid="refund-reason" />
           </div>
 
-          <button type="submit" disabled={busy} className="w-full bg-amber-400 hover:bg-amber-500 disabled:opacity-60 text-slate-900 font-bold py-4 transition-colors inline-flex items-center justify-center gap-2" data-testid="refund-submit">
+          <button type="submit" disabled={busy} className="w-full bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white font-bold py-4 transition-colors inline-flex items-center justify-center gap-2" data-testid="refund-submit">
             {busy && <Loader2 className="h-4 w-4 animate-spin" />} Enviar solicitação
           </button>
         </form>
