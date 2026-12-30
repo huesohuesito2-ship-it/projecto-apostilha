@@ -118,3 +118,6 @@ body.has-buy-bar [data-testid="site-footer"] > div { padding-bottom: 7rem; }
 
 .font-display.font-black, h1.font-black, h2.font-black, h3.font-black { font-weight: 800; }
 .font-display { letter-spacing: -0.015em; }
+
+.text-\[10px\]:not([data-testid="admin-page"] *), .text-\[11px\]:not([data-testid="admin-page"] *) { font-size: 12px; line-height: 1.35; }
+.text-slate-400:not([data-testid="admin-page"] *):not([class*="bg-slate-9"] *):not([class*="bg-slate-8"] *) { color: #64748b; }

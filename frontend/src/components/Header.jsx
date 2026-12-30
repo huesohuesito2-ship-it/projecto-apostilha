@@ -68,6 +68,8 @@ export function Header() {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const { pathname } = useLocation();
+  const showSearch = !pathname.startsWith("/faq");
 
   const handleLogout = async () => {
     navigate("/", { replace: true });
@@ -77,7 +79,7 @@ export function Header() {
   return (
     <>
       <div className="bg-slate-950 text-slate-300 border-b border-white/5" data-testid="top-utility-bar">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between text-[11px] font-mono uppercase tracking-[0.14em]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between text-xs font-mono uppercase tracking-[0.12em]">
           <span className="flex items-center gap-2"><BadgeCheck className="h-3.5 w-3.5 text-blue-400" aria-hidden="true" /> Material atualizado · Editais 2026</span>
           <span className="hidden sm:flex items-center gap-5">
             <span className="flex items-center gap-1.5"><Lock className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" /> Pagamento seguro · PIX e cartão</span>
@@ -87,16 +89,19 @@ export function Header() {
       </div>
       <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.05)]" data-testid="site-header">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between gap-2 sm:gap-4 xl:gap-6 h-16 sm:h-20">
+          <div className="flex items-center justify-between gap-2 sm:gap-3 xl:gap-4 h-16 sm:h-20">
             <Link to="/" className="flex items-center shrink-0" data-testid="brand-link">
               <Logo variant="full" theme="light" />
             </Link>
 
-            <div className="hidden xl:block flex-1 min-w-[160px] max-w-md">
-              <SiteSearch testid="header-search" />
-            </div>
+            {showSearch && (
+              <div className="hidden xl:block flex-1 min-w-[140px] max-w-xs">
+                <SiteSearch testid="header-search" />
+              </div>
+            )}
+            {!showSearch && <div className="hidden xl:block flex-1" />}
 
-            <nav className="hidden lg:flex items-center gap-5 xl:gap-6 shrink-0">
+            <nav className="hidden lg:flex items-center gap-4 xl:gap-5 shrink-0">
               <NavLink to="/" end className={navCls} data-testid="nav-home">Início</NavLink>
               <NavLink to="/apostilas" className={navCls} data-testid="nav-catalog">Apostilas</NavLink>
               <NavLink to="/simulados" className={navCls} data-testid="nav-simulados">Simulados</NavLink>
@@ -105,7 +110,7 @@ export function Header() {
               {!user && <NavLink to="/saldo" className={navCls} data-testid="nav-referral">Indique e ganhe</NavLink>}
             </nav>
 
-            <div className="hidden lg:flex items-center gap-3 xl:gap-4 shrink-0">
+            <div className="hidden lg:flex items-center gap-3 shrink-0">
               {user ? (
                 <>
                   <WalletBadge />
@@ -126,9 +131,11 @@ export function Header() {
 
             <div className="flex items-center gap-1 xl:hidden">
               <span className="lg:hidden max-[379px]:hidden"><WalletBadge compact /></span>
-              <button className="p-2" onClick={() => { setSearchOpen(!searchOpen); setOpen(false); }} aria-label="Buscar" data-testid="mobile-search-toggle">
-                {searchOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
-              </button>
+              {showSearch && (
+                <button className="p-2" onClick={() => { setSearchOpen(!searchOpen); setOpen(false); }} aria-label="Buscar" data-testid="mobile-search-toggle">
+                  {searchOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
+                </button>
+              )}
               <button className="lg:hidden p-2" onClick={() => { setOpen(!open); setSearchOpen(false); }} aria-label="Abrir menu" data-testid="mobile-menu-toggle">
                 {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
               </button>
@@ -136,7 +143,7 @@ export function Header() {
           </div>
         </div>
 
-        {searchOpen && (
+        {searchOpen && showSearch && (
           <div className="xl:hidden border-t border-slate-200 bg-white px-4 py-3" data-testid="mobile-search-panel">
             <SiteSearch testid="mobile-search" autoFocus onNavigate={() => setSearchOpen(false)} />
           </div>

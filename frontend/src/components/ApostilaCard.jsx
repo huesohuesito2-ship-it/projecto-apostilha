@@ -30,7 +30,7 @@ function CornerTags({ a, showFeaturedTag }) {
 function Rating({ a }) {
   if (!a.rating_count) return null;
   return (
-    <span className="inline-flex items-center gap-1 text-[11px] text-slate-600">
+    <span className="inline-flex items-center gap-1 text-xs text-slate-600">
       <Star className="h-3 w-3 fill-blue-700 text-blue-700" aria-hidden="true" />
       <b className="text-slate-900">{a.rating_avg}</b> ({a.rating_count})
     </span>
@@ -60,7 +60,7 @@ export function ApostilaCard({ a, variant = "vertical", testid, showFeaturedTag 
         <div className="flex flex-col min-w-0 flex-1 py-1">
           {metaBlock("text-[11px] pr-6")}
           <h3 className="font-display font-bold text-slate-900 text-lg leading-snug mt-2 break-words group-hover:text-blue-800 transition-colors" title={a.title}>{a.title}</h3>
-          <div className="mt-2"><Rating a={a} /></div>
+          <div className="mt-2 min-h-[1.25rem]"><Rating a={a} /></div>
           <div className="mt-auto pt-4 flex items-end justify-between gap-2">
             <PriceTag a={a} size="md" testid={`price-${a.id}`} />
             <span className="text-sm font-bold text-slate-900 inline-flex items-center gap-1 border-b-2 border-blue-600 pb-0.5 group-hover:gap-2 transition-all">Ver <ArrowRight className="h-3.5 w-3.5" /></span>
@@ -80,8 +80,8 @@ export function ApostilaCard({ a, variant = "vertical", testid, showFeaturedTag 
       <div className="p-4 flex flex-col flex-1">
         {metaBlock("text-[10px]")}
         <h3 className="font-display font-bold text-slate-900 text-[15px] leading-snug mt-1.5 min-h-[2.6rem] break-words group-hover:text-blue-800 transition-colors" title={a.title}>{a.title}</h3>
-        <div className="mt-1 min-h-[1rem]"><Rating a={a} /></div>
-        <div className="mt-3 pt-3 border-t border-slate-100 flex items-end justify-between gap-2">
+        <div className="mt-1 mb-3 min-h-[1.25rem]"><Rating a={a} /></div>
+        <div className="mt-auto pt-3 border-t border-slate-100 flex items-end justify-between gap-2">
           <PriceTag a={a} size="sm" testid={`price-${a.id}`} />
           <span className="text-xs font-bold text-slate-900 inline-flex items-center gap-1 whitespace-nowrap group-hover:gap-2 transition-all pb-1">Ver<span className="hidden sm:inline"> detalhes</span> <ArrowRight className="h-3 w-3" /></span>
         </div>

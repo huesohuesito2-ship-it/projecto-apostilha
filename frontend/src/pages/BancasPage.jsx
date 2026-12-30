@@ -53,7 +53,7 @@ export default function BancasPage() {
           <table className="w-full text-sm">
             <thead className="bg-slate-50 border-b border-slate-200">
               <tr>
-                {["Banca", "Formato típico", "Nível geral", "Marca registrada"].map((h) => (
+                {["Banca", "Formato típico", "Nível geral", "Característica marcante"].map((h) => (
                   <th key={h} className="text-left px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">{h}</th>
                 ))}
               </tr>
@@ -77,7 +77,7 @@ export default function BancasPage() {
               <div className="mt-2 space-y-1 text-slate-700">
                 <div><span className="text-slate-500">Formato:</span> {b.formato}</div>
                 <div><span className="text-slate-500">Nível:</span> {b.nivelCurto}</div>
-                <div><span className="text-slate-500">Marca:</span> {b.marca}</div>
+                <div><span className="text-slate-600">Característica:</span> {b.marca}</div>
               </div>
             </div>
           ))}

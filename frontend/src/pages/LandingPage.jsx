@@ -1,13 +1,46 @@
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
-import { ShieldCheck, FileText, Lock, Award, ArrowRight, CheckCircle2, Sparkles, Quote, BadgeCheck, RotateCcw } from "lucide-react";
+import { ChevronDown, ShieldCheck, FileText, Lock, Award, ArrowRight, CheckCircle2, Sparkles, Quote, BadgeCheck, RotateCcw } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { ApostilaCard } from "@/components/ApostilaCard";
 import { SimuladoCard } from "@/components/SimuladoCard";
 import { ConcursoBanner } from "@/components/ConcursoBanner";
 import { HeroCarousel } from "@/components/HeroCarousel";
 import { ListChecks, Timer, BarChart3, Trophy } from "lucide-react";
+
+const QUICK_FAQ = [
+  { q: "Como recebo a apostila?", a: "Assim que o pagamento é confirmado (PIX em segundos; cartão pode levar até 24h), a apostila fica disponível na sua conta, em Meus Pedidos, para ler online e baixar em PDF." },
+  { q: "Posso baixar de novo?", a: "Sim. O acesso é vitalício: você pode baixar o PDF novamente, quando quiser, em Meus Pedidos." },
+  { q: "Serve para qual edital?", a: "Cada apostila é organizada conforme o edital e a banca do concurso indicado na página do produto. Confira o conteúdo programático antes de comprar." },
+  { q: "Como funciona a garantia de 7 dias?", a: "Se a apostila não atender, você pode pedir reembolso em até 7 dias após a compra, pelo botão Reembolso em Meus Pedidos. A solicitação é analisada em até 5 dias úteis." },
+];
+
+function QuickFaq() {
+  const [open, setOpen] = useState(0);
+  return (
+    <section className="py-16 bg-white" data-testid="quick-faq-section">
+      <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+        <div className="text-xs font-mono font-bold uppercase tracking-[0.15em] text-blue-800 mb-3 flex items-center gap-3"><span className="h-px w-8 bg-blue-700"></span> Dúvidas</div>
+        <h2 className="font-display text-3xl font-extrabold tracking-tight text-slate-900 mb-8">Perguntas rápidas</h2>
+        <div className="border border-slate-200 rounded-md divide-y divide-slate-200">
+          {QUICK_FAQ.map((f, i) => (
+            <div key={f.q} data-testid={`quick-faq-item-${i}`}>
+              <button type="button" onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i} className="w-full flex items-center justify-between gap-4 text-left px-5 py-4 font-bold text-slate-900 hover:bg-slate-50" data-testid={`quick-faq-toggle-${i}`}>
+                {f.q}
+                <ChevronDown className={`h-5 w-5 shrink-0 text-slate-500 transition-transform ${open === i ? "rotate-180" : ""}`} aria-hidden="true" />
+              </button>
+              {open === i && <p className="px-5 pb-5 text-slate-700 leading-relaxed" data-testid={`quick-faq-answer-${i}`}>{f.a}</p>}
+            </div>
+          ))}
+        </div>
+        <Link to="/faq" className="inline-flex items-center gap-2 mt-6 font-bold text-blue-800 hover:text-blue-900" data-testid="quick-faq-all">
+          Ver todas as perguntas <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </div>
+    </section>
+  );
+}
 
 export default function LandingPage() {
   const { user } = useAuth();
@@ -45,8 +78,8 @@ export default function LandingPage() {
         <div className="absolute inset-0 bg-grid-dark opacity-60"></div>
         <div className="absolute inset-0 bg-gradient-to-br from-slate-950 via-slate-900/95 to-slate-900/80"></div>
         <div className="absolute -right-32 top-1/2 -translate-y-1/2 h-[640px] w-[640px] rounded-full bg-blue-600/15 blur-3xl"></div>
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14 lg:py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             <div className="lg:col-span-7 fade-up">
               <div className="inline-flex items-center gap-2 bg-blue-500/10 border border-blue-500/30 px-3 py-1 mb-6">
                 <Sparkles className="h-3.5 w-3.5 text-blue-400" />
@@ -58,7 +91,7 @@ export default function LandingPage() {
                 material certo.
               </h1>
               <p className="text-lg text-slate-300 mt-8 max-w-xl leading-relaxed">
-                Apostilas premium em PDF para os principais concursos do Brasil — PM-GO, PF, INSS, PRF e mais. Conteúdo organizado por edital e banca, com teoria, questões comentadas e simulados.
+                Apostilas premium em PDF para os principais concursos do Brasil. Conteúdo organizado por edital e banca, com teoria, questões comentadas e simulados.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 mt-10">
                 <Link to="/apostilas" data-testid="hero-cta-catalog" className="bg-blue-700 hover:bg-blue-800 text-white font-bold px-8 py-4 inline-flex items-center justify-center gap-2 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 focus:ring-offset-slate-950 rounded-md">
@@ -101,7 +134,7 @@ export default function LandingPage() {
             <div key={i} className="flex items-center gap-3 mx-8 whitespace-nowrap">
               <span className="text-blue-400 text-xs">◆</span>
               <span className="text-slate-300 font-display font-bold uppercase tracking-wider text-sm">{o.organization}</span>
-              <span className="text-slate-500 font-mono text-xs">{o.count} apostilas</span>
+              <span className="text-slate-400 font-mono text-xs">{o.count} {o.count === 1 ? "apostila" : "apostilas"}</span>
             </div>
           ))}
         </div>
@@ -126,7 +159,7 @@ export default function LandingPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
             {[
-              { icon: ShieldCheck, title: "Conteúdo verificado", desc: "Revisado por aprovados em concurso" },
+              { icon: ShieldCheck, title: "Alinhado ao edital", desc: "Conteúdo organizado tópico por tópico conforme o edital de cada concurso." },
               { icon: Lock, title: "Pagamento seguro", desc: "PIX e cartão via Mercado Pago" },
               { icon: FileText, title: "Acesso vitalício", desc: "Baixe quantas vezes quiser" },
               { icon: Award, title: "Garantia de 7 dias", desc: "Satisfação ou seu dinheiro de volta" },
@@ -155,7 +188,7 @@ export default function LandingPage() {
                 { v: stats.apostilas, l: "Apostilas publicadas", k: "apostilas" },
                 { v: stats.concursos, l: "Concursos atendidos", k: "concursos" },
                 { v: stats.simulados, l: "Simulados disponíveis", k: "simulados" },
-                { v: stats.questions, l: "Questões comentadas", k: "questions" },
+                { v: stats.questions, l: "Questões em simulados", k: "questions" },
               ].map((n) => (
                 <div key={n.k} className="bg-slate-900 p-6 sm:p-8" data-testid={`number-${n.k}`}>
                   <dd className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-white">{n.v}</dd>
@@ -334,6 +367,8 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      <QuickFaq />
     </div>
   );
 }

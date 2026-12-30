@@ -165,7 +165,7 @@ export default function ApostilaDetailPage() {
             <span className="bg-blue-700 text-white text-[11px] font-mono uppercase tracking-[0.2em] font-bold px-3 py-1.5 rounded-md">
               {apostila.organization}
             </span>
-            {apostila.edital_status && (
+            {apostila.edital_status && !/definir|divulgar/i.test(apostila.edital_status) && (
               <span className={`text-[11px] font-mono uppercase tracking-[0.15em] font-bold px-3 py-1.5 ${statusBadgeCls}`} data-testid="edital-status">
                 {apostila.edital_status}
               </span>
@@ -187,14 +187,22 @@ export default function ApostilaDetailPage() {
         </div>
 
         {/* Stats bar */}
-        <div className="border-t border-white/10">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-5 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-5">
-            <StatItem icon={Briefcase} label="Salário inicial" value={apostila.salary ? brl(apostila.salary) : "A divulgar"} highlight />
-            <StatItem icon={Users} label="Vagas previstas" value={apostila.vacancies ? apostila.vacancies.toLocaleString("pt-BR") : "A definir"} />
-            <StatItem icon={GraduationCap} label="Escolaridade" value={apostila.education_level || "A definir"} />
-            <StatItem icon={Calendar} label="Prova prevista" value={apostila.prova_date || "A definir"} />
-          </div>
-        </div>
+        {(() => {
+          const stats = [
+            apostila.salary ? { icon: Briefcase, label: "Salário inicial", value: brl(apostila.salary), highlight: true } : null,
+            apostila.vacancies ? { icon: Users, label: "Vagas previstas", value: apostila.vacancies.toLocaleString("pt-BR") } : null,
+            apostila.education_level ? { icon: GraduationCap, label: "Escolaridade", value: apostila.education_level } : null,
+            apostila.prova_date && !/definir|divulgar/i.test(apostila.prova_date) ? { icon: Calendar, label: "Prova prevista", value: apostila.prova_date } : null,
+          ].filter(Boolean);
+          if (!stats.length) return null;
+          return (
+            <div className="border-t border-white/10">
+              <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-5 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-5">
+                {stats.map((x) => <StatItem key={x.label} {...x} />)}
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       {/* ── Body ──────────────────────────────────────────────── */}
@@ -211,9 +219,11 @@ export default function ApostilaDetailPage() {
                   <CoverArt apostila={apostila} year={apostila.last_update?.match(/\d{4}/)?.[0] || "2026"} />
                 )}
                 <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-2">
-                  <span className="bg-white/95 text-slate-900 text-[10px] font-mono uppercase tracking-[0.15em] font-bold px-2 py-1 rounded-md">
-                    Atualizado · {apostila.last_update || "Janeiro/2026"}
-                  </span>
+                  {apostila.last_update ? (
+                    <span className="bg-white/95 text-slate-900 text-xs font-mono uppercase tracking-[0.12em] font-bold px-2 py-1 rounded-md">
+                      Atualizado · {apostila.last_update}
+                    </span>
+                  ) : <span />}
                   {apostila.is_featured && (
                     <span className="bg-blue-700 text-white text-[10px] font-mono uppercase tracking-[0.15em] font-bold px-2 py-1 inline-flex items-center gap-1 rounded-md">
                       <Sparkles className="h-3 w-3" /> Destaque
@@ -222,9 +232,9 @@ export default function ApostilaDetailPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2">
-                <SmallStat icon={FileText} label="Páginas" value={apostila.pages || "—"} />
-                <SmallStat icon={Clock} label="Estudo" value={apostila.workload_hours ? `${apostila.workload_hours}h` : "—"} />
+              <div className="grid grid-cols-3 gap-2" style={{ gridTemplateColumns: `repeat(${1 + (apostila.pages ? 1 : 0) + (apostila.workload_hours ? 1 : 0)}, minmax(0, 1fr))` }}>
+                {apostila.pages ? <SmallStat icon={FileText} label="Páginas" value={apostila.pages} /> : null}
+                {apostila.workload_hours ? <SmallStat icon={Clock} label="Estudo" value={`${apostila.workload_hours}h`} /> : null}
                 <SmallStat icon={Lock} label="Acesso" value="Vitalício" />
               </div>
 
@@ -242,7 +252,7 @@ export default function ApostilaDetailPage() {
                     ) : (
                       <>
                         <div className="mt-1" data-testid="apostila-price"><PriceTag a={apostila} size="lg" testid="apostila-price-tag" /></div>
-                        <div className="text-xs text-slate-500 mt-1">ou em até 12x no cartão</div>
+                        <div className="text-xs text-slate-500 mt-1">ou parcele no cartão (condições do Mercado Pago)</div>
                       </>
                     )}
                   </div>
@@ -266,7 +276,6 @@ export default function ApostilaDetailPage() {
                         </button>
                       </div>
                       {couponError && <div className="text-xs text-red-600 mt-1" data-testid="coupon-error">{couponError}</div>}
-                      <div className="text-[10px] font-mono text-slate-500 mt-1.5">Dica: PRIMEIRO10 ou ESTUDA15</div>
                     </div>
                   )}
                 </div>
@@ -282,7 +291,7 @@ export default function ApostilaDetailPage() {
                     </button>
                     <button onClick={() => setPaymentMethod("card")} aria-checked={paymentMethod === "card"} role="radio" className={`p-4 border text-left transition-colors ${paymentMethod === "card" ? "border-blue-700 bg-blue-50 ring-1 ring-blue-700" : "border-slate-200 bg-white/50 hover:border-slate-400"} rounded-md`} data-testid="payment-method-card">
                       <div className="font-display font-bold text-slate-900">Cartão</div>
-                      <div className="text-xs text-slate-500 mt-1">Em até 12x</div>
+                      <div className="text-xs text-slate-500 mt-1">Parcele no cartão</div>
                     </button>
                   </div>
                 </div>
@@ -320,9 +329,9 @@ export default function ApostilaDetailPage() {
               <p className="text-slate-700 leading-relaxed text-base">{apostila.description}</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
                 <ConcursoFact label="Cargo" value={apostila.role_target} />
-                <ConcursoFact label="Banca organizadora" value={apostila.banca || "A definir"} />
-                <ConcursoFact label="Status do edital" value={apostila.edital_status || "Previsto"} />
-                <ConcursoFact label="Data prevista da prova" value={apostila.prova_date || "A definir"} />
+                {apostila.banca && !/definir|divulgar/i.test(apostila.banca) && <ConcursoFact label="Banca organizadora" value={apostila.banca} />}
+                {apostila.edital_status && !/definir|divulgar/i.test(apostila.edital_status) && <ConcursoFact label="Status do edital" value={apostila.edital_status} />}
+                {apostila.prova_date && !/definir|divulgar/i.test(apostila.prova_date) && <ConcursoFact label="Data prevista da prova" value={apostila.prova_date} />}
               </div>
             </section>
 
@@ -384,10 +393,10 @@ export default function ApostilaDetailPage() {
                 <SectionLabel>Conteúdo programático</SectionLabel>
                 <div className="flex flex-wrap items-end justify-between gap-3 mt-2 mb-6">
                   <h2 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
-                    Tudo que cai na prova
+                    O que você vai estudar
                   </h2>
                   <div className="text-xs font-mono uppercase tracking-wider text-slate-500">
-                    {apostila.modules_count || apostila.summary.length} módulos · {apostila.pages || "—"} páginas
+                    {(apostila.modules_count || apostila.summary.length)} {(apostila.modules_count || apostila.summary.length) === 1 ? "módulo" : "módulos"}{apostila.pages ? ` · ${apostila.pages} ${apostila.pages === 1 ? "página" : "páginas"}` : ""}
                   </div>
                 </div>
                 <ol className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -487,7 +496,7 @@ export default function ApostilaDetailPage() {
                   </p>
                 </div>
                 <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-3 inline-flex items-center gap-2 transition-colors whitespace-nowrap rounded-md" data-testid="scroll-to-buy">
-                  Garantir minha vaga · {brl(finalPrice)}
+                  Quero minha apostila · {brl(finalPrice)}
                 </a>
               </div>
             </section>
@@ -495,8 +504,8 @@ export default function ApostilaDetailPage() {
         </div>
 
         {/* REVIEWS */}
-        <div className="mt-16 border-t border-slate-200 pt-12" data-testid="reviews-section">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-8">
+        <div className={`border-t border-slate-200 ${reviews.length === 0 && !canReview ? "mt-8 pt-6" : "mt-16 pt-12"}`} data-testid="reviews-section">
+          <div className={`flex flex-col md:flex-row md:items-center md:justify-between gap-3 ${reviews.length === 0 && !canReview ? "mb-3" : "mb-8"}`}>
             <div>
               <SectionLabel>Avaliações de alunos</SectionLabel>
               <h2 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-slate-900 mt-2">O que dizem quem já comprou</h2>

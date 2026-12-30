@@ -100,7 +100,7 @@ export default function CatalogPage() {
             </div>
           ) : (
             <>
-              <div className="text-sm text-slate-500 mb-6 font-mono uppercase tracking-wider" data-testid="results-count">{filtered.length} apostila(s) encontrada(s)</div>
+              <div className="text-sm text-slate-500 mb-6 font-mono uppercase tracking-wider" data-testid="results-count">{filtered.length} {filtered.length === 1 ? "apostila encontrada" : "apostilas encontradas"}</div>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
                 {filtered.map((a) => (
                   <ApostilaCard key={a.id} a={a} showFeaturedTag={!!a.is_featured} testid={`catalog-card-${a.id}`} />

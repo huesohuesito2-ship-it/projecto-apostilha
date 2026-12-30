@@ -25,7 +25,7 @@ export function SimuladoCard({ s, testid }) {
       <div className="p-5 flex flex-col flex-1">
         <div className="grid grid-cols-3 gap-2 text-center">
           {[
-            { icon: ListChecks, v: s.question_count, l: "questões" },
+            { icon: ListChecks, v: s.question_count, l: s.question_count === 1 ? "questão" : "questões" },
             { icon: Layers, v: s.disciplines.length, l: "disciplinas" },
             { icon: Clock, v: s.duration_minutes ? `${s.duration_minutes}min` : "livre", l: "tempo" },
           ].map((m) => (

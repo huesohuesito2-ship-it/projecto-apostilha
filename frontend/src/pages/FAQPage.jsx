@@ -114,9 +114,9 @@ export default function FAQPage() {
                 <p className="text-sm text-slate-300 mt-1">Escreva para <a href="mailto:suporte@concursoaprova.com.br" className="font-bold text-blue-400 underline">suporte@concursoaprova.com.br</a>. Respondemos em até 24h úteis.</p>
               </div>
             </div>
-            <Link to="/apostilas" className="inline-flex items-center justify-center gap-2 bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-3 transition-colors whitespace-nowrap rounded-md" data-testid="faq-cta-catalog">
-              Ver apostilas
-            </Link>
+            <a href="mailto:suporte@concursoaprova.com.br" className="inline-flex items-center justify-center gap-2 bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-3 transition-colors whitespace-nowrap rounded-md" data-testid="faq-cta-support">
+              Falar com o suporte
+            </a>
           </div>
         </div>
       </section>

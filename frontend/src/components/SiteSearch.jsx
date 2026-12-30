@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Search, BookOpen, ListChecks, Loader2, X } from "lucide-react";
 import { api, brl } from "@/lib/api";
 import { apostilaPath } from "@/lib/catalog";
@@ -11,6 +11,9 @@ export function SiteSearch({ onNavigate, autoFocus = false, testid = "site-searc
   const [open, setOpen] = useState(false);
   const boxRef = useRef(null);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  useEffect(() => { setQ(""); setRes(null); setOpen(false); }, [pathname]);
 
   useEffect(() => {
     const term = q.trim();
