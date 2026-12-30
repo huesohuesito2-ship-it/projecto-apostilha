@@ -16,6 +16,8 @@ export default function LandingPage() {
   const [orgs, setOrgs] = useState([]);
   const [sims, setSims] = useState([]);
   const [concursos, setConcursos] = useState([]);
+  const [stats, setStats] = useState(null);
+  const [reviews, setReviews] = useState([]);
 
   useEffect(() => {
     // Backend already sorts: pinned (by position) → featured → newest
@@ -28,6 +30,8 @@ export default function LandingPage() {
     api.get("/simulados").then((r) => setSims(r.data.slice(0, 3))).catch(() => {});
     api.get("/organizations").then((r) => setOrgs(r.data)).catch(() => {});
     api.get("/concursos").then((r) => setConcursos(r.data)).catch(() => {});
+    api.get("/public/home-stats").then((r) => setStats(r.data)).catch(() => {});
+    api.get("/public/reviews").then((r) => setReviews(r.data)).catch(() => {});
   }, []);
 
   // Newest apostilas not already shown in the top section (every new product shows up here automatically)
@@ -66,20 +70,22 @@ export default function LandingPage() {
                   </Link>
                 )}
               </div>
-              <div className="grid grid-cols-3 gap-6 mt-12 pt-10 border-t border-white/10 max-w-xl">
-                <div data-testid="stat-students">
-                  <div className="font-display text-3xl font-black text-white">+12k</div>
-                  <div className="text-xs uppercase tracking-wider text-slate-400 font-mono mt-1">Alunos ativos</div>
+              {stats && (
+                <div className="grid grid-cols-3 gap-6 mt-12 pt-10 border-t border-white/10 max-w-xl">
+                  <div data-testid="stat-students">
+                    <div className="font-display text-3xl font-extrabold text-white">{stats.apostilas}</div>
+                    <div className="text-xs uppercase tracking-wider text-slate-400 font-mono mt-1">Apostilas</div>
+                  </div>
+                  <div data-testid="stat-approvals">
+                    <div className="font-display text-3xl font-extrabold text-white">{stats.concursos}</div>
+                    <div className="text-xs uppercase tracking-wider text-slate-400 font-mono mt-1">Concursos</div>
+                  </div>
+                  <div data-testid="stat-rating">
+                    <div className="font-display text-3xl font-extrabold text-white">{stats.simulados}</div>
+                    <div className="text-xs uppercase tracking-wider text-slate-400 font-mono mt-1">Simulados</div>
+                  </div>
                 </div>
-                <div data-testid="stat-approvals">
-                  <div className="font-display text-3xl font-black text-white">+35 Mil</div>
-                  <div className="text-xs uppercase tracking-wider text-slate-400 font-mono mt-1">Aprovações</div>
-                </div>
-                <div data-testid="stat-rating">
-                  <div className="font-display text-3xl font-black text-white">4.9<span className="text-blue-400">★</span></div>
-                  <div className="text-xs uppercase tracking-wider text-slate-400 font-mono mt-1">Avaliação média</div>
-                </div>
-              </div>
+              )}
             </div>
             <div className="lg:col-span-5 relative hidden md:block" data-testid="hero-covers">
               <HeroCarousel items={others} />
@@ -138,6 +144,33 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      {/* NÚMEROS */}
+      {stats && (
+        <section className="bg-slate-900 text-white" data-testid="numbers-section">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14">
+            <div className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-blue-400 mb-8 flex items-center gap-3"><span className="h-px w-8 bg-blue-600"></span> A plataforma em números</div>
+            <dl className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-white/10 border border-white/10 rounded-md overflow-hidden">
+              {[
+                { v: stats.apostilas, l: "Apostilas publicadas", k: "apostilas" },
+                { v: stats.concursos, l: "Concursos atendidos", k: "concursos" },
+                { v: stats.simulados, l: "Simulados disponíveis", k: "simulados" },
+                { v: stats.questions, l: "Questões comentadas", k: "questions" },
+              ].map((n) => (
+                <div key={n.k} className="bg-slate-900 p-6 sm:p-8" data-testid={`number-${n.k}`}>
+                  <dd className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-white">{n.v}</dd>
+                  <dt className="text-xs font-mono uppercase tracking-wider text-slate-400 mt-3">{n.l}</dt>
+                </div>
+              ))}
+            </dl>
+            {stats.rating_count > 0 && (
+              <p className="text-sm text-slate-300 mt-5" data-testid="numbers-rating">
+                Avaliação média dos alunos: <strong className="text-white">{stats.rating_avg.toFixed(1).replace(".", ",")}</strong> de 5, com base em {stats.rating_count} {stats.rating_count === 1 ? "avaliação" : "avaliações"}.
+              </p>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* FEATURED APOSTILAS */}
       <section className="py-20 bg-slate-50">
@@ -242,31 +275,30 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* TESTIMONIALS */}
-      <section className="py-20 bg-slate-50 border-y border-slate-200">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-16">
-            <div className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-blue-800 mb-4 flex items-center gap-3"><span className="h-px w-8 bg-blue-700"></span> Quem estudou recomenda</div>
-            <h2 className="font-display text-3xl lg:text-4xl font-black tracking-tight text-slate-900">Mais de 35 Mil aprovações desde 2021.</h2>
+      {/* DEPOIMENTOS (avaliações reais de compradores) */}
+      {reviews.length > 0 && (
+        <section className="py-20 bg-slate-50 border-y border-slate-200" data-testid="testimonials-section">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="max-w-2xl mb-14">
+              <div className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-blue-800 mb-4 flex items-center gap-3"><span className="h-px w-8 bg-blue-700"></span> Quem estudou recomenda</div>
+              <h2 className="font-display text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900">O que dizem os alunos.</h2>
+              <p className="text-slate-600 mt-3">Avaliações escritas por quem comprou e estudou com nossos materiais.</p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {reviews.map((t, i) => (
+                <figure key={i} className="bg-white border border-slate-200 border-t-2 border-t-blue-700 p-8 rounded-md flex flex-col" data-testid={`testimonial-${i}`}>
+                  <Quote className="h-6 w-6 text-blue-600 mb-4" aria-hidden="true" />
+                  <blockquote className="text-slate-700 leading-relaxed mb-6 flex-1">{t.comment}</blockquote>
+                  <figcaption className="border-t border-slate-200 pt-4">
+                    <div className="font-display font-bold text-slate-900 flex items-center gap-2">{t.name} <BadgeCheck className="h-4 w-4 text-emerald-600" aria-label="Comprador verificado" /></div>
+                    <div className="text-xs font-mono uppercase tracking-wider text-slate-500 mt-1">{t.concurso}{t.concurso ? " · " : ""}{t.rating}/5</div>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              { name: "Aline R.", role: "INSS — Téc. Seguro Social", text: "Material direto ao ponto. Estudei 4 horas por dia e fui aprovada na primeira tentativa." },
-              { name: "Marcos T.", role: "PM-GO — Soldado", text: "A organização da apostila por bancas faz toda a diferença. Recomendo demais." },
-              { name: "Juliana S.", role: "PRF — Policial", text: "Investimento que valeu cada centavo. Conteúdo atualizado e questões inéditas." },
-            ].map((t, i) => (
-              <div key={i} className="bg-white border border-slate-200 border-t-2 border-t-slate-900 p-8 rounded-md" data-testid={`testimonial-${i}`}>
-                <Quote className="h-6 w-6 text-blue-600 mb-4" aria-hidden="true" />
-                <p className="text-slate-700 leading-relaxed mb-6">{t.text}</p>
-                <div className="border-t border-slate-200 pt-4">
-                  <div className="font-display font-bold text-slate-900 flex items-center gap-2">{t.name} <BadgeCheck className="h-4 w-4 text-emerald-600" aria-label="Aluno verificado" /></div>
-                  <div className="text-xs font-mono uppercase tracking-wider text-slate-500 mt-1">{t.role}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* GUARANTEE */}
       <section className="py-16 bg-white" data-testid="guarantee-section">

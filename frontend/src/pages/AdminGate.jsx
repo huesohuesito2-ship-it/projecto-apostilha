@@ -17,7 +17,7 @@ export default function AdminGate() {
   if (loading || user === null) {
     return (
       <div className="min-h-screen bg-slate-900 grid place-items-center" data-testid="admin-gate-loading">
-        <Loader2 className="h-10 w-10 animate-spin text-amber-400" />
+        <Loader2 className="h-10 w-10 animate-spin text-blue-400" />
       </div>
     );
   }
@@ -61,12 +61,12 @@ export default function AdminGate() {
           <img src="/brand/logo.png" alt="ConcursoAprova" className="h-20 w-20 object-contain" style={{ filter: "brightness(0) invert(1)" }} />
           <div>
             <div className="font-display font-black text-2xl text-white tracking-tight">ConcursoAprova</div>
-            <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-amber-400">Painel · Administrativo</div>
+            <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-blue-400">Painel · Administrativo</div>
           </div>
         </div>
 
         <div className="bg-slate-800/60 backdrop-blur-sm border border-white/10 p-8">
-          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] text-amber-400 mb-3">
+          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] text-blue-400 mb-3">
             <Lock className="h-3.5 w-3.5" aria-hidden="true" />
             Acesso restrito
           </div>
@@ -90,7 +90,7 @@ export default function AdminGate() {
                 autoComplete="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="w-full px-4 py-3 bg-slate-900 border border-white/10 text-white focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/20 text-sm"
+                className="w-full px-4 py-3 bg-slate-900 border border-white/10 text-white focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 text-sm"
                 data-testid="admin-username-input"
                 placeholder="ex: donas"
               />
@@ -104,7 +104,7 @@ export default function AdminGate() {
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-3 bg-slate-900 border border-white/10 text-white focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/20 text-sm"
+                className="w-full px-4 py-3 bg-slate-900 border border-white/10 text-white focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 text-sm"
                 data-testid="admin-password-input"
               />
             </div>
@@ -112,7 +112,7 @@ export default function AdminGate() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full bg-amber-400 hover:bg-amber-500 disabled:opacity-60 text-slate-900 font-bold py-4 transition-colors flex items-center justify-center gap-2 focus:outline-none focus:ring-4 focus:ring-amber-300/40"
+              className="w-full bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white font-bold py-4 transition-colors flex items-center justify-center gap-2 focus:outline-none focus:ring-4 focus:ring-blue-600/40"
               data-testid="admin-login-submit"
             >
               {submitting ? <><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Validando...</> : "Acessar painel"}

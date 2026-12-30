@@ -3,7 +3,7 @@ import { Loader2, CheckCircle2, XCircle, Clock } from "lucide-react";
 import { api, brl, formatApiError } from "@/lib/api";
 
 const STATUS = {
-  pending: { label: "Pendente", cls: "bg-amber-50 text-amber-800 border-amber-200", icon: Clock },
+  pending: { label: "Pendente", cls: "bg-blue-50 text-blue-900 border-blue-200", icon: Clock },
   approved: { label: "Aprovado", cls: "bg-emerald-50 text-emerald-800 border-emerald-200", icon: CheckCircle2 },
   denied: { label: "Recusado", cls: "bg-red-50 text-red-700 border-red-200", icon: XCircle },
 };

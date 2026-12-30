@@ -99,10 +99,10 @@ function ConcursoForm({ initial, onClose, onSaved }) {
               </li>
             ))}
             {pendingEditais.map((pe) => (
-              <li key={pe.key} className="flex items-center gap-2 bg-amber-50 border border-amber-200 p-2" data-testid="edital-pending-item">
-                <FileText className="h-4 w-4 text-amber-600 shrink-0" aria-hidden="true" />
+              <li key={pe.key} className="flex items-center gap-2 bg-blue-50 border border-blue-200 p-2" data-testid="edital-pending-item">
+                <FileText className="h-4 w-4 text-blue-700 shrink-0" aria-hidden="true" />
                 <input value={pe.name} onChange={(ev) => setPendingEditais((l) => l.map((x) => (x.key === pe.key ? { ...x, name: ev.target.value } : x)))} aria-label="Nome do edital" className={inp + " flex-1 min-w-0"} data-testid="edital-pending-name" />
-                <span className="text-[10px] font-mono uppercase text-amber-700 shrink-0">envia ao salvar</span>
+                <span className="text-[10px] font-mono uppercase text-blue-800 shrink-0">envia ao salvar</span>
                 <button type="button" onClick={() => setPendingEditais((l) => l.filter((x) => x.key !== pe.key))} aria-label="Descartar edital" className="h-9 w-9 grid place-items-center text-slate-500 hover:bg-white shrink-0"><X className="h-4 w-4" /></button>
               </li>
             ))}
@@ -172,9 +172,9 @@ export function ConcursosTab({ onAddApostila }) {
                 {!c.is_published && <span className="absolute top-3 left-3 bg-slate-900 text-white text-[10px] font-mono uppercase px-2 py-1 inline-flex items-center gap-1"><EyeOff className="h-3 w-3" /> Oculto</span>}
               </div>
               <div className="p-4 flex-1 flex flex-col gap-3">
-                <div className="text-xs font-mono uppercase tracking-wider text-slate-500 inline-flex items-center gap-2"><Layers className="h-4 w-4 text-amber-600" /> {c.apostila_count} apostila(s){c.is_virtual && " · sem banner personalizado"}</div>
+                <div className="text-xs font-mono uppercase tracking-wider text-slate-500 inline-flex items-center gap-2"><Layers className="h-4 w-4 text-blue-700" /> {c.apostila_count} apostila(s){c.is_virtual && " · sem banner personalizado"}</div>
                 <div className="flex flex-wrap gap-2 mt-auto">
-                  <button onClick={() => onAddApostila(c.name)} className="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-3 py-2.5 text-xs inline-flex items-center gap-1.5" data-testid={`add-apostila-${c.slug}`}><Plus className="h-4 w-4" /> Adicionar apostila</button>
+                  <button onClick={() => onAddApostila(c.name)} className="bg-blue-700 hover:bg-blue-800 text-white font-bold px-3 py-2.5 text-xs inline-flex items-center gap-1.5" data-testid={`add-apostila-${c.slug}`}><Plus className="h-4 w-4" /> Adicionar apostila</button>
                   <button onClick={() => setForm(c)} className="border border-slate-300 hover:border-slate-900 font-bold px-3 py-2.5 text-xs inline-flex items-center gap-1.5" data-testid={`edit-concurso-${c.slug}`}><Pencil className="h-4 w-4" /> {c.is_virtual ? "Banner e descrição" : "Editar"}</button>
                   <Link to={`/concurso/${c.slug}`} target="_blank" className="border border-slate-300 hover:border-slate-900 h-10 w-10 grid place-items-center" aria-label="Ver no site" data-testid={`view-concurso-${c.slug}`}><ExternalLink className="h-4 w-4" /></Link>
                   {!c.is_virtual && c.banner_url && <button onClick={() => removeBanner(c)} className="border border-slate-300 hover:border-red-500 text-slate-600 px-3 py-2.5 text-xs font-bold" data-testid={`remove-banner-${c.slug}`}>Remover banner</button>}

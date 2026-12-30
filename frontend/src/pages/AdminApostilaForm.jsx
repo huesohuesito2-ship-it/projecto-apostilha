@@ -282,10 +282,10 @@ export default function ApostilaForm({ initial, onClose, onSaved, onAddAnother }
                   {isNewConcurso ? "Dados do novo concurso" : form.info_custom ? "Dados personalizados desta apostila" : "Herdado do concurso"}
                 </div>
                 {!isNewConcurso && !form.info_custom && (
-                  <button type="button" onClick={customize} className="text-xs font-bold underline hover:text-amber-700" data-testid="customize-info">Personalizar para esta apostila</button>
+                  <button type="button" onClick={customize} className="text-xs font-bold underline hover:text-blue-800" data-testid="customize-info">Personalizar para esta apostila</button>
                 )}
                 {!isNewConcurso && form.info_custom && (
-                  <button type="button" onClick={inheritAgain} className="text-xs font-bold underline hover:text-amber-700" data-testid="inherit-info">Voltar a herdar do concurso</button>
+                  <button type="button" onClick={inheritAgain} className="text-xs font-bold underline hover:text-blue-800" data-testid="inherit-info">Voltar a herdar do concurso</button>
                 )}
               </div>
               {showInfoInputs ? (
@@ -350,12 +350,12 @@ export default function ApostilaForm({ initial, onClose, onSaved, onAddAnother }
                 {coverPreview || coverUrl
                   ? <img src={coverPreview || `${process.env.REACT_APP_BACKEND_URL}${coverUrl}`} alt="Capa da apostila" className="w-full aspect-[3/2] object-cover border border-slate-200 mb-2" />
                   : <div className="aspect-[3/2] bg-slate-100 grid place-items-center text-slate-400 text-xs mb-2">Sem capa</div>}
-                {pendingCover && <p className="text-[11px] text-amber-700 mb-2" data-testid="pending-cover">Será enviada ao criar: {pendingCover.name}</p>}
+                {pendingCover && <p className="text-[11px] text-blue-800 mb-2" data-testid="pending-cover">Será enviada ao criar: {pendingCover.name}</p>}
               </Upload2>
               <Upload2 icon={<FileText className="h-4 w-4" />} title="PDF" accept="application/pdf" testid="pdf" filled={!!(pdfName || pendingPdf)} onPick={pickPdf} onRemove={removePdf}>
-                <div className={`aspect-[3/2] border ${pdfName ? "border-emerald-200 bg-emerald-50" : pendingPdf ? "border-amber-200 bg-amber-50" : "bg-slate-100 border-slate-200"} grid place-items-center text-xs mb-2 px-3 text-center`}>
+                <div className={`aspect-[3/2] border ${pdfName ? "border-emerald-200 bg-emerald-50" : pendingPdf ? "border-blue-200 bg-blue-50" : "bg-slate-100 border-slate-200"} grid place-items-center text-xs mb-2 px-3 text-center`}>
                   {pdfName ? <span className="text-emerald-700 font-bold font-mono break-all">✓ {pdfName}</span>
-                    : pendingPdf ? <span className="text-amber-700 font-bold font-mono break-all" data-testid="pending-pdf">{pendingPdf.name}<br /><span className="font-normal">será enviado ao criar</span></span>
+                    : pendingPdf ? <span className="text-blue-800 font-bold font-mono break-all" data-testid="pending-pdf">{pendingPdf.name}<br /><span className="font-normal">será enviado ao criar</span></span>
                     : <span className="text-slate-400">Nenhum PDF</span>}
                 </div>
               </Upload2>
@@ -363,7 +363,7 @@ export default function ApostilaForm({ initial, onClose, onSaved, onAddAnother }
             <p className="text-xs text-slate-500 mt-2">O edital agora é cadastrado no concurso (aba Concursos) e aparece grátis em todas as apostilas dele.</p>
           </div>
 
-          <details className="border border-amber-200 bg-amber-50/50 group" data-testid="advanced-section">
+          <details className="border border-blue-200 bg-blue-50/50 group" data-testid="advanced-section">
             <summary className="cursor-pointer select-none px-4 py-3 flex items-center justify-between text-xs font-mono uppercase tracking-[0.2em] text-slate-700 font-bold" data-testid="advanced-toggle">
               Avançado <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
             </summary>
@@ -401,7 +401,7 @@ export default function ApostilaForm({ initial, onClose, onSaved, onAddAnother }
               <Plus className="h-4 w-4" /> Salvar e adicionar outra
             </button>
           )}
-          <button onClick={() => save(false)} disabled={saving} className="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-4 sm:px-6 py-2 text-sm inline-flex items-center gap-2 transition-colors whitespace-nowrap" data-testid="save-apostila">
+          <button onClick={() => save(false)} disabled={saving} className="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 sm:px-6 py-2 text-sm inline-flex items-center gap-2 transition-colors whitespace-nowrap" data-testid="save-apostila">
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
             {savedId ? "Salvar alterações" : "Criar apostila"}
           </button>

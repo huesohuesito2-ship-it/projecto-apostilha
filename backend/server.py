@@ -1439,6 +1439,31 @@ async def create_refund_request(order_id: str, payload: RefundRequestIn, request
     return {"ok": True, "id": doc["id"], "status": "pending"}
 
 
+@api_router.get("/public/home-stats")
+async def public_home_stats():
+    real = {"user_id": {"$not": {"$regex": "^seed-"}}}
+    agg = await db.reviews.aggregate([
+        {"$match": real}, {"$group": {"_id": None, "avg": {"$avg": "$rating"}, "count": {"$sum": 1}}}]).to_list(1)
+    return {
+        "apostilas": await db.apostilas.count_documents({"is_published": True}),
+        "concursos": len(await db.apostilas.distinct("organization", {"is_published": True})),
+        "simulados": await db.simulados.count_documents({"is_published": True}),
+        "questions": await db.sim_questions.count_documents({}),
+        "rating_avg": round(agg[0]["avg"], 1) if agg else 0,
+        "rating_count": agg[0]["count"] if agg else 0,
+    }
+
+
+@api_router.get("/public/reviews")
+async def public_reviews(limit: int = 6):
+    q = {"user_id": {"$not": {"$regex": "^seed-"}}, "rating": {"$gte": 4}}
+    docs = await db.reviews.find(q, {"_id": 0}).sort("created_at", -1).to_list(60)
+    docs = [d for d in docs if len((d.get("comment") or "").strip()) >= 20][:max(1, min(limit, 12))]
+    titles = {a["id"]: a async for a in db.apostilas.find({"id": {"$in": [d["apostila_id"] for d in docs]}}, {"_id": 0, "id": 1, "organization": 1, "role_target": 1})}
+    return [{"name": d.get("user_name", ""), "rating": d["rating"], "comment": d["comment"].strip(),
+             "concurso": " — ".join(x for x in (titles.get(d["apostila_id"], {}).get("organization"), titles.get(d["apostila_id"], {}).get("role_target")) if x)} for d in docs]
+
+
 @api_router.get("/admin/refund-requests")
 async def admin_list_refunds(_: dict = Depends(require_admin)):
     items = await db.refund_requests.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)

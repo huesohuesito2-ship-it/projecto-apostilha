@@ -60,7 +60,7 @@ export default function AdminPage() {
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
-              className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-bold transition-colors ${tab === t.id ? "bg-amber-400 text-slate-900" : "text-slate-300 hover:bg-white/5"}`}
+              className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-bold transition-colors ${tab === t.id ? "bg-blue-700 text-white" : "text-slate-300 hover:bg-white/5"}`}
               data-testid={`tab-${t.id}`}
             >
               <t.icon className="h-4 w-4" />
@@ -79,7 +79,7 @@ export default function AdminPage() {
       {/* MOBILE TABS */}
       <div className="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-white/10 flex z-30">
         {TABS.map((t) => (
-          <button key={t.id} onClick={() => setTab(t.id)} aria-label={t.label} data-testid={`mobile-tab-${t.id}`} className={`flex-1 py-3 grid place-items-center ${tab === t.id ? "text-amber-400" : "text-slate-400"}`}>
+          <button key={t.id} onClick={() => setTab(t.id)} aria-label={t.label} data-testid={`mobile-tab-${t.id}`} className={`flex-1 py-3 grid place-items-center ${tab === t.id ? "text-blue-400" : "text-slate-400"}`}>
             <t.icon className="h-5 w-5" />
           </button>
         ))}
@@ -123,7 +123,7 @@ function DashboardTab() {
   const cards = [
     { label: "Faturamento total", value: brl(data.revenue), color: "text-emerald-600" },
     { label: "Pedidos aprovados", value: data.approved_orders, color: "text-slate-900" },
-    { label: "Pedidos pendentes", value: data.pending_orders, color: "text-amber-600" },
+    { label: "Pedidos pendentes", value: data.pending_orders, color: "text-blue-700" },
     { label: "Total usuários", value: data.total_users, color: "text-slate-900" },
     { label: "Apostilas cadastradas", value: data.total_apostilas, color: "text-slate-900" },
     { label: "Total pedidos", value: data.total_orders, color: "text-slate-900" },
@@ -151,7 +151,7 @@ function DashboardTab() {
                 <div key={i} className="flex items-center gap-3">
                   <span className="text-xs font-mono text-slate-500 w-24">{d.day}</span>
                   <div className="flex-1 bg-slate-100 h-6 relative">
-                    <div className="absolute inset-y-0 left-0 bg-amber-400" style={{ width: `${Math.min(100, (d.revenue / Math.max(...data.daily_revenue.map(x => x.revenue), 1)) * 100)}%` }}></div>
+                    <div className="absolute inset-y-0 left-0 bg-blue-700" style={{ width: `${Math.min(100, (d.revenue / Math.max(...data.daily_revenue.map(x => x.revenue), 1)) * 100)}%` }}></div>
                   </div>
                   <span className="text-xs font-bold text-slate-900 w-20 text-right">{brl(d.revenue)}</span>
                 </div>
@@ -313,7 +313,7 @@ function ApostilasTab({ prefillOrg, onPrefillUsed }) {
                   </div>
                   <div className="flex items-center gap-1">
                     <button onClick={() => togglePinned(a.id)} className={`h-10 w-10 grid place-items-center ${a.is_pinned ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-500"}`} aria-label={a.is_pinned ? "Desafixar" : "Fixar no topo"} data-testid={`m-toggle-pinned-${a.id}`}><Pin className="h-4 w-4" /></button>
-                    <button onClick={async () => { await api.post(`/admin/apostilas/${a.id}/toggle-featured`); load(); }} className={`h-10 w-10 grid place-items-center ${a.is_featured ? "bg-amber-400 text-slate-900" : "bg-slate-100 text-slate-500"}`} aria-label="Destacar" data-testid={`m-toggle-featured-${a.id}`}>★</button>
+                    <button onClick={async () => { await api.post(`/admin/apostilas/${a.id}/toggle-featured`); load(); }} className={`h-10 w-10 grid place-items-center ${a.is_featured ? "bg-blue-700 text-white" : "bg-slate-100 text-slate-500"}`} aria-label="Destacar" data-testid={`m-toggle-featured-${a.id}`}>★</button>
                     <button onClick={() => duplicate(a)} className="h-10 px-3 inline-flex items-center gap-1 bg-slate-100 text-slate-700 text-xs font-bold" aria-label="Duplicar" data-testid={`m-duplicate-${a.id}`}><Copy className="h-4 w-4" /> Duplicar</button>
                     <button onClick={() => setEditing(a)} className="h-10 w-10 grid place-items-center bg-slate-100 text-slate-700" aria-label="Editar" data-testid={`m-edit-${a.id}`}><Pencil className="h-4 w-4" /></button>
                     <button onClick={() => remove(a.id)} className="h-10 w-10 grid place-items-center bg-red-50 text-red-600" aria-label="Excluir" data-testid={`m-delete-${a.id}`}><Trash2 className="h-4 w-4" /></button>
@@ -347,7 +347,7 @@ function ApostilasTab({ prefillOrg, onPrefillUsed }) {
                     <div className="flex flex-wrap items-center gap-2 mt-1">
                       <ProductBadge badge={a.badge} />
                       {a.org_slug && (
-                        <Link to={apostilaPath(a)} target="_blank" className="inline-flex items-center gap-1 text-[11px] font-mono text-slate-500 hover:text-amber-600" data-testid={`product-url-${a.id}`}>
+                        <Link to={apostilaPath(a)} target="_blank" className="inline-flex items-center gap-1 text-[11px] font-mono text-slate-500 hover:text-blue-700" data-testid={`product-url-${a.id}`}>
                           {apostilaPath(a)} <ExternalLink className="h-3 w-3" />
                         </Link>
                       )}
@@ -375,7 +375,7 @@ function ApostilasTab({ prefillOrg, onPrefillUsed }) {
                         await api.post(`/admin/apostilas/${a.id}/toggle-featured`);
                         load();
                       }}
-                      className={`inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider px-2 py-1 transition-colors ${a.is_featured ? "bg-amber-400 hover:bg-amber-500 text-slate-900" : "bg-slate-100 hover:bg-amber-100 text-slate-500 hover:text-amber-700"}`}
+                      className={`inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider px-2 py-1 transition-colors ${a.is_featured ? "bg-blue-700 hover:bg-blue-800 text-white" : "bg-slate-100 hover:bg-blue-50 text-slate-500 hover:text-blue-800"}`}
                       data-testid={`toggle-featured-${a.id}`}
                       title={a.is_featured ? "Clique para REMOVER dos destaques" : "Clique para MARCAR como destaque"}
                     >
@@ -394,8 +394,8 @@ function ApostilasTab({ prefillOrg, onPrefillUsed }) {
                     {a.pdf_filename ? <CheckCircle2 className="h-4 w-4 text-emerald-600" /> : <XCircle className="h-4 w-4 text-slate-300" />}
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <button onClick={() => duplicate(a)} className="text-slate-700 hover:text-amber-600 h-10 px-2 mr-1 inline-flex items-center gap-1 text-xs font-bold" title="Duplicar apostila" aria-label="Duplicar apostila" data-testid={`duplicate-${a.id}`}><Copy className="h-4 w-4" /> Duplicar</button>
-                    <button onClick={() => setEditing(a)} className="text-slate-700 hover:text-amber-600 mr-3" data-testid={`edit-${a.id}`}><Pencil className="h-4 w-4" /></button>
+                    <button onClick={() => duplicate(a)} className="text-slate-700 hover:text-blue-700 h-10 px-2 mr-1 inline-flex items-center gap-1 text-xs font-bold" title="Duplicar apostila" aria-label="Duplicar apostila" data-testid={`duplicate-${a.id}`}><Copy className="h-4 w-4" /> Duplicar</button>
+                    <button onClick={() => setEditing(a)} className="text-slate-700 hover:text-blue-700 mr-3" data-testid={`edit-${a.id}`}><Pencil className="h-4 w-4" /></button>
                     <button onClick={() => remove(a.id)} className="text-slate-700 hover:text-red-600" data-testid={`delete-${a.id}`}><Trash2 className="h-4 w-4" /></button>
                   </td>
                 </tr>
@@ -504,7 +504,7 @@ function OrdersTab() {
                   <td className="px-4 py-3">
                     <span className={`text-[10px] font-mono uppercase tracking-wider px-2 py-1 ${
                       o.status === "approved" ? "bg-emerald-100 text-emerald-700" :
-                      o.status === "pending" ? "bg-amber-100 text-amber-700" : "bg-red-100 text-red-700"
+                      o.status === "pending" ? "bg-blue-50 text-blue-800" : "bg-red-100 text-red-700"
                     }`}>{o.status}</span>
                   </td>
                   <td className="px-4 py-3 text-right">
@@ -616,7 +616,7 @@ function CouponsTab() {
       {summary.length > 0 && (
         <div className="bg-white border border-slate-200 p-5 mb-6" data-testid="coupons-summary">
           <div className="flex items-center gap-2 mb-3">
-            <BarChart3 className="h-4 w-4 text-amber-500" />
+            <BarChart3 className="h-4 w-4 text-blue-600" />
             <h3 className="font-display font-bold text-sm tracking-tight text-slate-900 uppercase">Uso histórico</h3>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
@@ -642,7 +642,7 @@ function CouponsTab() {
                     <td className="px-3 py-2 font-mono font-bold text-slate-900">{s.code}</td>
                     <td className="px-3 py-2 text-right text-slate-700">{s.total_orders}</td>
                     <td className="px-3 py-2 text-right text-emerald-700 font-semibold">{s.approved_orders}</td>
-                    <td className="px-3 py-2 text-right text-amber-700">{brl(s.total_discount)}</td>
+                    <td className="px-3 py-2 text-right text-blue-800">{brl(s.total_discount)}</td>
                     <td className="px-3 py-2 text-right text-slate-700">{brl(s.total_revenue)}</td>
                   </tr>
                 ))}
@@ -689,7 +689,7 @@ function CouponsTab() {
           </div>
           <div className="flex justify-end gap-3 mt-6">
             <button onClick={cancel} className="px-4 py-2 text-sm font-bold text-slate-700 hover:text-slate-900" data-testid="cancel-coupon">Cancelar</button>
-            <button onClick={save} className="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-6 py-2 text-sm inline-flex items-center gap-2 transition-colors" data-testid="save-coupon">
+            <button onClick={save} className="bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-2 text-sm inline-flex items-center gap-2 transition-colors" data-testid="save-coupon">
               <Save className="h-4 w-4" /> Salvar
             </button>
           </div>
@@ -719,8 +719,8 @@ function CouponsTab() {
                   <td className="px-4 py-3 text-slate-700">{c.used_count}{c.max_uses > 0 ? ` / ${c.max_uses}` : ""}</td>
                   <td className="px-4 py-3">{c.is_active ? <span className="text-[10px] font-mono uppercase tracking-wider bg-emerald-100 text-emerald-700 px-2 py-1">Ativo</span> : <span className="text-[10px] font-mono uppercase tracking-wider bg-slate-100 text-slate-600 px-2 py-1">Inativo</span>}</td>
                   <td className="px-4 py-3 text-right whitespace-nowrap">
-                    <button onClick={() => openUsage(c)} className="text-slate-700 hover:text-amber-600 h-10 w-10 inline-grid place-items-center" title="Ver histórico de uso" data-testid={`usage-coupon-${c.id}`}><BarChart3 className="h-4 w-4 inline" /></button>
-                    <button onClick={() => startEdit(c)} className="text-slate-700 hover:text-amber-600 h-10 w-10 inline-grid place-items-center" data-testid={`edit-coupon-${c.id}`}><Pencil className="h-4 w-4" /></button>
+                    <button onClick={() => openUsage(c)} className="text-slate-700 hover:text-blue-700 h-10 w-10 inline-grid place-items-center" title="Ver histórico de uso" data-testid={`usage-coupon-${c.id}`}><BarChart3 className="h-4 w-4 inline" /></button>
+                    <button onClick={() => startEdit(c)} className="text-slate-700 hover:text-blue-700 h-10 w-10 inline-grid place-items-center" data-testid={`edit-coupon-${c.id}`}><Pencil className="h-4 w-4" /></button>
                     <button onClick={() => remove(c.id)} className="text-slate-700 hover:text-red-600 h-10 w-10 inline-grid place-items-center" data-testid={`delete-coupon-${c.id}`}><Trash2 className="h-4 w-4" /></button>
                   </td>
                 </tr>
@@ -781,7 +781,7 @@ function ReviewsTab() {
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-1">
                     <span className="font-display font-bold text-slate-900">{r.user_name}</span>
-                    <span className="text-amber-400">{"★".repeat(r.rating)}<span className="text-slate-300">{"★".repeat(5 - r.rating)}</span></span>
+                    <span className="text-blue-400">{"★".repeat(r.rating)}<span className="text-slate-300">{"★".repeat(5 - r.rating)}</span></span>
                     <span className="text-xs font-mono text-slate-500">{new Date(r.created_at).toLocaleDateString("pt-BR")}</span>
                   </div>
                   <div className="text-xs font-mono uppercase tracking-wider text-slate-500 mb-2">{apostilas[r.apostila_id] || r.apostila_id}</div>
@@ -820,7 +820,7 @@ function UsersTab() {
               <tr key={u.id} className="border-b border-slate-100">
                 <td className="px-4 py-3 font-bold text-slate-900">{u.name}</td>
                 <td className="px-4 py-3 text-slate-700">{u.email}</td>
-                <td className="px-4 py-3"><span className={`text-[10px] font-mono uppercase tracking-wider px-2 py-1 ${u.role === "admin" ? "bg-amber-100 text-amber-700" : "bg-slate-100 text-slate-700"}`}>{u.role}</span></td>
+                <td className="px-4 py-3"><span className={`text-[10px] font-mono uppercase tracking-wider px-2 py-1 ${u.role === "admin" ? "bg-blue-50 text-blue-800" : "bg-slate-100 text-slate-700"}`}>{u.role}</span></td>
                 <td className="px-4 py-3 text-slate-500 text-xs">{new Date(u.created_at).toLocaleDateString("pt-BR")}</td>
               </tr>
             ))}
@@ -881,14 +881,14 @@ function ConfigTab() {
 
         {msg && <div className="mt-4 text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 px-4 py-3" data-testid="config-msg">{msg}</div>}
 
-        <button onClick={save} disabled={saving} className="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-6 py-3 mt-6 inline-flex items-center gap-2 transition-colors" data-testid="save-config">
+        <button onClick={save} disabled={saving} className="bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-3 mt-6 inline-flex items-center gap-2 transition-colors" data-testid="save-config">
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Salvar credenciais
         </button>
       </div>
 
       <ApostilaDefaultsCard />
 
-      <div className="bg-amber-50 border border-amber-200 p-5 mt-6 text-sm text-amber-900">
+      <div className="bg-blue-50 border border-blue-200 p-5 mt-6 text-sm text-blue-900">
         <strong>💡 Dica:</strong> Para configurar webhooks no Mercado Pago, use a URL <code className="bg-white px-2 py-0.5 font-mono text-xs break-all">{process.env.REACT_APP_BACKEND_URL}/api/webhooks/mercadopago</code> no painel de notificações da sua aplicação MP.
       </div>
     </div>
@@ -926,7 +926,7 @@ function ApostilaDefaultsCard() {
         <Field label="Diferenciais (1 por linha)"><textarea rows={4} value={diffs} onChange={(e) => setDiffs(e.target.value)} className="w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm font-mono" data-testid="defaults-differentials" /></Field>
       </div>
       {msg && <div className="mt-4 text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 px-4 py-3" data-testid="defaults-msg">{msg}</div>}
-      <button onClick={save} disabled={saving} className="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-6 py-3 mt-5 inline-flex items-center gap-2 transition-colors" data-testid="save-defaults">
+      <button onClick={save} disabled={saving} className="bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-3 mt-5 inline-flex items-center gap-2 transition-colors" data-testid="save-defaults">
         {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Salvar textos padrão
       </button>
     </div>
@@ -1044,7 +1044,7 @@ function EmailTab() {
         {msg && <div className="mt-4 text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 px-4 py-3" data-testid="email-msg">{msg}</div>}
 
         <div className="flex gap-3 mt-6">
-          <button onClick={save} disabled={saving} className="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-6 py-3 inline-flex items-center gap-2 transition-colors disabled:opacity-50" data-testid="save-email-config">
+          <button onClick={save} disabled={saving} className="bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-3 inline-flex items-center gap-2 transition-colors disabled:opacity-50" data-testid="save-email-config">
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Salvar
           </button>
           {meta.source === "db" && meta.has_api_key && (
@@ -1072,7 +1072,7 @@ function EmailTab() {
         )}
       </div>
 
-      <div className="bg-amber-50 border border-amber-200 p-5 mt-6 text-sm text-amber-900">
+      <div className="bg-blue-50 border border-blue-200 p-5 mt-6 text-sm text-blue-900">
         <strong>💡 Dica:</strong> Para enviar de seu próprio domínio (ex: contato@seusite.com.br), verifique o domínio em <a className="underline font-bold" href="https://resend.com/domains" target="_blank" rel="noreferrer">resend.com/domains</a>. Sem domínio verificado, use <code className="bg-white px-2 py-0.5 font-mono text-xs">onboarding@resend.dev</code>.
       </div>
     </div>
@@ -1129,7 +1129,7 @@ function CouponUsagePanel({ data, onClose }) {
                   <td className="px-3 py-2 text-slate-700">{o.user_name || o.user_email}<div className="text-[10px] text-slate-500">{o.user_email}</div></td>
                   <td className="px-3 py-2 text-slate-700 max-w-xs break-words" title={o.apostila_title}>{o.apostila_title}</td>
                   <td className="px-3 py-2 text-right text-slate-900 font-bold">{brl(o.amount)}</td>
-                  <td className="px-3 py-2 text-right text-amber-700">{brl(o.discount_amount)}</td>
+                  <td className="px-3 py-2 text-right text-blue-800">{brl(o.discount_amount)}</td>
                   <td className="px-3 py-2"><OrderStatusBadge status={o.status} /></td>
                 </tr>
               ))}
@@ -1144,7 +1144,7 @@ function CouponUsagePanel({ data, onClose }) {
 function OrderStatusBadge({ status }) {
   const map = {
     approved: { cls: "bg-emerald-100 text-emerald-700", label: "Aprovado" },
-    pending: { cls: "bg-amber-100 text-amber-700", label: "Pendente" },
+    pending: { cls: "bg-blue-50 text-blue-800", label: "Pendente" },
     rejected: { cls: "bg-red-100 text-red-700", label: "Recusado" },
     cancelled: { cls: "bg-slate-100 text-slate-600", label: "Cancelado" },
   };

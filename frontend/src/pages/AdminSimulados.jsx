@@ -191,7 +191,7 @@ function QuestionsManager({ sim, onBack }) {
             <div key={q.id} className="bg-white border border-slate-200 p-4 flex gap-4" data-testid={`admin-question-${i}`}>
               <div className="font-mono font-bold text-slate-400 w-8 shrink-0">{i + 1}</div>
               <div className="flex-1 min-w-0">
-                <div className="text-[11px] font-mono uppercase tracking-wider text-amber-700 font-bold">{q.discipline}</div>
+                <div className="text-[11px] font-mono uppercase tracking-wider text-blue-800 font-bold">{q.discipline}</div>
                 <p className="text-sm text-slate-900 mt-1 line-clamp-2">{q.statement}</p>
                 <div className="text-xs text-slate-500 mt-1">{q.options.length} alternativas · gabarito <strong className="text-slate-900">{LETTERS[q.correct]}</strong></div>
               </div>
