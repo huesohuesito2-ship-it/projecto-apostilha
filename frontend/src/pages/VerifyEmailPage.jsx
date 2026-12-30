@@ -53,7 +53,7 @@ export default function VerifyEmailPage() {
       bullets={["Código de 6 dígitos válido por 10 minutos", "Confira também a caixa de spam", "Nunca compartilhe o código com ninguém"]}
     >
       <Link to="/cadastro" className="text-sm text-slate-500 hover:text-slate-900 inline-flex items-center gap-1 mb-6" data-testid="verify-back"><ArrowLeft className="h-4 w-4" /> Voltar ao cadastro</Link>
-      <div className="h-12 w-12 bg-blue-700 grid place-items-center mb-4"><MailCheck className="h-6 w-6 text-slate-900" /></div>
+      <div className="h-12 w-12 bg-blue-700 grid place-items-center mb-4"><MailCheck className="h-6 w-6 text-white" /></div>
       <div className="text-xs font-mono uppercase tracking-[0.2em] text-slate-500 mb-2">Nova conta · Etapa 2 de 2</div>
       <h1 className="font-display text-3xl font-black tracking-tighter text-slate-900">Confirme seu e-mail</h1>
       <p className="text-slate-600 mt-2 text-sm">Enviamos um código de 6 dígitos para <strong className="text-slate-900 break-all" data-testid="verify-email-address">{email || "o seu e-mail"}</strong>.</p>
@@ -66,7 +66,7 @@ export default function VerifyEmailPage() {
       </div>
 
       <button type="button" onClick={() => verify(code)} disabled={loading || code.length !== 6}
-        className="w-full bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white font-bold py-4 mt-8 transition-colors flex items-center justify-center gap-2" data-testid="verify-submit">
+        className="w-full bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white font-bold py-4 mt-8 transition-colors flex items-center justify-center gap-2 rounded-md" data-testid="verify-submit">
         {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Verificando...</> : "Confirmar e entrar"}
       </button>
 

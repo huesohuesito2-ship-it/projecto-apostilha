@@ -67,7 +67,7 @@ export default function ResetPasswordPage() {
         </div>
       ) : (
         <form onSubmit={submit} noValidate data-testid="reset-form">
-          <div className="h-12 w-12 bg-blue-700 grid place-items-center mb-4"><KeyRound className="h-6 w-6 text-slate-900" /></div>
+          <div className="h-12 w-12 bg-blue-700 grid place-items-center mb-4"><KeyRound className="h-6 w-6 text-white" /></div>
           <div className="text-xs font-mono uppercase tracking-[0.2em] text-slate-500 mb-2">Nova senha</div>
           <h1 className="font-display text-3xl font-black tracking-tighter text-slate-900">Redefinir senha</h1>
           <p className="text-slate-600 mt-2 text-sm">Enviamos um código de 6 dígitos para <strong className="text-slate-900 break-all" data-testid="reset-email-address">{email || "o seu e-mail"}</strong>.</p>
@@ -90,7 +90,7 @@ export default function ResetPasswordPage() {
             <PasswordField id="confirm-password" label="Confirmar nova senha" value={confirm} onChange={setConfirm} testid="reset-confirm-input" />
           </div>
 
-          <button type="submit" disabled={loading} className="w-full bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white font-bold py-4 mt-6 transition-colors flex items-center justify-center gap-2" data-testid="reset-submit">
+          <button type="submit" disabled={loading} className="w-full bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white font-bold py-4 mt-6 transition-colors flex items-center justify-center gap-2 rounded-md" data-testid="reset-submit">
             {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Salvando...</> : "Salvar nova senha"}
           </button>
           <div className="text-center mt-5 text-sm text-slate-600">

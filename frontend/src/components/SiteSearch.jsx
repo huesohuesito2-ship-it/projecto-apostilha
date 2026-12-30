@@ -53,7 +53,7 @@ export function SiteSearch({ onNavigate, autoFocus = false, testid = "site-searc
           onChange={(e) => { setQ(e.target.value); setOpen(true); }}
           onFocus={() => setOpen(true)}
           onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
-          placeholder="Busque por concurso, cargo ou banca…"
+          placeholder="Buscar concurso ou cargo…"
           className="w-full h-11 pl-9 pr-9 bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 rounded-md text-sm outline-none transition-colors"
           data-testid={`${testid}-input`}
           autoComplete="off"

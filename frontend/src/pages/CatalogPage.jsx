@@ -57,7 +57,7 @@ export default function CatalogPage() {
               placeholder="Buscar por concurso, cargo..."
               value={search}
               onChange={(e) => { setSearch(e.target.value); setParams(e.target.value ? { q: e.target.value } : {}, { replace: true }); }}
-              className="w-full pl-10 pr-4 py-3 border border-slate-300 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-slate-900/10 text-sm"
+              className="w-full pl-10 pr-4 py-3 border border-slate-300 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-slate-900/10 text-sm rounded-md"
               data-testid="catalog-search"
             />
           </div>

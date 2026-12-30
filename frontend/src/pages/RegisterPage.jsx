@@ -81,7 +81,7 @@ export default function RegisterPage() {
           </label>
         </div>
 
-        <button type="submit" disabled={loading} className="w-full bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white font-bold py-4 mt-6 transition-colors flex items-center justify-center gap-2" data-testid="register-submit">
+        <button type="submit" disabled={loading} className="w-full bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white font-bold py-4 mt-6 transition-colors flex items-center justify-center gap-2 rounded-md" data-testid="register-submit">
           {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Enviando código...</> : "Criar conta e enviar código"}
         </button>
       </form>

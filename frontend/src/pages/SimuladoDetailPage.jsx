@@ -128,7 +128,7 @@ export default function SimuladoDetailPage() {
 
               {(sim.has_access || free) ? (
                 <>
-                  <button onClick={start} disabled={busy} className="w-full bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white font-bold py-4 mt-5 transition-colors flex items-center justify-center gap-2" data-testid="simulado-start">
+                  <button onClick={start} disabled={busy} className="w-full bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white font-bold py-4 mt-5 transition-colors flex items-center justify-center gap-2 rounded-md" data-testid="simulado-start">
                     {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />} {inProgress ? "Continuar prova" : finished.length ? "Refazer simulado" : "Iniciar simulado"}
                   </button>
                   {!user && null}
@@ -143,7 +143,7 @@ export default function SimuladoDetailPage() {
                       </button>
                     ))}
                   </div>
-                  <button onClick={buy} disabled={busy} className="w-full bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white font-bold py-4 mt-4 transition-colors flex items-center justify-center gap-2" data-testid="simulado-buy">
+                  <button onClick={buy} disabled={busy} className="w-full bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white font-bold py-4 mt-4 transition-colors flex items-center justify-center gap-2 rounded-md" data-testid="simulado-buy">
                     {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />} Comprar · {brl(sim.price)}
                   </button>
                 </>

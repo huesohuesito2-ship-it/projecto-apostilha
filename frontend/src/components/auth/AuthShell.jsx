@@ -15,7 +15,7 @@ export function AuthShell({ title, subtitle, bullets = [], children, testid }) {
             <ul className="mt-8 space-y-3">
               {bullets.map((b) => (
                 <li key={b} className="flex items-start gap-3 text-sm text-slate-200">
-                  <span className="mt-0.5 h-5 w-5 bg-blue-700 grid place-items-center shrink-0"><Check className="h-3.5 w-3.5 text-slate-900" strokeWidth={3} /></span>
+                  <span className="mt-0.5 h-5 w-5 bg-blue-700 grid place-items-center shrink-0"><Check className="h-3.5 w-3.5 text-white" strokeWidth={3} /></span>
                   {b}
                 </li>
               ))}
@@ -26,7 +26,7 @@ export function AuthShell({ title, subtitle, bullets = [], children, testid }) {
       </div>
       <div className="flex items-center justify-center p-6 sm:p-12 bg-white overflow-x-hidden">
         <div className="w-full max-w-sm">
-          <Link to="/" className="lg:hidden inline-block mb-8"><Logo /></Link>
+          <Link to="/" className="lg:hidden block mb-8"><Logo /></Link>
           {children}
         </div>
       </div>

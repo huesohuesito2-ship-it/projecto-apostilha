@@ -266,7 +266,7 @@ export default function ApostilaDetailPage() {
                         </button>
                       </div>
                       {couponError && <div className="text-xs text-red-600 mt-1" data-testid="coupon-error">{couponError}</div>}
-                      <div className="text-[10px] font-mono text-slate-400 mt-1.5">Dica: PRIMEIRO10 ou ESTUDA15</div>
+                      <div className="text-[10px] font-mono text-slate-500 mt-1.5">Dica: PRIMEIRO10 ou ESTUDA15</div>
                     </div>
                   )}
                 </div>
@@ -276,11 +276,11 @@ export default function ApostilaDetailPage() {
                 <div className="space-y-3 mb-5">
                   <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500">Forma de pagamento</div>
                   <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Forma de pagamento">
-                    <button onClick={() => setPaymentMethod("pix")} aria-checked={paymentMethod === "pix"} role="radio" className={`p-4 border text-left transition-colors ${paymentMethod === "pix" ? "border-blue-700 bg-blue-50 ring-1 ring-blue-700" : "border-slate-200 bg-white/50 hover:border-slate-400"}`} data-testid="payment-method-pix">
+                    <button onClick={() => setPaymentMethod("pix")} aria-checked={paymentMethod === "pix"} role="radio" className={`p-4 border text-left transition-colors ${paymentMethod === "pix" ? "border-blue-700 bg-blue-50 ring-1 ring-blue-700" : "border-slate-200 bg-white/50 hover:border-slate-400"} rounded-md`} data-testid="payment-method-pix">
                       <div className="font-display font-bold text-slate-900">PIX</div>
                       <div className="text-xs text-slate-500 mt-1">Liberação imediata</div>
                     </button>
-                    <button onClick={() => setPaymentMethod("card")} aria-checked={paymentMethod === "card"} role="radio" className={`p-4 border text-left transition-colors ${paymentMethod === "card" ? "border-blue-700 bg-blue-50 ring-1 ring-blue-700" : "border-slate-200 bg-white/50 hover:border-slate-400"}`} data-testid="payment-method-card">
+                    <button onClick={() => setPaymentMethod("card")} aria-checked={paymentMethod === "card"} role="radio" className={`p-4 border text-left transition-colors ${paymentMethod === "card" ? "border-blue-700 bg-blue-50 ring-1 ring-blue-700" : "border-slate-200 bg-white/50 hover:border-slate-400"} rounded-md`} data-testid="payment-method-card">
                       <div className="font-display font-bold text-slate-900">Cartão</div>
                       <div className="text-xs text-slate-500 mt-1">Em até 12x</div>
                     </button>
@@ -289,7 +289,7 @@ export default function ApostilaDetailPage() {
 
                 {error && <div className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 mb-4" data-testid="purchase-error">{error}</div>}
 
-                <button onClick={buy} disabled={creating} className="w-full bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white font-bold py-4 transition-colors flex items-center justify-center gap-2 focus:outline-none focus:ring-4 focus:ring-blue-600" data-testid="buy-button">
+                <button onClick={buy} disabled={creating} className="w-full bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white font-bold py-4 transition-colors flex items-center justify-center gap-2 focus:outline-none focus:ring-4 focus:ring-blue-600 rounded-md" data-testid="buy-button">
                   {creating ? <><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Processando...</> : `Comprar agora · ${brl(finalPrice)}`}
                 </button>
                 <div className="flex items-center justify-center gap-4 mt-4 text-[10px] font-mono uppercase tracking-wider text-slate-500"><span className="flex items-center gap-1"><Lock className="h-3 w-3" aria-hidden="true" /> Pagamento seguro</span><span className="flex items-center gap-1"><ShieldCheck className="h-3 w-3" aria-hidden="true" /> Mercado Pago</span></div>
@@ -369,7 +369,7 @@ export default function ApostilaDetailPage() {
                   {apostila.differentials.map((d, i) => (
                     <li key={i} className="flex items-start gap-3" data-testid={`differential-${i}`}>
                       <div className="h-6 w-6 bg-blue-700 grid place-items-center shrink-0 mt-0.5">
-                        <CheckCircle2 className="h-4 w-4 text-slate-900" aria-hidden="true" />
+                        <CheckCircle2 className="h-4 w-4 text-white" aria-hidden="true" />
                       </div>
                       <span className="text-slate-800 leading-relaxed">{d}</span>
                     </li>

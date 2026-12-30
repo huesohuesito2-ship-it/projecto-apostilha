@@ -39,7 +39,7 @@ function PixBox({ topup, onPaid }) {
         {topup.pix_copy_paste && (
           <>
             <div className="bg-slate-50 border border-slate-200 p-2 font-mono text-[11px] break-all max-h-20 overflow-auto mt-3" data-testid="topup-pix-code">{topup.pix_copy_paste}</div>
-            <button onClick={copy} className="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 mt-2 flex items-center justify-center gap-2 transition-colors" data-testid="topup-pix-copy">
+            <button onClick={copy} className="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 mt-2 flex items-center justify-center gap-2 transition-colors rounded-md" data-testid="topup-pix-copy">
               {copied ? <><CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Copiado!</> : <><Copy className="h-4 w-4" aria-hidden="true" /> Copiar código PIX</>}
             </button>
           </>

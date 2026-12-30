@@ -16,7 +16,7 @@ export default function SimuladoResultPage() {
 
   if (error) return <div className="min-h-[60vh] grid place-items-center text-red-600">{error}</div>;
   if (!d) return <div className="min-h-[60vh] grid place-items-center"><Loader2 className="h-8 w-8 animate-spin text-slate-400" /></div>;
-  if (d.status !== "finished") return <div className="min-h-[60vh] grid place-items-center"><Link to={`/prova/${attemptId}`} className="bg-blue-700 font-bold px-6 py-3 rounded-md">Voltar para a prova</Link></div>;
+  if (d.status !== "finished") return <div className="min-h-[60vh] grid place-items-center"><Link to={`/prova/${attemptId}`} className="bg-blue-700 text-white font-bold px-6 py-3 rounded-md">Voltar para a prova</Link></div>;
 
   const status = (q) => (d.answers[q.id] === undefined ? "blank" : d.answers[q.id] === q.correct ? "ok" : "wrong");
   const list = d.questions.map((q, i) => ({ q, i, st: status(q) })).filter((x) => filter === "all" || x.st === filter);

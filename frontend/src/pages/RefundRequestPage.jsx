@@ -121,7 +121,7 @@ export default function RefundRequestPage() {
             <textarea id="rf-reason" required minLength={10} maxLength={3000} rows={5} className={inputCls} placeholder="Explique com suas palavras (mínimo 10 caracteres)" value={f.reason} onChange={(e) => set("reason", e.target.value)} data-testid="refund-reason" />
           </div>
 
-          <button type="submit" disabled={busy} className="w-full bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white font-bold py-4 transition-colors inline-flex items-center justify-center gap-2" data-testid="refund-submit">
+          <button type="submit" disabled={busy} className="w-full bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white font-bold py-4 transition-colors inline-flex items-center justify-center gap-2 rounded-md" data-testid="refund-submit">
             {busy && <Loader2 className="h-4 w-4 animate-spin" />} Enviar solicitação
           </button>
         </form>

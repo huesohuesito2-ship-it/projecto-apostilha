@@ -169,3 +169,8 @@ Site de venda de apostilas em PDF para concursos públicos (PM-GO, PF, INSS, PRF
 ### Setup no Emergent (Dez 2026)
 - Projeto importado do GitHub; .env criados (backend/frontend), dependências instaladas, serviços rodando.
 - E-mail: Emergent managed email (EMERGENT_EMAIL_KEY) ativo e testado (202). Chave Resend própria do usuário: configurar depois pelo painel admin (/api/admin/email-config), tem prioridade sobre a chave gerenciada.
+
+### Redesign visual do site público (Dez 2026)
+- Estilo "sóbrio e institucional": azul-marinho + branco/cinza, acento único azul (blue-700). Dourado/âmbar removido do site público (estrelas de avaliação mantêm cor própria). Capas geradas unificadas em tons de azul-marinho.
+- Paleta slate sobrescrita em tailwind.config.js (800/900/950). Cantos levemente arredondados (rounded-md) em botões, cartões e campos. Painel admin sem redesenho intencional.
+- Também: reembolso (form público + aba admin + e-mails), atividade em tempo real no dashboard, e-mail gerenciado Emergent ativo.

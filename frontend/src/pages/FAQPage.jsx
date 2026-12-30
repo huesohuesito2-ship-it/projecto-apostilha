@@ -86,7 +86,7 @@ export default function FAQPage() {
           ) : (
             <ul className="space-y-2">
               {items.map((f, i) => (
-                <li key={f.q} className={`border bg-white transition-colors ${open === i ? "border-slate-900" : "border-slate-200"}`} data-testid={`faq-${i}`}>
+                <li key={f.q} className={`border bg-white transition-colors ${open === i ? "border-slate-900" : "border-slate-200"} rounded-md`} data-testid={`faq-${i}`}>
                   <button
                     onClick={() => setOpen(open === i ? null : i)}
                     className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left hover:bg-slate-50 transition-colors"

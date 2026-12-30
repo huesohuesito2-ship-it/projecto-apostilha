@@ -1,0 +1,35 @@
+{
+  "summary": "Frontend-only visual regression check after the blue/navy redesign, with Playwright at 1280px and 390px. Everything functional passed. Home: hero, both hero CTAs, covers carousel, concursos-section with 6 banners (the cbm-go banner opens /concurso/cbm-go), trust-badge-0..3, simulados-section, final-cta, site-header with all nav links, register-link and login-link, and site-footer. Header search 'pm' shows header-search-results, on desktop and through mobile-search-toggle. mobile-menu-toggle opens and closes the menu. /apostilas: filter-PC-GO cuts the list from 6 to 1 card, and a card opens /concurso/cbm-go/soldado. Detail page: payment-method-pix and payment-method-card switch aria-checked correctly. coupon-input plus coupon-apply with PRIMEIRO10 gives R$ 44,99. buy-button is there, and mobile-buy-button shows in mobile-buy-bar. /simulados list and simulado detail render. /bancas renders. /faq: the category filter works (10 to 4) and faq-toggle-0 opens (aria-expanded true). /login, /cadastro and /esqueci-senha render. Admin login works and redirects to /donaspainel. /pedidos, /saldo and /meus-simulados render. Admin Dashboard, Reembolso and Pedidos tabs are readable. An automated scan on 11 public pages at both widths found no horizontal overflow (scrollWidth equals viewport) and no amber/yellow colors except the intended StarRating stars. The admin panel still uses amber for its active tab, which is expected. Defects found: dark icons on blue squares (leftovers from amber-to-blue), a link with dark text on blue, buttons and inputs that did not get rounded-md, and a mobile layout issue on the auth pages.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "AuthShell bullet checks (/login, /cadastro, /esqueci-senha, desktop left panel)", "issue": "Check icon is text-slate-900 (#0f1c2e) on bg-blue-700, contrast 2.56. This was correct on the old amber-400 background and is now dark on blue.", "selector": "components/auth/AuthShell.jsx line 18 <Check className='... text-slate-900'>", "priority": "MEDIUM"},
+      {"component": "ResetPasswordPage icon tile", "issue": "KeyRound icon is text-slate-900 on bg-blue-700 (dark on blue). Found in code review; I did not open this page because it needs a reset code.", "selector": "pages/ResetPasswordPage.jsx line 70", "priority": "MEDIUM"},
+      {"component": "VerifyEmailPage icon tile", "issue": "MailCheck icon is text-slate-900 on bg-blue-700 (dark on blue). Found in code review only.", "selector": "pages/VerifyEmailPage.jsx line 56", "priority": "MEDIUM"},
+      {"component": "ApostilaDetailPage differentials list", "issue": "CheckCircle2 is text-slate-900 on bg-blue-700. This is latent: none of the current apostilas has differentials, so it could not be seen in the UI.", "selector": "pages/ApostilaDetailPage.jsx line 371-372 [data-testid=differential-*]", "priority": "LOW"},
+      {"component": "SimuladoResultPage 'Voltar para a prova' link (unfinished attempt)", "issue": "Link has bg-blue-700 and no text color, so it inherits dark body text and shows dark text on blue. It needs text-white. It also has no data-testid. Found in code review only.", "selector": "pages/SimuladoResultPage.jsx line 19", "priority": "MEDIUM"},
+      {"component": "Auth pages mobile header (390px)", "issue": "On /esqueci-senha the mobile Logo link is inline-block and the back-to-login link is inline-flex, so 'Voltar ao login' sits on the same line as the logo instead of below it. The cause is in AuthShell.jsx line 29 and was there before the redesign.", "selector": "[data-testid=back-to-login] next to AuthShell mobile logo", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Rounded-md consistency (computed border-radius 0px)", "issues": ["Some controls still have square corners (0px) while the inputs and CTAs next to them are 6px: buy-button and payment-method-pix/card on the detail page, login-submit / register-submit / forgot-submit, catalog-search, simulados-search, faq-search-input, and the faq-* accordion items. 'Iniciar simulado' on the simulado detail page and the PDF hero badge look square too."]},
+      {"screen": "Contrast nits", "issues": ["The free-badge-* 'Grátis' pill has white text on emerald-500, contrast 2.54 (home and /simulados).", "The coupon hint 'Dica: PRIMEIRO10 ou ESTUDA15' is slate-400 on slate-50, contrast 2.45 (detail page)."]},
+      {"screen": "Header", "issues": ["The header-search placeholder is cut off at 1280px ('Busque por concurso, cargo e'). When logged in it is cut much shorter ('Busque por con')."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Change text-slate-900 to text-white on icons inside bg-blue-700 tiles: AuthShell.jsx:18, ResetPasswordPage.jsx:70, VerifyEmailPage.jsx:56, ApostilaDetailPage.jsx:372",
+    "Add text-white (and a data-testid) to the 'Voltar para a prova' link in SimuladoResultPage.jsx:19",
+    "Add rounded-md to buy-button, payment-method buttons, auth submit buttons, catalog/simulados/faq search inputs and faq accordion items so the corners match",
+    "Optional: make the AuthShell mobile logo block-level (block or flex w-fit) so the back link drops below it; raise contrast of the 'Grátis' badge (emerald-600/700) and the coupon hint (slate-500)"
+  ],
+  "critical_code_review_comments": ["The amber-to-blue swap missed child elements that kept dark text/icons made for the old amber-400 background. Grep for 'bg-blue-700' tiles whose children are text-slate-900."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (not requested)", "frontend": "100% functional; 5 color/contrast defects plus minor design inconsistencies"},
+  "test_credentials": "admin@concursoaprova.com.br / Admin@2026! (from /app/memory/test_credentials.md) works",
+  "seed_data_creation": "None. Only read flows; the coupon was applied client-side and no order was created.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Visual redesign regression. All data-testids from the request are present. The scan scripts (computed-color amber and low-contrast checks, overflow check) were run in the browser_automation tool. Not visited: /prova exam, simulado result, reset-password, verify-email and PIX payment pages, because they need data or codes. The admin panel intentionally keeps amber accents."
+}

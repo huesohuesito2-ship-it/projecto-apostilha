@@ -44,7 +44,7 @@ export default function ForgotPasswordPage() {
           <input id="forgot-email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} data-testid="forgot-email-input" />
         </div>
 
-        <button type="submit" disabled={loading} className="w-full bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white font-bold py-4 mt-6 transition-colors flex items-center justify-center gap-2" data-testid="forgot-submit">
+        <button type="submit" disabled={loading} className="w-full bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white font-bold py-4 mt-6 transition-colors flex items-center justify-center gap-2 rounded-md" data-testid="forgot-submit">
           {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Enviando...</> : "Enviar código"}
         </button>
       </form>

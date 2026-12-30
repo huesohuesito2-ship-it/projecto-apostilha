@@ -13,7 +13,7 @@ export function SimuladoCard({ s, testid }) {
           <div className="flex items-center justify-between gap-2 min-h-[26px]">
             <span className="text-[10px] font-mono uppercase tracking-[0.2em]" style={{ color: p.accent }}>{s.organization || "Simulado"}</span>
             {s.price === 0 ? (
-              <span className="bg-emerald-500 text-white text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-1 rounded-md" data-testid={`free-badge-${s.id}`}>Grátis</span>
+              <span className="bg-emerald-700 text-white text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-1 rounded-md" data-testid={`free-badge-${s.id}`}>Grátis</span>
             ) : s.is_featured ? (
               <span className="bg-blue-700 text-white text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-1 inline-flex items-center gap-1 rounded-md"><Star className="h-3 w-3 fill-current" /> Destaque</span>
             ) : null}

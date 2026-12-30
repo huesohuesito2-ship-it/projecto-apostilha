@@ -102,7 +102,7 @@ export default function PaymentPixPage() {
                 <div className="mt-5">
                   <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500 mb-2">Código PIX (copia e cola)</div>
                   <div className="bg-slate-50 border border-slate-200 p-3 font-mono text-[11px] break-all max-h-24 overflow-auto" data-testid="pix-copy-paste">{order.pix_copy_paste}</div>
-                  <button onClick={copy} className="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 mt-3 transition-colors flex items-center justify-center gap-2" data-testid="copy-pix-button">
+                  <button onClick={copy} className="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 mt-3 transition-colors flex items-center justify-center gap-2 rounded-md" data-testid="copy-pix-button">
                     {copied ? <><CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Código copiado!</> : <><Copy className="h-4 w-4" aria-hidden="true" /> Copiar código PIX</>}
                   </button>
                 </div>
