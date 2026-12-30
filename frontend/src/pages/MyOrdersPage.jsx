@@ -117,7 +117,7 @@ export default function MyOrdersPage() {
                   <div className={`w-1.5 shrink-0 ${s.bar}`} aria-hidden="true" />
                   <div className="flex-1 p-5 sm:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500">
+                      <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] text-slate-500">
                         {isSim ? <ListChecks className="h-3.5 w-3.5" aria-hidden="true" /> : <Library className="h-3.5 w-3.5" aria-hidden="true" />}
                         {isSim ? "Simulado" : "Apostila"} · Pedido #{o.id.slice(0, 8)}
                       </div>
@@ -131,7 +131,7 @@ export default function MyOrdersPage() {
                       </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-3">
-                      <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 border text-[11px] font-mono uppercase tracking-wider font-bold ${s.color}`} data-testid={`order-status-${o.id}`}>
+                      <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 border text-xs font-mono uppercase tracking-wider font-bold ${s.color}`} data-testid={`order-status-${o.id}`}>
                         <s.icon className="h-3.5 w-3.5" aria-hidden="true" /> {s.label}
                       </div>
                       {o.status === "pending" && o.payment_method === "pix" && (
@@ -160,7 +160,7 @@ export default function MyOrdersPage() {
                         </>
                       )}
                       {o.status === "approved" && (refunds[o.id] ? (
-                        <span className="px-3 py-2 border border-slate-200 bg-slate-50 text-[11px] font-mono uppercase tracking-wider font-bold text-slate-600" data-testid={`refund-status-${o.id}`}>
+                        <span className="px-3 py-2 border border-slate-200 bg-slate-50 text-xs font-mono uppercase tracking-wider font-bold text-slate-600" data-testid={`refund-status-${o.id}`}>
                           Reembolso solicitado
                         </span>
                       ) : (
@@ -193,7 +193,7 @@ function SummaryCard({ icon: Icon, label, value, tone, testid }) {
     <div className="bg-white border border-slate-200 p-4 sm:p-5 shadow-[0_12px_24px_-16px_rgba(15,23,42,0.35)] rounded-md" data-testid={testid}>
       <Icon className={`h-5 w-5 ${tone}`} aria-hidden="true" />
       <div className="font-display font-black text-3xl text-slate-900 mt-2 leading-none">{value}</div>
-      <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500 mt-1.5">{label}</div>
+      <div className="text-xs font-mono uppercase tracking-wider text-slate-500 mt-1.5">{label}</div>
     </div>
   );
 }

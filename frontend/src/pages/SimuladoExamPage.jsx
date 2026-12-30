@@ -106,7 +106,7 @@ export default function SimuladoExamPage() {
       <header className="bg-slate-950 text-white sticky top-0 z-30 border-b-4 border-blue-600">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="min-w-0">
-            <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-blue-400">Prova em andamento</div>
+            <div className="text-xs font-mono uppercase tracking-[0.2em] text-blue-400">Prova em andamento</div>
             <div className="font-display font-bold break-words" data-testid="exam-title">{data.simulado.title}</div>
           </div>
           <div className="flex items-center gap-4">
@@ -168,7 +168,7 @@ export default function SimuladoExamPage() {
                 );
               })}
             </div>
-            <div className="flex flex-wrap gap-x-4 gap-y-1 mt-4 text-[11px] text-slate-500">
+            <div className="flex flex-wrap gap-x-4 gap-y-1 mt-4 text-xs text-slate-500">
               <span className="flex items-center gap-1.5"><span className="h-3 w-3 bg-slate-900" /> Respondida</span>
               <span className="flex items-center gap-1.5"><span className="h-3 w-3 bg-slate-100 border border-slate-300" /> Em branco</span>
               <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 bg-blue-700 rounded-full" /> Revisar</span>

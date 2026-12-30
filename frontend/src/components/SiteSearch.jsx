@@ -75,13 +75,13 @@ export function SiteSearch({ onNavigate, autoFocus = false, testid = "site-searc
           {empty && <div className="p-5 text-sm text-slate-600" data-testid={`${testid}-empty`}>Nada encontrado para “{q}”. Tente o nome do órgão (ex.: PM-GO) ou do cargo.</div>}
           {res.apostilas.length > 0 && (
             <div>
-              <div className="px-4 pt-3 pb-1 text-[10px] font-mono uppercase tracking-[0.16em] text-slate-500">Apostilas</div>
+              <div className="px-4 pt-3 pb-1 text-xs font-mono uppercase tracking-[0.16em] text-slate-500">Apostilas</div>
               {res.apostilas.map((a) => (
                 <Link key={a.id} to={apostilaPath(a)} onClick={done} className="flex items-center gap-3 px-4 py-2.5 hover:bg-blue-50" data-testid={`search-result-apostila-${a.id}`}>
                   <BookOpen className="h-4 w-4 text-blue-700 shrink-0" aria-hidden="true" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold text-slate-900 break-words" title={a.title}>{a.title}</span>
-                    <span className="block text-[11px] text-slate-500 break-words">{[a.organization, a.role_target, a.banca].filter(Boolean).join(" · ")}</span>
+                    <span className="block text-xs text-slate-500 break-words">{[a.organization, a.role_target, a.banca].filter(Boolean).join(" · ")}</span>
                   </span>
                   <span className="text-sm font-bold text-slate-900 shrink-0">{brl(a.price)}</span>
                 </Link>
@@ -90,7 +90,7 @@ export function SiteSearch({ onNavigate, autoFocus = false, testid = "site-searc
           )}
           {res.simulados.length > 0 && (
             <div className="border-t border-slate-100">
-              <div className="px-4 pt-3 pb-1 text-[10px] font-mono uppercase tracking-[0.16em] text-slate-500">Simulados</div>
+              <div className="px-4 pt-3 pb-1 text-xs font-mono uppercase tracking-[0.16em] text-slate-500">Simulados</div>
               {res.simulados.map((s) => (
                 <Link key={s.id} to={`/simulados/${s.id}`} onClick={done} className="flex items-center gap-3 px-4 py-2.5 hover:bg-blue-50" data-testid={`search-result-simulado-${s.id}`}>
                   <ListChecks className="h-4 w-4 text-blue-700 shrink-0" aria-hidden="true" />

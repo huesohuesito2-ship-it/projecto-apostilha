@@ -35,7 +35,7 @@ export function Logo({ variant = "full", theme = "light", className = "", showTa
           ConcursoAprova
         </div>
         {showTagline && (
-          <div className={`text-[10px] uppercase tracking-[0.25em] font-mono mt-1 ${taglineCls}`}>
+          <div className={`text-xs uppercase tracking-[0.25em] font-mono mt-1 ${taglineCls}`}>
             apostilas premium
           </div>
         )}
@@ -50,7 +50,7 @@ export function Logo({ variant = "full", theme = "light", className = "", showTa
       <span className="flex flex-col leading-tight">
         <span className={`font-display font-black text-base sm:text-2xl tracking-tight whitespace-nowrap ${titleCls}`}>ConcursoAprova</span>
         {showTagline && (
-          <span className={`hidden sm:block text-[10px] uppercase tracking-[0.2em] font-mono ${taglineCls}`}>apostilas premium</span>
+          <span className={`hidden sm:block text-xs uppercase tracking-[0.2em] font-mono ${taglineCls}`}>apostilas premium</span>
         )}
       </span>
     </span>

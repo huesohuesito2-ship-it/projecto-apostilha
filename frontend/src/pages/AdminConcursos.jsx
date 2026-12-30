@@ -87,14 +87,14 @@ function ConcursoForm({ initial, onClose, onSaved }) {
         </div>
         <p className="text-xs text-slate-500 -mt-2">Banca, status, data da prova e escolaridade valem para todas as apostilas do concurso (a menos que a apostila seja personalizada).</p>
         <div className="border border-sky-200 bg-sky-50/60 p-4" data-testid="concurso-editais-section">
-          <div className="text-sm font-bold text-slate-900 mb-1 flex items-center gap-1"><FileText className="h-4 w-4" /> Editais do concurso <span className="ml-2 text-[10px] font-mono uppercase tracking-wider bg-sky-600 text-white px-2 py-0.5">Grátis no site</span></div>
+          <div className="text-sm font-bold text-slate-900 mb-1 flex items-center gap-1"><FileText className="h-4 w-4" /> Editais do concurso <span className="ml-2 text-xs font-mono uppercase tracking-wider bg-sky-600 text-white px-2 py-0.5">Grátis no site</span></div>
           <p className="text-xs text-slate-600 mb-3">Aparecem na página de todas as apostilas deste concurso, para download sem pagamento. Dê um nome a cada PDF (ex.: “Edital de Abertura”, “Edital Consolidado”).</p>
           <ul className="space-y-2 mb-3">
             {editais.map((e) => (
               <li key={e.id} className="flex items-center gap-2 bg-white border border-slate-200 p-2 rounded-md" data-testid={`edital-item-${e.id}`}>
                 <FileText className="h-4 w-4 text-sky-600 shrink-0" aria-hidden="true" />
                 <input defaultValue={e.name} onBlur={(ev) => renameEdital(e, ev.target.value)} aria-label="Nome do edital" className={inp + " flex-1 min-w-0"} data-testid={`edital-name-${e.id}`} />
-                <span className="text-[11px] font-mono text-slate-500 hidden sm:block truncate max-w-[120px]" title={e.filename}>{e.filename}</span>
+                <span className="text-xs font-mono text-slate-500 hidden sm:block truncate max-w-[120px]" title={e.filename}>{e.filename}</span>
                 <button type="button" onClick={() => removeEdital(e)} aria-label="Remover edital" className="h-9 w-9 grid place-items-center text-red-600 hover:bg-red-50 shrink-0" data-testid={`edital-remove-${e.id}`}><Trash2 className="h-4 w-4" /></button>
               </li>
             ))}
@@ -102,7 +102,7 @@ function ConcursoForm({ initial, onClose, onSaved }) {
               <li key={pe.key} className="flex items-center gap-2 bg-blue-50 border border-blue-200 p-2" data-testid="edital-pending-item">
                 <FileText className="h-4 w-4 text-blue-700 shrink-0" aria-hidden="true" />
                 <input value={pe.name} onChange={(ev) => setPendingEditais((l) => l.map((x) => (x.key === pe.key ? { ...x, name: ev.target.value } : x)))} aria-label="Nome do edital" className={inp + " flex-1 min-w-0"} data-testid="edital-pending-name" />
-                <span className="text-[10px] font-mono uppercase text-blue-800 shrink-0">envia ao salvar</span>
+                <span className="text-xs font-mono uppercase text-blue-800 shrink-0">envia ao salvar</span>
                 <button type="button" onClick={() => setPendingEditais((l) => l.filter((x) => x.key !== pe.key))} aria-label="Descartar edital" className="h-9 w-9 grid place-items-center text-slate-500 hover:bg-white shrink-0"><X className="h-4 w-4" /></button>
               </li>
             ))}
@@ -169,7 +169,7 @@ export function ConcursosTab({ onAddApostila }) {
                 <BannerBackdrop concurso={c} />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 to-transparent" />
                 <BannerName concurso={c} bottom={4} />
-                {!c.is_published && <span className="absolute top-3 left-3 bg-slate-900 text-white text-[10px] font-mono uppercase px-2 py-1 inline-flex items-center gap-1"><EyeOff className="h-3 w-3" /> Oculto</span>}
+                {!c.is_published && <span className="absolute top-3 left-3 bg-slate-900 text-white text-xs font-mono uppercase px-2 py-1 inline-flex items-center gap-1"><EyeOff className="h-3 w-3" /> Oculto</span>}
               </div>
               <div className="p-4 flex-1 flex flex-col gap-3">
                 <div className="text-xs font-mono uppercase tracking-wider text-slate-500 inline-flex items-center gap-2"><Layers className="h-4 w-4 text-blue-700" /> {c.apostila_count} apostila(s){c.is_virtual && " · sem banner personalizado"}</div>

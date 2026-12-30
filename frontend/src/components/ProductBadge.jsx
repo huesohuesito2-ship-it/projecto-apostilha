@@ -5,7 +5,7 @@ export function ProductBadge({ badge, className = "", testid }) {
   if (!b) return null;
   return (
     <span
-      className={`inline-flex items-center text-[10px] font-mono uppercase tracking-[0.14em] font-bold px-2.5 py-1 ${b.cls} ${className}`}
+      className={`inline-flex items-center text-xs font-mono uppercase tracking-[0.14em] font-bold px-2.5 py-1 ${b.cls} ${className}`}
       data-testid={testid}
     >
       {b.label}

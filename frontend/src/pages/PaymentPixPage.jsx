@@ -66,7 +66,7 @@ export default function PaymentPixPage() {
     <div className="bg-slate-50 min-h-screen" data-testid="pix-payment-page">
       <section className="bg-slate-900 text-white py-10 border-b border-white/10">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <ol className="flex items-center gap-2 sm:gap-4 text-[10px] sm:text-xs font-mono uppercase tracking-wider mb-6" aria-label="Etapas da compra" data-testid="checkout-steps">
+          <ol className="flex items-center gap-2 sm:gap-4 text-xs sm:text-xs font-mono uppercase tracking-wider mb-6" aria-label="Etapas da compra" data-testid="checkout-steps">
             <li className="flex items-center gap-2 text-slate-400"><span className="h-6 w-6 grid place-items-center bg-emerald-500 text-white"><CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /></span>Pedido criado</li>
             <li className="h-px w-6 sm:w-12 bg-white/20" aria-hidden="true" />
             <li className="flex items-center gap-2 text-white" aria-current="step"><span className="h-6 w-6 grid place-items-center bg-blue-700 text-white font-bold">2</span>Pagamento</li>
@@ -87,11 +87,11 @@ export default function PaymentPixPage() {
               ) : (
                 <div className="aspect-square bg-slate-100 grid place-items-center text-slate-400 text-sm">QR code indisponível</div>
               )}
-              <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500 mt-3">QR Code · Pague em segundos</div>
+              <div className="text-xs font-mono uppercase tracking-wider text-slate-500 mt-3">QR Code · Pague em segundos</div>
             </div>
 
             <div>
-              <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500">Valor a pagar</div>
+              <div className="text-xs font-mono uppercase tracking-wider text-slate-500">Valor a pagar</div>
               <div className="font-display font-black text-4xl text-slate-900 leading-tight" data-testid="pix-amount">{brl(order.cash_amount ?? order.amount)}</div>
               <div className="inline-flex items-center gap-2 mt-3 bg-blue-50 border border-blue-200 text-blue-900 text-xs font-bold px-3 py-1.5" data-testid="pix-waiting">
                 <Clock className="h-3.5 w-3.5" aria-hidden="true" /> Aguardando pagamento
@@ -100,8 +100,8 @@ export default function PaymentPixPage() {
 
               {order.pix_copy_paste && (
                 <div className="mt-5">
-                  <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500 mb-2">Código PIX (copia e cola)</div>
-                  <div className="bg-slate-50 border border-slate-200 p-3 font-mono text-[11px] break-all max-h-24 overflow-auto" data-testid="pix-copy-paste">{order.pix_copy_paste}</div>
+                  <div className="text-xs font-mono uppercase tracking-wider text-slate-500 mb-2">Código PIX (copia e cola)</div>
+                  <div className="bg-slate-50 border border-slate-200 p-3 font-mono text-xs break-all max-h-24 overflow-auto" data-testid="pix-copy-paste">{order.pix_copy_paste}</div>
                   <button onClick={copy} className="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 mt-3 transition-colors flex items-center justify-center gap-2 rounded-md" data-testid="copy-pix-button">
                     {copied ? <><CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Código copiado!</> : <><Copy className="h-4 w-4" aria-hidden="true" /> Copiar código PIX</>}
                   </button>
@@ -110,7 +110,7 @@ export default function PaymentPixPage() {
             </div>
           </div>
 
-          <div className="mt-8 pt-5 border-t border-slate-200 flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-slate-500">
+          <div className="mt-8 pt-5 border-t border-slate-200 flex items-center justify-between text-xs font-mono uppercase tracking-wider text-slate-500">
             <span>Pedido #{order.id.slice(0, 8)}</span>
             <button onClick={fetch} className="hover:text-slate-900 inline-flex items-center gap-1" data-testid="refresh-status">
               <Loader2 className="h-3 w-3" aria-hidden="true" /> Atualizar status
@@ -120,14 +120,14 @@ export default function PaymentPixPage() {
 
         <aside className="lg:col-span-2 space-y-4">
           <div className="bg-white border border-slate-200 p-6 rounded-md" data-testid="order-summary">
-            <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500 mb-3">Resumo do pedido</div>
+            <div className="text-xs font-mono uppercase tracking-[0.2em] text-slate-500 mb-3">Resumo do pedido</div>
             <div className="font-display font-bold text-slate-900">{order.apostila_title}</div>
             {order.balance_used > 0 && <div className="mt-3 pt-3 border-t border-slate-100 flex justify-between text-sm" data-testid="order-balance-used"><span className="text-slate-500">Pago com saldo</span><span className="font-bold text-emerald-600">−{brl(order.balance_used)}</span></div>}
             <div className="mt-3 pt-3 border-t border-slate-100 flex justify-between text-sm"><span className="text-slate-500">{order.balance_used > 0 ? "Restante no PIX" : "Total"}</span><span className="font-bold text-slate-900">{brl(order.cash_amount ?? order.amount)}</span></div>
           </div>
 
           <div className="bg-white border border-slate-200 p-6 rounded-md">
-            <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500 mb-4">Como pagar</div>
+            <div className="text-xs font-mono uppercase tracking-[0.2em] text-slate-500 mb-4">Como pagar</div>
             <ol className="space-y-4">
               {STEPS.map((st, i) => (
                 <li key={i} className="flex gap-3" data-testid={`pix-step-${i + 1}`}>

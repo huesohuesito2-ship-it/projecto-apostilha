@@ -78,7 +78,7 @@ export default function LandingPage() {
         <div className="absolute inset-0 bg-grid-dark opacity-60"></div>
         <div className="absolute inset-0 bg-gradient-to-br from-slate-950 via-slate-900/95 to-slate-900/80"></div>
         <div className="absolute -right-32 top-1/2 -translate-y-1/2 h-[640px] w-[640px] rounded-full bg-blue-600/15 blur-3xl"></div>
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14 lg:py-20">
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-14 lg:pt-20 pb-8 lg:pb-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             <div className="lg:col-span-7 fade-up">
               <div className="inline-flex items-center gap-2 bg-blue-500/10 border border-blue-500/30 px-3 py-1 mb-6">
@@ -339,7 +339,7 @@ export default function LandingPage() {
           <div className="border border-emerald-200 bg-emerald-50/60 p-8 sm:p-10 flex flex-col sm:flex-row items-start gap-6">
             <div className="h-16 w-16 bg-emerald-600 grid place-items-center shrink-0"><RotateCcw className="h-8 w-8 text-white" aria-hidden="true" /></div>
             <div>
-              <div className="text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-emerald-700 mb-2">Garantia incondicional</div>
+              <div className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-emerald-700 mb-2">Garantia incondicional</div>
               <h2 className="font-display text-2xl lg:text-3xl font-black tracking-tight text-slate-900">7 dias para decidir, sem risco.</h2>
               <p className="text-slate-700 mt-3 leading-relaxed max-w-2xl">Se a apostila não atender suas expectativas, devolvemos o valor pago em até 7 dias após a compra, conforme o Código de Defesa do Consumidor. Sem burocracia.</p>
             </div>

@@ -20,7 +20,7 @@ function Field({ label, required, children, hint }) {
     <div>
       <label className="text-xs font-mono uppercase tracking-wider text-slate-500 block mb-1.5">{label}{required && <span className="text-red-600" aria-hidden="true"> *</span>}</label>
       {children}
-      {hint && <p className="text-[11px] text-slate-500 mt-1">{hint}</p>}
+      {hint && <p className="text-xs text-slate-500 mt-1">{hint}</p>}
     </div>
   );
 }
@@ -297,11 +297,11 @@ export default function ApostilaForm({ initial, onClose, onSaved, onAddAnother }
               ) : (
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm" data-testid="inherited-info">
                   {INFO.map(([k, label]) => (
-                    <div key={k}><dt className="text-[10px] font-mono uppercase tracking-wider text-slate-500">{label}</dt><dd className="font-semibold text-slate-800">{concurso?.[k] || <span className="text-slate-400 font-normal">não informado</span>}</dd></div>
+                    <div key={k}><dt className="text-xs font-mono uppercase tracking-wider text-slate-500">{label}</dt><dd className="font-semibold text-slate-800">{concurso?.[k] || <span className="text-slate-400 font-normal">não informado</span>}</dd></div>
                   ))}
                 </dl>
               )}
-              {!isNewConcurso && !form.info_custom && <p className="text-[11px] text-slate-500 mt-3">Edite estes dados na aba Concursos → Editar para valer em todas as apostilas.</p>}
+              {!isNewConcurso && !form.info_custom && <p className="text-xs text-slate-500 mt-3">Edite estes dados na aba Concursos → Editar para valer em todas as apostilas.</p>}
             </div>
           )}
 
@@ -350,7 +350,7 @@ export default function ApostilaForm({ initial, onClose, onSaved, onAddAnother }
                 {coverPreview || coverUrl
                   ? <img src={coverPreview || `${process.env.REACT_APP_BACKEND_URL}${coverUrl}`} alt="Capa da apostila" className="w-full aspect-[3/2] object-cover border border-slate-200 mb-2" />
                   : <div className="aspect-[3/2] bg-slate-100 grid place-items-center text-slate-400 text-xs mb-2">Sem capa</div>}
-                {pendingCover && <p className="text-[11px] text-blue-800 mb-2" data-testid="pending-cover">Será enviada ao criar: {pendingCover.name}</p>}
+                {pendingCover && <p className="text-xs text-blue-800 mb-2" data-testid="pending-cover">Será enviada ao criar: {pendingCover.name}</p>}
               </Upload2>
               <Upload2 icon={<FileText className="h-4 w-4" />} title="PDF" accept="application/pdf" testid="pdf" filled={!!(pdfName || pendingPdf)} onPick={pickPdf} onRemove={removePdf}>
                 <div className={`aspect-[3/2] border ${pdfName ? "border-emerald-200 bg-emerald-50" : pendingPdf ? "border-blue-200 bg-blue-50" : "bg-slate-100 border-slate-200"} grid place-items-center text-xs mb-2 px-3 text-center`}>

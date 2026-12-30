@@ -5,6 +5,7 @@ ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
 import os
+import re
 import logging
 import uuid
 import asyncio
@@ -324,6 +325,16 @@ class ApostilaIn(BaseModel):
     faq: List[dict] = []                   # [{q, a}]
     info_custom: bool = False              # True = banca/edital/prova/escolaridade próprios (não herda do concurso)
     manual_fields: List[str] = []          # campos automáticos sobrescritos à mão: pages, modules_count, last_update
+
+
+class SiteContactIn(BaseModel):
+    support_email: str = Field("", max_length=120)
+    whatsapp: str = Field("", max_length=40)
+    company: str = Field("", max_length=160)
+    instagram: str = Field("", max_length=120)
+
+
+SITE_CONTACT_FIELDS = ("support_email", "whatsapp", "company", "instagram")
 
 
 class ApostilaDefaultsIn(BaseModel):
@@ -904,6 +915,30 @@ async def put_apostila_defaults(payload: ApostilaDefaultsIn, _: dict = Depends(r
     data = {"bonus_items": clean(payload.bonus_items), "differentials": clean(payload.differentials)}
     await db.app_settings.update_one({"id": "apostila_defaults"}, {"$set": data}, upsert=True)
     return data
+
+
+async def _read_site_contact() -> dict:
+    doc = await db.app_settings.find_one({"id": "site_contact"}, {"_id": 0}) or {}
+    return {k: str(doc.get(k, "") or "") for k in SITE_CONTACT_FIELDS}
+
+
+@api_router.get("/admin/settings/site-contact")
+async def get_site_contact_admin(_: dict = Depends(require_admin)):
+    return await _read_site_contact()
+
+
+@api_router.put("/admin/settings/site-contact")
+async def put_site_contact(payload: SiteContactIn, _: dict = Depends(require_admin)):
+    data = {k: getattr(payload, k).strip() for k in SITE_CONTACT_FIELDS}
+    if data["support_email"] and not re.fullmatch(r"[^@\s<>\"']+@[^@\s<>\"']+\.[^@\s<>\"']+", data["support_email"]):
+        raise HTTPException(status_code=400, detail="E-mail de suporte inválido")
+    await db.app_settings.update_one({"id": "site_contact"}, {"$set": data}, upsert=True)
+    return data
+
+
+@api_router.get("/public/site-contact")
+async def get_site_contact_public():
+    return await _read_site_contact()
 
 
 @api_router.post("/admin/apostilas/{apostila_id}/toggle-pinned")
@@ -1494,9 +1529,10 @@ async def _decide_refund(refund_id: str, decision: str, background_tasks: Backgr
         html = email_template("Reembolso aprovado", body)
     else:
         subject = f"Reembolso recusado — {req['product']}"
+        support = (await _read_site_contact())["support_email"]
+        help_line = f"<p>Se tiver dúvidas, responda a este e-mail ou escreva para {html_escape(support)}.</p>" if support else ""
         body = (f"<p>Olá {name},</p><p>Analisamos seu pedido de reembolso de <strong>{product}</strong> e, infelizmente, "
-                f"ele foi <strong>recusado</strong>.</p><p>Se tiver dúvidas, responda a este e-mail ou escreva para "
-                f"suporte@concursoaprova.com.br.</p>")
+                f"ele foi <strong>recusado</strong>.</p>{help_line}")
         html = email_template("Reembolso recusado", body, "Ver meus pedidos", f"{front}/pedidos")
     background_tasks.add_task(send_email, req["user_email"], subject, html)
     return {"ok": True, "status": new_status}
@@ -1749,7 +1785,7 @@ async def root():
 # Seed sample data on startup
 # ─────────────────────────────────────────────────────────────────────────────
 SAMPLE_APOSTILAS = [
-    {"title": "PM-GO Soldado 2026 — Apostila Completa", "subtitle": "Tudo que cai na prova, organizado por banca",
+    {"title": "PM-GO Soldado 2026 — Apostila Completa", "subtitle": "Da teoria ao simulado final",
      "organization": "PM-GO", "role_target": "Soldado",
      "description": "Apostila completíssima com toda a teoria, jurisprudência atualizada, questões comentadas e simulados para o concurso de Soldado da Polícia Militar de Goiás. Conteúdo alinhado ao último edital, com foco em alta performance.",
      "summary": ["Língua Portuguesa — gramática e interpretação", "Matemática e Raciocínio Lógico",

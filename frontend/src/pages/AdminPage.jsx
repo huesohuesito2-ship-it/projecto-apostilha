@@ -8,6 +8,7 @@ import {
 import { Link, useNavigate } from "react-router-dom";
 import { paletteFor } from "@/components/CoverArt";
 import { Logo } from "@/components/Logo";
+import { invalidateSiteContact } from "@/lib/siteContact";
 import { SimuladosTab } from "@/pages/AdminSimulados";
 import { ConcursosTab } from "@/pages/AdminConcursos";
 import { ListChecks, Copy, Pin, ExternalLink, Layers } from "lucide-react";
@@ -51,7 +52,7 @@ export default function AdminPage() {
             <img src="/brand/logo.png" alt="ConcursoAprova" className="h-14 w-14 object-contain" style={{ filter: "brightness(0) invert(1)" }} />
             <div>
               <div className="font-display font-black tracking-tight text-white text-lg">Admin</div>
-              <div className="text-[10px] font-mono uppercase tracking-[0.15em] text-slate-400">ConcursoAprova</div>
+              <div className="text-xs font-mono uppercase tracking-[0.15em] text-slate-400">ConcursoAprova</div>
             </div>
           </Link>
         </div>
@@ -81,7 +82,7 @@ export default function AdminPage() {
         {TABS.map((t) => (
           <button key={t.id} onClick={() => setTab(t.id)} aria-label={t.label} data-testid={`mobile-tab-${t.id}`} className={`shrink-0 min-w-[76px] py-2.5 px-2 flex flex-col items-center gap-1 ${tab === t.id ? "text-blue-400" : "text-slate-400"}`}>
             <t.icon className="h-5 w-5" />
-            <span className="text-[10px] font-semibold leading-none">{t.label}</span>
+            <span className="text-xs font-semibold leading-none">{t.label}</span>
           </button>
         ))}
       </div>
@@ -135,7 +136,7 @@ function DashboardTab() {
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
         {cards.map((c, i) => (
           <div key={i} className="bg-white border border-slate-200 p-5 rounded-md" data-testid={`kpi-${i}`}>
-            <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500">{c.label}</div>
+            <div className="text-xs font-mono uppercase tracking-[0.2em] text-slate-500">{c.label}</div>
             <div className={`font-display font-black text-3xl mt-2 ${c.color}`}>{c.value}</div>
           </div>
         ))}
@@ -302,11 +303,11 @@ function ApostilasTab({ prefillOrg, onPrefillUsed }) {
                   <span className="text-slate-700 font-mono text-xs uppercase tracking-wider">{a.organization}</span>
                   <ProductBadge badge={a.badge} />
                   {a.is_published
-                    ? <span className="text-[10px] font-mono uppercase tracking-wider bg-emerald-100 text-emerald-700 px-2 py-1">Publicada</span>
-                    : <span className="text-[10px] font-mono uppercase tracking-wider bg-slate-100 text-slate-600 px-2 py-1">Rascunho</span>}
-                  {a.pdf_filename ? <span className="inline-flex items-center gap-1 text-[10px] font-mono text-emerald-700"><CheckCircle2 className="h-3 w-3" /> PDF</span> : <span className="inline-flex items-center gap-1 text-[10px] font-mono text-slate-400"><XCircle className="h-3 w-3" /> sem PDF</span>}
+                    ? <span className="text-xs font-mono uppercase tracking-wider bg-emerald-100 text-emerald-700 px-2 py-1">Publicada</span>
+                    : <span className="text-xs font-mono uppercase tracking-wider bg-slate-100 text-slate-600 px-2 py-1">Rascunho</span>}
+                  {a.pdf_filename ? <span className="inline-flex items-center gap-1 text-xs font-mono text-emerald-700"><CheckCircle2 className="h-3 w-3" /> PDF</span> : <span className="inline-flex items-center gap-1 text-xs font-mono text-slate-400"><XCircle className="h-3 w-3" /> sem PDF</span>}
                 </div>
-                {a.org_slug && <div className="text-[11px] font-mono text-slate-500 mt-2 break-all">{apostilaPath(a)}</div>}
+                {a.org_slug && <div className="text-xs font-mono text-slate-500 mt-2 break-all">{apostilaPath(a)}</div>}
                 <div className="flex items-end justify-between mt-3">
                   <div>
                     {a.original_price > a.price && <div className="text-xs text-slate-400 line-through">{brl(a.original_price)}</div>}
@@ -326,16 +327,16 @@ function ApostilasTab({ prefillOrg, onPrefillUsed }) {
           {filtered.length === 0 && <div className="text-center py-10 text-slate-500 bg-white border border-slate-200 rounded-md">Nenhuma apostila encontrada.</div>}
         </div>
         <div className="hidden md:block bg-white border border-slate-200 overflow-x-auto rounded-md">
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[720px] text-sm">
             <thead className="bg-slate-50 border-b border-slate-200">
               <tr>
-                <th className="text-left px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">Título</th>
-                <th className="text-left px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">Concurso</th>
-                <th className="text-left px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">Preço</th>
-                <th className="text-left px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">Status</th>
-                <th className="text-left px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">Destaque</th>
-                <th className="text-left px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">PDF</th>
-                <th className="text-right px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">Ações</th>
+                <th className="text-left px-4 py-3 font-mono text-xs uppercase tracking-wider text-slate-500">Título</th>
+                <th className="text-left px-4 py-3 font-mono text-xs uppercase tracking-wider text-slate-500">Concurso</th>
+                <th className="text-left px-4 py-3 font-mono text-xs uppercase tracking-wider text-slate-500">Preço</th>
+                <th className="text-left px-4 py-3 font-mono text-xs uppercase tracking-wider text-slate-500">Status</th>
+                <th className="text-left px-4 py-3 font-mono text-xs uppercase tracking-wider text-slate-500">Destaque</th>
+                <th className="text-left px-4 py-3 font-mono text-xs uppercase tracking-wider text-slate-500">PDF</th>
+                <th className="text-right px-4 py-3 font-mono text-xs uppercase tracking-wider text-slate-500">Ações</th>
               </tr>
             </thead>
             <tbody>
@@ -348,7 +349,7 @@ function ApostilasTab({ prefillOrg, onPrefillUsed }) {
                     <div className="flex flex-wrap items-center gap-2 mt-1">
                       <ProductBadge badge={a.badge} />
                       {a.org_slug && (
-                        <Link to={apostilaPath(a)} target="_blank" className="inline-flex items-center gap-1 text-[11px] font-mono text-slate-500 hover:text-blue-700" data-testid={`product-url-${a.id}`}>
+                        <Link to={apostilaPath(a)} target="_blank" className="inline-flex items-center gap-1 text-xs font-mono text-slate-500 hover:text-blue-700" data-testid={`product-url-${a.id}`}>
                           {apostilaPath(a)} <ExternalLink className="h-3 w-3" />
                         </Link>
                       )}
@@ -366,8 +367,8 @@ function ApostilasTab({ prefillOrg, onPrefillUsed }) {
                   </td>
                   <td className="px-4 py-3">
                     {a.is_published
-                      ? <span className="text-[10px] font-mono uppercase tracking-wider bg-emerald-100 text-emerald-700 px-2 py-1">Publicada</span>
-                      : <span className="text-[10px] font-mono uppercase tracking-wider bg-slate-100 text-slate-600 px-2 py-1">Rascunho</span>
+                      ? <span className="text-xs font-mono uppercase tracking-wider bg-emerald-100 text-emerald-700 px-2 py-1">Publicada</span>
+                      : <span className="text-xs font-mono uppercase tracking-wider bg-slate-100 text-slate-600 px-2 py-1">Rascunho</span>
                     }
                   </td>
                   <td className="px-4 py-3">
@@ -376,7 +377,7 @@ function ApostilasTab({ prefillOrg, onPrefillUsed }) {
                         await api.post(`/admin/apostilas/${a.id}/toggle-featured`);
                         load();
                       }}
-                      className={`inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider px-2 py-1 transition-colors ${a.is_featured ? "bg-blue-700 hover:bg-blue-800 text-white" : "bg-slate-100 hover:bg-blue-50 text-slate-500 hover:text-blue-800"}`}
+                      className={`inline-flex items-center gap-1 text-xs font-mono uppercase tracking-wider px-2 py-1 transition-colors ${a.is_featured ? "bg-blue-700 hover:bg-blue-800 text-white" : "bg-slate-100 hover:bg-blue-50 text-slate-500 hover:text-blue-800"}`}
                       data-testid={`toggle-featured-${a.id}`}
                       title={a.is_featured ? "Clique para REMOVER dos destaques" : "Clique para MARCAR como destaque"}
                     >
@@ -384,7 +385,7 @@ function ApostilasTab({ prefillOrg, onPrefillUsed }) {
                     </button>
                     <button
                       onClick={() => togglePinned(a.id)}
-                      className={`mt-1 inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider px-2 py-1 transition-colors ${a.is_pinned ? "bg-slate-900 hover:bg-black text-white" : "bg-slate-100 hover:bg-slate-200 text-slate-500"}`}
+                      className={`mt-1 inline-flex items-center gap-1 text-xs font-mono uppercase tracking-wider px-2 py-1 transition-colors ${a.is_pinned ? "bg-slate-900 hover:bg-black text-white" : "bg-slate-100 hover:bg-slate-200 text-slate-500"}`}
                       data-testid={`toggle-pinned-${a.id}`}
                       title={a.is_pinned ? "Remover do topo da página inicial" : "Fixar no topo da página inicial"}
                     >
@@ -482,16 +483,16 @@ function OrdersTab() {
       </div>
       {loading ? <Loader2 className="h-6 w-6 animate-spin text-slate-400" /> : (
         <div className="bg-white border border-slate-200 overflow-x-auto rounded-md">
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[720px] text-sm">
             <thead className="bg-slate-50 border-b border-slate-200">
               <tr>
-                <th className="text-left px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">Pedido</th>
-                <th className="text-left px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">Cliente</th>
-                <th className="text-left px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">Apostila</th>
-                <th className="text-left px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">Método</th>
-                <th className="text-left px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">Valor</th>
-                <th className="text-left px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">Status</th>
-                <th className="text-right px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">Ações</th>
+                <th className="text-left px-4 py-3 font-mono text-xs uppercase tracking-wider text-slate-500">Pedido</th>
+                <th className="text-left px-4 py-3 font-mono text-xs uppercase tracking-wider text-slate-500">Cliente</th>
+                <th className="text-left px-4 py-3 font-mono text-xs uppercase tracking-wider text-slate-500">Apostila</th>
+                <th className="text-left px-4 py-3 font-mono text-xs uppercase tracking-wider text-slate-500">Método</th>
+                <th className="text-left px-4 py-3 font-mono text-xs uppercase tracking-wider text-slate-500">Valor</th>
+                <th className="text-left px-4 py-3 font-mono text-xs uppercase tracking-wider text-slate-500">Status</th>
+                <th className="text-right px-4 py-3 font-mono text-xs uppercase tracking-wider text-slate-500">Ações</th>
               </tr>
             </thead>
             <tbody>
@@ -503,7 +504,7 @@ function OrdersTab() {
                   <td className="px-4 py-3 text-slate-700 uppercase text-xs font-mono">{o.payment_method}</td>
                   <td className="px-4 py-3 text-slate-900 font-bold">{brl(o.amount)}</td>
                   <td className="px-4 py-3">
-                    <span className={`text-[10px] font-mono uppercase tracking-wider px-2 py-1 ${
+                    <span className={`text-xs font-mono uppercase tracking-wider px-2 py-1 ${
                       o.status === "approved" ? "bg-emerald-100 text-emerald-700" :
                       o.status === "pending" ? "bg-blue-50 text-blue-800" : "bg-red-100 text-red-700"
                     }`}>{o.status}</span>
@@ -627,14 +628,14 @@ function CouponsTab() {
             <SummaryStat label="Desconto concedido" value={brl(summary.reduce((a, s) => a + (s.total_discount || 0), 0))} />
           </div>
           <div className="overflow-x-auto -mx-5 px-5">
-            <table className="w-full text-sm">
+            <table className="w-full min-w-[720px] text-sm">
               <thead className="bg-slate-50 border-y border-slate-200">
                 <tr>
-                  <th className="text-left px-3 py-2 font-mono text-[10px] uppercase tracking-wider text-slate-500">Código</th>
-                  <th className="text-right px-3 py-2 font-mono text-[10px] uppercase tracking-wider text-slate-500">Pedidos</th>
-                  <th className="text-right px-3 py-2 font-mono text-[10px] uppercase tracking-wider text-slate-500">Aprovados</th>
-                  <th className="text-right px-3 py-2 font-mono text-[10px] uppercase tracking-wider text-slate-500">Desconto</th>
-                  <th className="text-right px-3 py-2 font-mono text-[10px] uppercase tracking-wider text-slate-500">Receita</th>
+                  <th className="text-left px-3 py-2 font-mono text-xs uppercase tracking-wider text-slate-500">Código</th>
+                  <th className="text-right px-3 py-2 font-mono text-xs uppercase tracking-wider text-slate-500">Pedidos</th>
+                  <th className="text-right px-3 py-2 font-mono text-xs uppercase tracking-wider text-slate-500">Aprovados</th>
+                  <th className="text-right px-3 py-2 font-mono text-xs uppercase tracking-wider text-slate-500">Desconto</th>
+                  <th className="text-right px-3 py-2 font-mono text-xs uppercase tracking-wider text-slate-500">Receita</th>
                 </tr>
               </thead>
               <tbody>
@@ -699,15 +700,15 @@ function CouponsTab() {
 
       {loading ? <Loader2 className="h-6 w-6 animate-spin text-slate-400" /> : (
         <div className="bg-white border border-slate-200 overflow-x-auto rounded-md">
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[720px] text-sm">
             <thead className="bg-slate-50 border-b border-slate-200">
               <tr>
-                <th className="text-left px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">Código</th>
-                <th className="text-left px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">Desconto</th>
-                <th className="text-left px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">Validade</th>
-                <th className="text-left px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">Usos</th>
-                <th className="text-left px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">Status</th>
-                <th className="text-right px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">Ações</th>
+                <th className="text-left px-4 py-3 font-mono text-xs uppercase tracking-wider text-slate-500">Código</th>
+                <th className="text-left px-4 py-3 font-mono text-xs uppercase tracking-wider text-slate-500">Desconto</th>
+                <th className="text-left px-4 py-3 font-mono text-xs uppercase tracking-wider text-slate-500">Validade</th>
+                <th className="text-left px-4 py-3 font-mono text-xs uppercase tracking-wider text-slate-500">Usos</th>
+                <th className="text-left px-4 py-3 font-mono text-xs uppercase tracking-wider text-slate-500">Status</th>
+                <th className="text-right px-4 py-3 font-mono text-xs uppercase tracking-wider text-slate-500">Ações</th>
               </tr>
             </thead>
             <tbody>
@@ -718,7 +719,7 @@ function CouponsTab() {
                   <td className="px-4 py-3 text-slate-700">{c.discount_type === "percent" ? `${c.discount_value}%` : brl(c.discount_value)}</td>
                   <td className="px-4 py-3 text-slate-500 text-xs">{c.valid_until ? new Date(c.valid_until).toLocaleDateString("pt-BR") : "—"}</td>
                   <td className="px-4 py-3 text-slate-700">{c.used_count}{c.max_uses > 0 ? ` / ${c.max_uses}` : ""}</td>
-                  <td className="px-4 py-3">{c.is_active ? <span className="text-[10px] font-mono uppercase tracking-wider bg-emerald-100 text-emerald-700 px-2 py-1">Ativo</span> : <span className="text-[10px] font-mono uppercase tracking-wider bg-slate-100 text-slate-600 px-2 py-1">Inativo</span>}</td>
+                  <td className="px-4 py-3">{c.is_active ? <span className="text-xs font-mono uppercase tracking-wider bg-emerald-100 text-emerald-700 px-2 py-1">Ativo</span> : <span className="text-xs font-mono uppercase tracking-wider bg-slate-100 text-slate-600 px-2 py-1">Inativo</span>}</td>
                   <td className="px-4 py-3 text-right whitespace-nowrap">
                     <button onClick={() => openUsage(c)} className="text-slate-700 hover:text-blue-700 h-10 w-10 inline-grid place-items-center" title="Ver histórico de uso" data-testid={`usage-coupon-${c.id}`}><BarChart3 className="h-4 w-4 inline" /></button>
                     <button onClick={() => startEdit(c)} className="text-slate-700 hover:text-blue-700 h-10 w-10 inline-grid place-items-center" data-testid={`edit-coupon-${c.id}`}><Pencil className="h-4 w-4" /></button>
@@ -807,13 +808,13 @@ function UsersTab() {
   return (
     <div data-testid="users-tab">
       <div className="bg-white border border-slate-200 overflow-x-auto rounded-md">
-        <table className="w-full text-sm">
+        <table className="w-full min-w-[720px] text-sm">
           <thead className="bg-slate-50 border-b border-slate-200">
             <tr>
-              <th className="text-left px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">Nome</th>
-              <th className="text-left px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">E-mail</th>
-              <th className="text-left px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">Tipo</th>
-              <th className="text-left px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">Cadastro</th>
+              <th className="text-left px-4 py-3 font-mono text-xs uppercase tracking-wider text-slate-500">Nome</th>
+              <th className="text-left px-4 py-3 font-mono text-xs uppercase tracking-wider text-slate-500">E-mail</th>
+              <th className="text-left px-4 py-3 font-mono text-xs uppercase tracking-wider text-slate-500">Tipo</th>
+              <th className="text-left px-4 py-3 font-mono text-xs uppercase tracking-wider text-slate-500">Cadastro</th>
             </tr>
           </thead>
           <tbody>
@@ -821,7 +822,7 @@ function UsersTab() {
               <tr key={u.id} className="border-b border-slate-100">
                 <td className="px-4 py-3 font-bold text-slate-900">{u.name}</td>
                 <td className="px-4 py-3 text-slate-700">{u.email}</td>
-                <td className="px-4 py-3"><span className={`text-[10px] font-mono uppercase tracking-wider px-2 py-1 ${u.role === "admin" ? "bg-blue-50 text-blue-800" : "bg-slate-100 text-slate-700"}`}>{u.role}</span></td>
+                <td className="px-4 py-3"><span className={`text-xs font-mono uppercase tracking-wider px-2 py-1 ${u.role === "admin" ? "bg-blue-50 text-blue-800" : "bg-slate-100 text-slate-700"}`}>{u.role}</span></td>
                 <td className="px-4 py-3 text-slate-500 text-xs">{new Date(u.created_at).toLocaleDateString("pt-BR")}</td>
               </tr>
             ))}
@@ -887,11 +888,49 @@ function ConfigTab() {
         </button>
       </div>
 
+      <SiteContactCard />
       <ApostilaDefaultsCard />
 
       <div className="bg-blue-50 border border-blue-200 p-5 mt-6 text-sm text-blue-900">
         <strong>💡 Dica:</strong> Para configurar webhooks no Mercado Pago, use a URL <code className="bg-white px-2 py-0.5 font-mono text-xs break-all">{process.env.REACT_APP_BACKEND_URL}/api/webhooks/mercadopago</code> no painel de notificações da sua aplicação MP.
       </div>
+    </div>
+  );
+}
+
+function SiteContactCard() {
+  const [f, setF] = useState({ support_email: "", whatsapp: "", company: "", instagram: "" });
+  const [msg, setMsg] = useState("");
+  const [err, setErr] = useState("");
+  const [saving, setSaving] = useState(false);
+  useEffect(() => { api.get("/admin/settings/site-contact").then((r) => setF((p) => ({ ...p, ...r.data }))).catch(() => {}); }, []);
+  const save = async () => {
+    setSaving(true); setMsg(""); setErr("");
+    try {
+      await api.put("/admin/settings/site-contact", f);
+      invalidateSiteContact();
+      setMsg("✓ Contato salvo. Aparece no rodapé e no FAQ do site.");
+    } catch (e) {
+      setErr("Erro: " + formatApiError(e.response?.data?.detail));
+    } finally { setSaving(false); }
+  };
+  const inp = "w-full px-3 py-2 border border-slate-300 focus:border-slate-900 focus:outline-none text-sm rounded-md";
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  return (
+    <div className="bg-white border border-slate-200 p-6 mt-6 rounded-md" data-testid="site-contact-card">
+      <h3 className="font-display font-bold text-xl text-slate-900">Contato do site</h3>
+      <p className="text-sm text-slate-600 mt-2">Aparece no rodapé e no FAQ. Campo vazio não é exibido no site.</p>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
+        <Field label="E-mail de suporte"><input type="email" value={f.support_email} onChange={set("support_email")} placeholder="suporte@seudominio.com.br" className={inp} data-testid="contact-email" /></Field>
+        <Field label="WhatsApp (com DDD)"><input value={f.whatsapp} onChange={set("whatsapp")} placeholder="62 99999-9999" className={inp} data-testid="contact-whatsapp" /></Field>
+        <Field label="CNPJ / razão social"><input value={f.company} onChange={set("company")} placeholder="Razão Social LTDA · CNPJ 00.000.000/0001-00" className={inp} data-testid="contact-company" /></Field>
+        <Field label="Instagram"><input value={f.instagram} onChange={set("instagram")} placeholder="@seuperfil" className={inp} data-testid="contact-instagram" /></Field>
+      </div>
+      {msg && <div className="mt-4 text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 px-4 py-3" data-testid="contact-msg">{msg}</div>}
+      {err && <div className="mt-4 text-sm text-red-700 bg-red-50 border border-red-200 px-4 py-3" data-testid="contact-error">{err}</div>}
+      <button onClick={save} disabled={saving} className="bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-3 mt-5 inline-flex items-center gap-2 transition-colors rounded-md" data-testid="save-contact">
+        {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Salvar contato
+      </button>
     </div>
   );
 }
@@ -1004,10 +1043,10 @@ function EmailTab() {
   if (loading) return <Loader2 className="h-6 w-6 animate-spin text-slate-400" />;
 
   const sourceBadge = meta.source === "db"
-    ? <span className="text-[10px] font-mono uppercase tracking-wider bg-emerald-100 text-emerald-700 px-2 py-1">Painel admin</span>
+    ? <span className="text-xs font-mono uppercase tracking-wider bg-emerald-100 text-emerald-700 px-2 py-1">Painel admin</span>
     : meta.source === "env"
-      ? <span className="text-[10px] font-mono uppercase tracking-wider bg-blue-100 text-blue-700 px-2 py-1">.env</span>
-      : <span className="text-[10px] font-mono uppercase tracking-wider bg-slate-100 text-slate-600 px-2 py-1">Não configurado</span>;
+      ? <span className="text-xs font-mono uppercase tracking-wider bg-blue-100 text-blue-700 px-2 py-1">.env</span>
+      : <span className="text-xs font-mono uppercase tracking-wider bg-slate-100 text-slate-600 px-2 py-1">Não configurado</span>;
 
   return (
     <div className="max-w-2xl" data-testid="email-tab">
@@ -1020,7 +1059,7 @@ function EmailTab() {
           </div>
           <div className="flex flex-col items-end gap-2">
             {sourceBadge}
-            {meta.configured && <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500">Ativo</span>}
+            {meta.configured && <span className="text-xs font-mono uppercase tracking-wider text-slate-500">Ativo</span>}
           </div>
         </div>
 
@@ -1084,7 +1123,7 @@ function EmailTab() {
 function SummaryStat({ label, value }) {
   return (
     <div className="bg-slate-50 border border-slate-200 p-3" data-testid={`summary-stat-${label}`}>
-      <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500">{label}</div>
+      <div className="text-xs font-mono uppercase tracking-wider text-slate-500">{label}</div>
       <div className="font-display font-bold text-xl text-slate-900 mt-1">{value}</div>
     </div>
   );
@@ -1112,22 +1151,22 @@ function CouponUsagePanel({ data, onClose }) {
         <div className="text-center text-sm text-slate-500 py-6">Nenhum pedido usou este cupom ainda.</div>
       ) : (
         <div className="overflow-x-auto bg-white border border-slate-200 rounded-md">
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[720px] text-sm">
             <thead className="bg-slate-50 border-b border-slate-200">
               <tr>
-                <th className="text-left px-3 py-2 font-mono text-[10px] uppercase tracking-wider text-slate-500">Data</th>
-                <th className="text-left px-3 py-2 font-mono text-[10px] uppercase tracking-wider text-slate-500">Cliente</th>
-                <th className="text-left px-3 py-2 font-mono text-[10px] uppercase tracking-wider text-slate-500">Apostila</th>
-                <th className="text-right px-3 py-2 font-mono text-[10px] uppercase tracking-wider text-slate-500">Valor</th>
-                <th className="text-right px-3 py-2 font-mono text-[10px] uppercase tracking-wider text-slate-500">Desconto</th>
-                <th className="text-left px-3 py-2 font-mono text-[10px] uppercase tracking-wider text-slate-500">Status</th>
+                <th className="text-left px-3 py-2 font-mono text-xs uppercase tracking-wider text-slate-500">Data</th>
+                <th className="text-left px-3 py-2 font-mono text-xs uppercase tracking-wider text-slate-500">Cliente</th>
+                <th className="text-left px-3 py-2 font-mono text-xs uppercase tracking-wider text-slate-500">Apostila</th>
+                <th className="text-right px-3 py-2 font-mono text-xs uppercase tracking-wider text-slate-500">Valor</th>
+                <th className="text-right px-3 py-2 font-mono text-xs uppercase tracking-wider text-slate-500">Desconto</th>
+                <th className="text-left px-3 py-2 font-mono text-xs uppercase tracking-wider text-slate-500">Status</th>
               </tr>
             </thead>
             <tbody>
               {orders.map((o) => (
                 <tr key={o.id} className="border-b border-slate-100" data-testid={`usage-order-${o.id}`}>
                   <td className="px-3 py-2 text-xs text-slate-500">{new Date(o.created_at).toLocaleString("pt-BR")}</td>
-                  <td className="px-3 py-2 text-slate-700">{o.user_name || o.user_email}<div className="text-[10px] text-slate-500">{o.user_email}</div></td>
+                  <td className="px-3 py-2 text-slate-700">{o.user_name || o.user_email}<div className="text-xs text-slate-500">{o.user_email}</div></td>
                   <td className="px-3 py-2 text-slate-700 max-w-xs break-words" title={o.apostila_title}>{o.apostila_title}</td>
                   <td className="px-3 py-2 text-right text-slate-900 font-bold">{brl(o.amount)}</td>
                   <td className="px-3 py-2 text-right text-blue-800">{brl(o.discount_amount)}</td>
@@ -1150,5 +1189,5 @@ function OrderStatusBadge({ status }) {
     cancelled: { cls: "bg-slate-100 text-slate-600", label: "Cancelado" },
   };
   const m = map[status] || { cls: "bg-slate-100 text-slate-600", label: status };
-  return <span className={`text-[10px] font-mono uppercase tracking-wider px-2 py-1 ${m.cls}`}>{m.label}</span>;
+  return <span className={`text-xs font-mono uppercase tracking-wider px-2 py-1 ${m.cls}`}>{m.label}</span>;
 }

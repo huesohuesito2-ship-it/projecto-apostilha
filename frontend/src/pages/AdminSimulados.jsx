@@ -57,7 +57,7 @@ export function SimuladosTab() {
       {loading ? <Loader2 className="h-6 w-6 animate-spin text-slate-400" /> : (
         <div className="bg-white border border-slate-200 overflow-x-auto rounded-md">
           <table className="w-full min-w-[820px] text-sm [&_th]:px-3 [&_td]:px-3">
-            <thead><tr className="text-left text-[11px] font-mono uppercase tracking-wider text-slate-500 bg-slate-50 border-b border-slate-200"><th className="px-4 py-3">Simulado</th><th>Preço</th><th>Questões</th><th>Tempo</th><th>Feitos</th><th>Status</th><th></th></tr></thead>
+            <thead><tr className="text-left text-xs font-mono uppercase tracking-wider text-slate-500 bg-slate-50 border-b border-slate-200"><th className="px-4 py-3">Simulado</th><th>Preço</th><th>Questões</th><th>Tempo</th><th>Feitos</th><th>Status</th><th></th></tr></thead>
             <tbody>
               {list.length === 0 && <tr><td colSpan={7} className="px-4 py-10 text-center text-slate-500">Nenhum simulado cadastrado.</td></tr>}
               {list.map((s) => (
@@ -65,7 +65,7 @@ export function SimuladosTab() {
                   <td className="px-4 py-3 max-w-sm"><div className="font-bold text-slate-900">{s.title}</div><div className="text-xs text-slate-500">{[s.organization, s.role_target].filter(Boolean).join(" · ")}</div></td>
                   <td>{s.price === 0 ? <span className="text-emerald-700 font-bold">Grátis</span> : brl(s.price)}</td>
                   <td>{s.question_count}</td><td>{s.duration_minutes ? `${s.duration_minutes} min` : "livre"}</td><td>{s.attempts_count}</td>
-                  <td><span className={`text-[10px] font-mono font-bold uppercase px-2 py-1 ${s.is_published ? "bg-emerald-100 text-emerald-700" : "bg-slate-200 text-slate-600"} rounded-md`}>{s.is_published ? "Publicado" : "Rascunho"}</span></td>
+                  <td><span className={`text-xs font-mono font-bold uppercase px-2 py-1 ${s.is_published ? "bg-emerald-100 text-emerald-700" : "bg-slate-200 text-slate-600"} rounded-md`}>{s.is_published ? "Publicado" : "Rascunho"}</span></td>
                   <td className="pr-4 text-right whitespace-nowrap">
                     <button onClick={() => setManaging(s)} className="px-2 py-1.5 text-xs font-bold border border-slate-300 hover:border-slate-900 inline-flex items-center gap-1 mr-1 rounded-md" data-testid={`manage-questions-${s.id}`}><ListChecks className="h-3.5 w-3.5" /> Questões</button>
                     <button onClick={() => { setError(""); setForm(s); }} className="p-2 hover:bg-slate-100" aria-label="Editar" data-testid={`edit-simulado-${s.id}`}><Pencil className="h-4 w-4" /></button>
@@ -191,7 +191,7 @@ function QuestionsManager({ sim, onBack }) {
             <div key={q.id} className="bg-white border border-slate-200 p-4 flex gap-4 rounded-md" data-testid={`admin-question-${i}`}>
               <div className="font-mono font-bold text-slate-400 w-8 shrink-0">{i + 1}</div>
               <div className="flex-1 min-w-0">
-                <div className="text-[11px] font-mono uppercase tracking-wider text-blue-800 font-bold">{q.discipline}</div>
+                <div className="text-xs font-mono uppercase tracking-wider text-blue-800 font-bold">{q.discipline}</div>
                 <p className="text-sm text-slate-900 mt-1 line-clamp-2">{q.statement}</p>
                 <div className="text-xs text-slate-500 mt-1">{q.options.length} alternativas · gabarito <strong className="text-slate-900">{LETTERS[q.correct]}</strong></div>
               </div>

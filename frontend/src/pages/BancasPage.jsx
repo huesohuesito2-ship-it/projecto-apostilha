@@ -27,7 +27,7 @@ export default function BancasPage() {
         {BANCAS.map((b) => (
           <article key={b.id} id={b.id} className="border border-slate-200 bg-white p-6 sm:p-7 scroll-mt-28 flex flex-col" data-testid={`banca-${b.id}`}>
             <header>
-              <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500">{b.sub}</div>
+              <div className="text-xs font-mono uppercase tracking-[0.2em] text-slate-500">{b.sub}</div>
               <h2 className="font-display text-3xl font-black tracking-tight text-slate-900 mt-1">{b.nome}</h2>
               <p className="text-slate-700 mt-3 leading-relaxed">{b.resumo}</p>
             </header>
@@ -47,14 +47,14 @@ export default function BancasPage() {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-12" data-testid="bancas-compare">
-        <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-blue-700">Comparativo rápido</div>
+        <div className="text-xs font-mono uppercase tracking-[0.2em] text-blue-700">Comparativo rápido</div>
         <h2 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-slate-900 mt-2 mb-6">Lado a lado</h2>
         <div className="hidden md:block border border-slate-200 overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 border-b border-slate-200">
               <tr>
                 {["Banca", "Formato típico", "Nível geral", "Característica marcante"].map((h) => (
-                  <th key={h} className="text-left px-4 py-3 font-mono text-[10px] uppercase tracking-wider text-slate-500">{h}</th>
+                  <th key={h} className="text-left px-4 py-3 font-mono text-xs uppercase tracking-wider text-slate-500">{h}</th>
                 ))}
               </tr>
             </thead>
@@ -86,7 +86,7 @@ export default function BancasPage() {
 
       <section className="bg-slate-50 border-y border-slate-200 py-12" data-testid="bancas-how-to">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-blue-700">Passo a passo</div>
+          <div className="text-xs font-mono uppercase tracking-[0.2em] text-blue-700">Passo a passo</div>
           <h2 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-slate-900 mt-2 mb-6">Como usar este guia nos seus estudos</h2>
           <ol className="space-y-3">
             {COMO_USAR.map((t, i) => (
@@ -116,7 +116,7 @@ function Item({ icon: Icon, label, text, highlight }) {
     <div className={`flex gap-3 ${highlight ? "bg-blue-50 border border-blue-200 p-3" : ""}`}>
       <Icon className={`h-4 w-4 mt-0.5 shrink-0 ${highlight ? "text-blue-800" : "text-slate-500"}`} aria-hidden="true" />
       <div>
-        <dt className="text-[10px] font-mono uppercase tracking-[0.18em] text-slate-500">{label}</dt>
+        <dt className="text-xs font-mono uppercase tracking-[0.18em] text-slate-500">{label}</dt>
         <dd className="text-slate-800 leading-relaxed mt-0.5">{text}</dd>
       </div>
     </div>

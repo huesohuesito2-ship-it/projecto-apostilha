@@ -57,7 +57,7 @@ export function HeroCarousel({ items }) {
       </div>
       <div className="mt-4 mx-auto max-w-[400px] bg-white text-slate-900 px-5 py-3 border-l-4 border-blue-600" data-testid="hero-badge">
         <div className="font-display font-black text-lg leading-none">PDF · Acesso imediato</div>
-        <div className="text-[10px] font-mono uppercase tracking-[0.15em] text-slate-500 mt-1">Leitura online + download protegido</div>
+        <div className="text-xs font-mono uppercase tracking-[0.15em] text-slate-500 mt-1">Leitura online + download protegido</div>
       </div>
       {n > 1 && (
         <div className="mt-4 flex items-center justify-center gap-2 flex-wrap max-w-[400px] mx-auto" role="tablist" aria-label="Apostilas em destaque" data-testid="hero-dots">

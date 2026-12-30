@@ -106,7 +106,7 @@ export default function SimuladoDetailPage() {
             <p className="text-xs font-mono uppercase tracking-wider text-slate-500 mt-1">{rank?.total_participants || 0} {(rank?.total_participants || 0) === 1 ? "participante" : "participantes"}{rank?.my_position ? ` · sua posição: ${rank.my_position}º` : ""}</p>
             {rank?.top?.length ? (
               <table className="w-full text-sm mt-4">
-                <thead><tr className="text-left text-[11px] font-mono uppercase tracking-wider text-slate-500 border-b border-slate-200"><th className="py-2">#</th><th>Aluno</th><th>Nota</th><th className="text-right">Tempo</th></tr></thead>
+                <thead><tr className="text-left text-xs font-mono uppercase tracking-wider text-slate-500 border-b border-slate-200"><th className="py-2">#</th><th>Aluno</th><th>Nota</th><th className="text-right">Tempo</th></tr></thead>
                 <tbody>
                   {rank.top.map((r) => (
                     <tr key={r.position} className={`border-b border-slate-100 ${r.is_me ? "bg-blue-50 font-bold" : ""}`}>
@@ -122,7 +122,7 @@ export default function SimuladoDetailPage() {
         <aside className="lg:col-span-5 order-first lg:order-none">
           <div className="lg:sticky lg:top-24 space-y-4">
             <div className="bg-white border border-slate-200 p-6 rounded-md" data-testid="simulado-buy-box">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500">{free ? "Acesso" : "Valor único · acesso vitalício"}</div>
+              <div className="text-xs font-mono uppercase tracking-wider text-slate-500">{free ? "Acesso" : "Valor único · acesso vitalício"}</div>
               <div className="font-display font-black text-4xl text-slate-900 mt-1" data-testid="simulado-price">{free ? "Grátis" : brl(sim.price)}</div>
               {error && <div className="bg-red-50 border border-red-200 text-red-700 text-sm px-3 py-2 mt-4" data-testid="simulado-error">{error}</div>}
 
@@ -137,7 +137,7 @@ export default function SimuladoDetailPage() {
                 <>
                   <div className="mt-5"><BalanceToggle price={sim.price} useBalance={useBalance} setUseBalance={setUseBalance} /></div>
                   <div className="grid grid-cols-2 gap-2">
-                    {[["pix", "PIX", "Liberação imediata"], ["card", "Cartão", "Em até 12x"]].map(([v, t, d]) => (
+                    {[["pix", "PIX", "Liberação imediata"], ["card", "Cartão", "Parcele no cartão (condições do Mercado Pago)"]].map(([v, t, d]) => (
                       <button key={v} onClick={() => setMethod(v)} className={`text-left p-3 border ${method === v ? "border-blue-700 bg-blue-50" : "border-slate-200"}`} data-testid={`simulado-method-${v}`}>
                         <div className="font-bold text-sm text-slate-900">{t}</div><div className="text-xs text-slate-500">{d}</div>
                       </button>

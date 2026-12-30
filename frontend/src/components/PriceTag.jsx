@@ -10,7 +10,7 @@ export function PriceTag({ a, size = "md", testid }) {
       {disc && (
         <div className="flex items-center gap-2 text-xs text-slate-500">
           <span>de <s data-testid={testid ? `${testid}-original` : undefined}>{brl(a.original_price)}</s></span>
-          <span className="bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 text-[10px] rounded-md">-{discountPct(a)}%</span>
+          <span className="bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 text-xs rounded-md">-{discountPct(a)}%</span>
         </div>
       )}
       <div className={`font-display font-black ${big} text-slate-900 leading-tight`}>

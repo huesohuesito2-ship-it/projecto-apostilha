@@ -37,12 +37,12 @@ export default function SimuladoResultPage() {
             </div>
           </div>
           <div className="md:col-span-5 bg-white text-slate-900 p-8 text-center" data-testid="result-score-card">
-            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-slate-500">Sua nota</div>
+            <div className="text-xs font-mono uppercase tracking-[0.2em] text-slate-500">Sua nota</div>
             <div className={`font-display font-black text-7xl mt-1 ${tone}`} data-testid="result-score">{d.score}%</div>
             <div className="grid grid-cols-3 gap-2 mt-6 text-sm">
-              <div className="bg-emerald-50 py-3"><div className="font-display font-black text-xl text-emerald-700" data-testid="result-correct">{d.correct_count}</div><div className="text-[10px] font-mono uppercase text-emerald-700">Acertos</div></div>
-              <div className="bg-red-50 py-3"><div className="font-display font-black text-xl text-red-700" data-testid="result-wrong">{d.wrong_count}</div><div className="text-[10px] font-mono uppercase text-red-700">Erros</div></div>
-              <div className="bg-slate-100 py-3"><div className="font-display font-black text-xl text-slate-700" data-testid="result-blank">{d.blank_count}</div><div className="text-[10px] font-mono uppercase text-slate-600">Em branco</div></div>
+              <div className="bg-emerald-50 py-3"><div className="font-display font-black text-xl text-emerald-700" data-testid="result-correct">{d.correct_count}</div><div className="text-xs font-mono uppercase text-emerald-700">Acertos</div></div>
+              <div className="bg-red-50 py-3"><div className="font-display font-black text-xl text-red-700" data-testid="result-wrong">{d.wrong_count}</div><div className="text-xs font-mono uppercase text-red-700">Erros</div></div>
+              <div className="bg-slate-100 py-3"><div className="font-display font-black text-xl text-slate-700" data-testid="result-blank">{d.blank_count}</div><div className="text-xs font-mono uppercase text-slate-600">Em branco</div></div>
             </div>
           </div>
         </div>
@@ -97,7 +97,7 @@ export default function SimuladoResultPage() {
                 </div>
                 {q.explanation && (
                   <div className="mt-4 bg-slate-50 border-l-4 border-slate-900 p-4 text-sm text-slate-700 leading-relaxed" data-testid={`result-explanation-${i}`}>
-                    <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 mb-1">Comentário</div>{q.explanation}
+                    <div className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500 mb-1">Comentário</div>{q.explanation}
                   </div>
                 )}
               </article>

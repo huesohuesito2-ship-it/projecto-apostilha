@@ -14,7 +14,7 @@ const fmtDate = (d) => (d ? d.split("-").reverse().join("/") : "—");
 function Row({ label, children }) {
   return (
     <div>
-      <dt className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500">{label}</dt>
+      <dt className="text-xs font-mono uppercase tracking-[0.2em] text-slate-500">{label}</dt>
       <dd className="text-sm text-slate-900 mt-0.5">{children}</dd>
     </div>
   );
@@ -79,7 +79,7 @@ export function RefundsTab() {
                     <div className="font-display font-bold text-lg text-slate-900">{r.user_name}</div>
                     <div className="text-xs font-mono text-slate-500">{r.user_email} · Pedido #{r.order_id.slice(0, 8)} · Solicitado em {new Date(r.created_at).toLocaleString("pt-BR")}</div>
                   </div>
-                  <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 border text-[11px] font-mono uppercase tracking-wider font-bold ${st.cls}`} data-testid={`refund-status-${r.id}`}>
+                  <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 border text-xs font-mono uppercase tracking-wider font-bold ${st.cls}`} data-testid={`refund-status-${r.id}`}>
                     <st.icon className="h-3.5 w-3.5" aria-hidden="true" /> {st.label}
                   </span>
                 </div>
@@ -95,7 +95,7 @@ export function RefundsTab() {
                   </Row>
                 </dl>
                 <div className="mt-5">
-                  <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500 mb-1">Justificativa</div>
+                  <div className="text-xs font-mono uppercase tracking-[0.2em] text-slate-500 mb-1">Justificativa</div>
                   <p className="text-sm text-slate-800 bg-slate-50 border border-slate-200 p-4 whitespace-pre-wrap break-words" data-testid={`refund-reason-${r.id}`}>{r.reason}</p>
                 </div>
                 {r.status === "pending" && (

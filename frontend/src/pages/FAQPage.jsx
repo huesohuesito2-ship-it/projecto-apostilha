@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ChevronDown, HelpCircle, Search, CreditCard, BookOpen, ShieldCheck, Mail, X } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useSiteContact } from "@/lib/siteContact";
 
 const CATEGORIES = [
   { id: "all", label: "Todas", icon: HelpCircle },
@@ -12,15 +13,16 @@ const CATEGORIES = [
 const FAQS = [
   { cat: "pagamento", q: "Como recebo a apostila depois do pagamento?", a: "Após o pagamento ser confirmado pelo Mercado Pago (via PIX em segundos ou cartão em até 24h), o conteúdo é liberado automaticamente. Basta acessar 'Meus Pedidos' e clicar em 'Ler online' ou 'Baixar'." },
   { cat: "pagamento", q: "Em quanto tempo o PIX é confirmado?", a: "O PIX é confirmado em segundos. Em casos raros, pode levar até 1 minuto. Se demorar mais, atualize a página de 'Meus Pedidos' ou entre em contato com o suporte." },
-  { cat: "pagamento", q: "Posso parcelar no cartão?", a: "Sim! Aceitamos pagamento em até 12x no cartão de crédito via Mercado Pago Checkout Pro." },
-  { cat: "pagamento", q: "Tem cupom de desconto?", a: "Sim! Use o cupom PRIMEIRO10 na primeira compra para ganhar 10% de desconto. Outros cupons podem ser anunciados em nossas redes." },
+  { cat: "pagamento", q: "Posso parcelar no cartão?", a: "Sim! Aceitamos cartão de crédito via Mercado Pago Checkout Pro: parcele no cartão (condições do Mercado Pago)." },
+  { cat: "pagamento", q: "Tem cupom de desconto?", a: "Quando houver cupom ativo, digite o código no campo de cupom da página da apostila antes de pagar." },
   { cat: "material", q: "Por quanto tempo posso acessar a apostila?", a: "O acesso é vitalício. Uma vez liberada, você pode ler e baixar quantas vezes quiser, sempre que precisar." },
   { cat: "material", q: "A apostila é atualizada quando o edital muda?", a: "Sim! Atualizamos as apostilas conforme novos editais são publicados. Compradores recebem a versão atualizada gratuitamente em 'Meus Pedidos'." },
   { cat: "material", q: "O PDF tem proteção contra cópia?", a: "Sim. Cada PDF é gerado com marca d'água personalizada com o e-mail do comprador, garantindo a autenticidade e desencorajando o compartilhamento indevido." },
   { cat: "material", q: "Posso imprimir a apostila?", a: "Sim! Você pode imprimir para uso pessoal. Apenas não é permitido revender, distribuir ou compartilhar publicamente o conteúdo." },
   { cat: "garantia", q: "E se eu não gostar? Tem garantia?", a: "Oferecemos garantia incondicional de 7 dias. Se não estiver satisfeito, basta solicitar o reembolso por e-mail e devolvemos 100% do valor." },
-  { cat: "garantia", q: "Como entro em contato com o suporte?", a: "Envie um e-mail para suporte@concursoaprova.com.br. Respondemos em até 24h úteis." },
 ];
+
+const supportFaq = (email) => ({ cat: "garantia", q: "Como entro em contato com o suporte?", a: `Envie um e-mail para ${email}. Respondemos em até 24h úteis.` });
 
 const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
@@ -28,11 +30,12 @@ export default function FAQPage() {
   const [open, setOpen] = useState(null);
   const [cat, setCat] = useState("all");
   const [q, setQ] = useState("");
+  const { support_email: email } = useSiteContact();
 
   const items = useMemo(() => {
     const term = norm(q.trim());
-    return FAQS.filter((f) => (cat === "all" || f.cat === cat) && (term.length < 2 || norm(f.q + " " + f.a).includes(term)));
-  }, [cat, q]);
+    return (email ? [...FAQS, supportFaq(email)] : FAQS).filter((f) => (cat === "all" || f.cat === cat) && (term.length < 2 || norm(f.q + " " + f.a).includes(term)));
+  }, [cat, q, email]);
 
   return (
     <div className="bg-white min-h-screen" data-testid="faq-page">
@@ -81,7 +84,7 @@ export default function FAQPage() {
 
           {items.length === 0 ? (
             <div className="text-center py-12 border border-dashed border-slate-300 text-slate-600" data-testid="faq-empty">
-              Nenhuma pergunta encontrada para “{q}”. <a href="mailto:suporte@concursoaprova.com.br" className="font-bold underline">Fale com o suporte</a>.
+              Nenhuma pergunta encontrada para “{q}”. {email && <a href={`mailto:${email}`} className="font-bold underline">Fale com o suporte</a>}
             </div>
           ) : (
             <ul className="space-y-2">
@@ -106,18 +109,20 @@ export default function FAQPage() {
             </ul>
           )}
 
+          {email && (
           <div className="mt-12 bg-slate-900 text-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5" data-testid="faq-contact">
             <div className="flex items-start gap-4">
               <Mail className="h-6 w-6 text-blue-400 shrink-0" aria-hidden="true" />
               <div>
                 <div className="font-display font-bold text-lg">Não achou sua resposta?</div>
-                <p className="text-sm text-slate-300 mt-1">Escreva para <a href="mailto:suporte@concursoaprova.com.br" className="font-bold text-blue-400 underline">suporte@concursoaprova.com.br</a>. Respondemos em até 24h úteis.</p>
+                <p className="text-sm text-slate-300 mt-1">Escreva para <a href={`mailto:${email}`} className="font-bold text-blue-400 underline">{email}</a>. Respondemos em até 24h úteis.</p>
               </div>
             </div>
-            <a href="mailto:suporte@concursoaprova.com.br" className="inline-flex items-center justify-center gap-2 bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-3 transition-colors whitespace-nowrap rounded-md" data-testid="faq-cta-support">
+            <a href={`mailto:${email}`} className="inline-flex items-center justify-center gap-2 bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-3 transition-colors whitespace-nowrap rounded-md" data-testid="faq-cta-support">
               Falar com o suporte
             </a>
           </div>
+          )}
         </div>
       </section>
     </div>

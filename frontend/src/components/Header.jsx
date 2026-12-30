@@ -78,8 +78,8 @@ export function Header() {
 
   return (
     <>
-      <div className="bg-slate-950 text-slate-300 border-b border-white/5" data-testid="top-utility-bar">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between text-xs font-mono uppercase tracking-[0.12em]">
+      <div className="hidden sm:block bg-slate-950 text-slate-300 border-b border-white/5" data-testid="top-utility-bar">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-8 flex items-center justify-between text-xs font-mono uppercase tracking-[0.12em]">
           <span className="flex items-center gap-2"><BadgeCheck className="h-3.5 w-3.5 text-blue-400" aria-hidden="true" /> Material atualizado · Editais 2026</span>
           <span className="hidden sm:flex items-center gap-5">
             <span className="flex items-center gap-1.5"><Lock className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" /> Pagamento seguro · PIX e cartão</span>
@@ -89,7 +89,7 @@ export function Header() {
       </div>
       <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.05)]" data-testid="site-header">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between gap-2 sm:gap-3 xl:gap-4 h-16 sm:h-20">
+          <div className="flex items-center justify-between gap-2 sm:gap-3 xl:gap-4 h-16">
             <Link to="/" className="flex items-center shrink-0" data-testid="brand-link">
               <Logo variant="full" theme="light" />
             </Link>

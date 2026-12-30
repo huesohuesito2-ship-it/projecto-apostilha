@@ -30,7 +30,7 @@ export default function MySimuladosPage() {
           {[[ListChecks, "Simulados feitos", done.length], [Target, "Média de acertos", `${avg}%`], [TrendingUp, "Melhor nota", `${best}%`]].map(([I, l, v]) => (
             <div key={l} className="bg-white border border-slate-200 p-6 flex items-center gap-4 rounded-md" data-testid={`my-stat-${l}`}>
               <div className="h-12 w-12 bg-slate-900 grid place-items-center"><I className="h-5 w-5 text-blue-400" /></div>
-              <div><div className="font-display font-black text-2xl text-slate-900">{v}</div><div className="text-[11px] font-mono uppercase tracking-wider text-slate-500">{l}</div></div>
+              <div><div className="font-display font-black text-2xl text-slate-900">{v}</div><div className="text-xs font-mono uppercase tracking-wider text-slate-500">{l}</div></div>
             </div>
           ))}
         </div>
@@ -48,8 +48,8 @@ export default function MySimuladosPage() {
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={chart} margin={{ left: -10, right: 10, top: 5 }}>
                     <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" />
-                    <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-                    <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} unit="%" />
+                    <XAxis dataKey="label" tick={{ fontSize: 12 }} />
+                    <YAxis domain={[0, 100]} tick={{ fontSize: 12 }} unit="%" />
                     <Tooltip formatter={(v) => [`${v}%`, "Nota"]} />
                     <Line type="monotone" dataKey="nota" stroke="#0f172a" strokeWidth={2.5} dot={{ r: 4, fill: "#1d4ed8", stroke: "#0f172a" }} />
                   </LineChart>
@@ -58,7 +58,7 @@ export default function MySimuladosPage() {
             </div>
             <div className="bg-white border border-slate-200 overflow-x-auto rounded-md" data-testid="attempts-table">
               <table className="w-full text-sm">
-                <thead><tr className="text-left text-[11px] font-mono uppercase tracking-wider text-slate-500 bg-slate-50 border-b border-slate-200"><th className="px-4 py-3">Simulado</th><th>Data</th><th>Nota</th><th>Acertos</th><th>Tempo</th><th></th></tr></thead>
+                <thead><tr className="text-left text-xs font-mono uppercase tracking-wider text-slate-500 bg-slate-50 border-b border-slate-200"><th className="px-4 py-3">Simulado</th><th>Data</th><th>Nota</th><th>Acertos</th><th>Tempo</th><th></th></tr></thead>
                 <tbody>
                   {done.map((a) => (
                     <tr key={a.id} className="border-b border-slate-100">

@@ -61,7 +61,7 @@ export default function AdminGate() {
           <img src="/brand/logo.png" alt="ConcursoAprova" className="h-20 w-20 object-contain" style={{ filter: "brightness(0) invert(1)" }} />
           <div>
             <div className="font-display font-black text-2xl text-white tracking-tight">ConcursoAprova</div>
-            <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-blue-400">Painel · Administrativo</div>
+            <div className="text-xs font-mono uppercase tracking-[0.2em] text-blue-400">Painel · Administrativo</div>
           </div>
         </div>
 
@@ -129,7 +129,7 @@ export default function AdminGate() {
           </button>
         </div>
 
-        <div className="text-center mt-6 text-[10px] font-mono uppercase tracking-[0.2em] text-slate-600">
+        <div className="text-center mt-6 text-xs font-mono uppercase tracking-[0.2em] text-slate-600">
           Conexão segura · Todos os acessos são auditados
         </div>
       </div>
