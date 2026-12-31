@@ -9,7 +9,7 @@
 //  - "light"  → dark text on white background (default)
 //  - "dark"   → light text on dark background (used in admin sidebar / footer)
 
-export function Logo({ variant = "full", theme = "light", className = "", showTagline = true }) {
+export function Logo({ variant = "full", theme = "light", className = "", showTagline = true, bigSymbol = false }) {
   const isDark = theme === "dark";
   const titleCls = isDark ? "text-white" : "text-slate-900";
   const taglineCls = isDark ? "text-slate-400" : "text-slate-500";
@@ -44,9 +44,19 @@ export function Logo({ variant = "full", theme = "light", className = "", showTa
   }
 
   // full
+  const bigImg = (
+    <span className="relative block shrink-0 overflow-hidden h-10 sm:h-[52px]" style={{ aspectRatio: "244 / 266" }} data-testid="logo-symbol">
+      <img
+        src="/brand/logo.png"
+        alt="ConcursoAprova"
+        className="absolute max-w-none h-auto"
+        style={{ width: "229.1%", left: "-64.3%", top: "-33.5%", ...(isDark ? { filter: "brightness(0) invert(1)" } : {}) }}
+      />
+    </span>
+  );
   return (
     <span className={`inline-flex items-center gap-2 sm:gap-3 ${className}`}>
-      {img}
+      {bigSymbol ? bigImg : img}
       <span className="flex flex-col leading-tight">
         <span className={`font-display font-black text-base sm:text-2xl tracking-tight whitespace-nowrap ${titleCls}`}>ConcursoAprova</span>
         {showTagline && (

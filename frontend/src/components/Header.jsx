@@ -91,7 +91,7 @@ export function Header() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between gap-2 sm:gap-3 xl:gap-4 h-16">
             <Link to="/" className="flex items-center shrink-0" data-testid="brand-link">
-              <Logo variant="full" theme="light" />
+              <Logo variant="full" theme="light" bigSymbol />
             </Link>
 
             {showSearch && (
