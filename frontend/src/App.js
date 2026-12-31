@@ -17,6 +17,7 @@ import PaymentPixPage from "@/pages/PaymentPixPage";
 import MyOrdersPage from "@/pages/MyOrdersPage";
 import AdminGate from "@/pages/AdminGate";
 import FAQPage from "@/pages/FAQPage";
+import TermsPage from "@/pages/TermsPage";
 import BancasPage from "@/pages/BancasPage";
 import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
 import ResetPasswordPage from "@/pages/ResetPasswordPage";
@@ -98,6 +99,7 @@ function App() {
               <Route path="/concurso/:org/:role" element={<ApostilaDetailPage />} />
               <Route path="/bancas" element={<BancasPage />} />
               <Route path="/faq" element={<FAQPage />} />
+              <Route path="/termos" element={<TermsPage />} />
               <Route path="/simulados" element={<SimuladosPage />} />
               <Route path="/simulados/:id" element={<SimuladoDetailPage />} />
               <Route path="/prova/:attemptId" element={<ProtectedRoute><SimuladoExamPage /></ProtectedRoute>} />

@@ -77,7 +77,7 @@ export default function RegisterPage() {
           <PasswordField id="reg-confirm" label="Confirmar senha" value={confirm} onChange={setConfirm} testid="register-confirm" />
           <label className="flex items-start gap-3 text-xs text-slate-600 cursor-pointer">
             <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} className="mt-0.5 h-4 w-4 accent-slate-900" data-testid="register-terms" />
-            <span>Li e concordo com os termos de uso e a política de privacidade da ConcursoAprova.</span>
+            <span>Li e concordo com os <Link to="/termos" target="_blank" className="font-bold underline" data-testid="register-terms-link">termos de uso</Link> e a <Link to="/termos#privacidade" target="_blank" className="font-bold underline" data-testid="register-privacy-link">política de privacidade</Link> da ConcursoAprova.</span>
           </label>
         </div>
 

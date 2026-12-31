@@ -52,7 +52,7 @@ export function Footer() {
               <li><Link to="/bancas" className={linkCls} data-testid="footer-bancas">Guia das bancas</Link></li>
               <li><Link to="/faq" className={linkCls} data-testid="footer-faq">Perguntas frequentes</Link></li>
               <li><Link to="/saldo" className={linkCls} data-testid="footer-referral">Indique e ganhe</Link></li>
-              <li className="text-slate-400 flex items-center gap-2"><FileText className="h-4 w-4 text-slate-400" /> Termos de uso e privacidade</li>
+              <li><Link to="/termos" className={`${linkCls} flex items-center gap-2`} data-testid="footer-terms"><FileText className="h-4 w-4 text-slate-400" aria-hidden="true" /> Termos de uso e privacidade</Link></li>
               {c.support_email && <li className="text-slate-400 flex items-center gap-2 break-all"><Mail className="h-4 w-4 text-slate-400 shrink-0" aria-hidden="true" /> <a href={`mailto:${c.support_email}`} className="hover:text-blue-400 transition-colors" data-testid="footer-support-email">{c.support_email}</a></li>}
               {wa && <li className="text-slate-400 flex items-center gap-2"><MessageCircle className="h-4 w-4 text-slate-400 shrink-0" aria-hidden="true" /> <a href={wa} target="_blank" rel="noreferrer" className="hover:text-blue-400 transition-colors" data-testid="footer-whatsapp">WhatsApp: {c.whatsapp}</a></li>}
               {ig.href && <li className="text-slate-400 flex items-center gap-2"><Instagram className="h-4 w-4 text-slate-400 shrink-0" aria-hidden="true" /> <a href={ig.href} target="_blank" rel="noreferrer" className="hover:text-blue-400 transition-colors" data-testid="footer-instagram">{ig.label}</a></li>}
