@@ -84,9 +84,6 @@ export default function RegisterPage() {
         <button type="submit" disabled={loading} className="w-full bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white font-bold py-4 mt-6 transition-colors flex items-center justify-center gap-2 rounded-md" data-testid="register-submit">
           {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Enviando código...</> : "Criar conta e enviar código"}
         </button>
-        <p className="mt-3 text-xs text-slate-600 text-center" data-testid="register-terms-note">
-          Ao criar sua conta, você concorda com os <Link to="/termos" target="_blank" rel="noreferrer" className="font-bold underline" data-testid="register-note-terms">Termos de uso</Link> e a <Link to="/termos#privacidade" target="_blank" rel="noreferrer" className="font-bold underline" data-testid="register-note-privacy">Política de Privacidade</Link>.
-        </p>
       </form>
     </AuthShell>
   );
