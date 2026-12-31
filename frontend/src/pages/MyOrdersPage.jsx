@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, brl } from "@/lib/api";
+import { useSiteContact } from "@/lib/siteContact";
 import { Download, Loader2, Clock, CheckCircle2, XCircle, ShoppingBag, Eye, LifeBuoy, Library, ListChecks } from "lucide-react";
 
 const STATUS_MAP = {
@@ -18,6 +19,7 @@ const FILTERS = [
 ];
 
 export default function MyOrdersPage() {
+  const { support_email: supportEmail } = useSiteContact();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("all");
@@ -180,7 +182,7 @@ export default function MyOrdersPage() {
           <LifeBuoy className="h-6 w-6 text-blue-700 shrink-0" aria-hidden="true" />
           <div className="text-sm text-slate-700">
             <div className="font-display font-bold text-slate-900">Precisa de ajuda com um pedido?</div>
-            <p className="mt-1">PIX confirma em segundos; cartão pode levar até 24h. Se algo não foi liberado, veja a <Link to="/faq" className="font-bold underline">central de ajuda</Link> ou escreva para <a href="mailto:suporte@concursoaprova.com.br" className="font-bold underline">suporte@concursoaprova.com.br</a>.</p>
+            <p className="mt-1">PIX confirma em segundos; cartão pode levar até 24h. Se algo não foi liberado, veja a <Link to="/faq" className="font-bold underline">central de ajuda</Link>{supportEmail ? <> ou escreva para <a href={`mailto:${supportEmail}`} className="font-bold underline" data-testid="orders-support-email">{supportEmail}</a>.</> : "."}</p>
           </div>
         </div>
       </div>
