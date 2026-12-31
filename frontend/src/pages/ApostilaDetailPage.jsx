@@ -306,6 +306,7 @@ export default function ApostilaDetailPage() {
                 <button onClick={buy} disabled={creating} className="w-full bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white font-bold py-4 transition-colors flex items-center justify-center gap-2 focus:outline-none focus:ring-4 focus:ring-blue-600 rounded-md" data-testid="buy-button">
                   {creating ? <><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Processando...</> : `Comprar agora · ${brl(finalPrice)}`}
                 </button>
+                <p className="mt-3 text-xs text-slate-600 text-center" data-testid="purchase-terms-note">Ao comprar, você concorda com os <Link to="/termos" target="_blank" rel="noreferrer" className="font-bold underline" data-testid="purchase-terms-link">Termos de uso</Link>. Garantia de 7 dias.</p>
                 <div className="flex items-center justify-center gap-4 mt-4 text-xs font-mono uppercase tracking-wider text-slate-500"><span className="flex items-center gap-1"><Lock className="h-3 w-3" aria-hidden="true" /> Pagamento seguro</span><span className="flex items-center gap-1"><ShieldCheck className="h-3 w-3" aria-hidden="true" /> Mercado Pago</span></div>
               </div>
 
